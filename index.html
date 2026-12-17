@@ -4735,16 +4735,14 @@
     L.push('발주 가능 여부와 출고일 확인 부탁드립니다.');
     return L.join('\n');
   }
-  function copyText(text){
+  /* 복사: 미니앱 화면(안드로이드·아이폰)에는 navigator.clipboard가 없거나 거부되므로
+     예전 방식(execCommand)까지 시도하고, 둘 다 안 되면 아래 칸의 글자를 길게 눌러 복사하게 안내한다. */
+  function execCopy(text){
     var ok = false;
-    try{
-      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text); ok = true; }
-    }catch(e){ ok = false; }
-    if(ok) return true;
     try{
       var ta = document.createElement('textarea');
       ta.value = text;
-      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.focus(); ta.select();
       ok = !!(document.execCommand && document.execCommand('copy'));
@@ -4760,14 +4758,27 @@
       if(msg){ msg.className = 'msg err'; msg.textContent = '담은 견적이 없습니다. 견적 카드에서 [담기]를 눌러 주세요.'; }
       return '';
     }
-    var ok = copyText(text);
+    /* 어느 경우든 글자는 그대로 보여 준다 — 복사가 막힌 화면에서도 길게 눌러 복사할 수 있게 */
     if(ta){ ta.value = text; ta.hidden = false; }
-    if(msg){
+    function done(ok){
+      if(!msg) return;
       msg.className = 'msg ' + (ok ? 'ok' : '');
       msg.textContent = ok
-        ? '발주서를 복사했어요. 카톡·문자에 붙여넣기(Ctrl+V) 하세요.'
-        : '아래 칸의 발주서를 길게 눌러 복사한 뒤 카톡에 붙여넣어 주세요.';
+        ? '발주서를 복사했어요. 카톡·문자에 붙여넣기 하세요. (안 붙으면 아래 칸을 길게 눌러 복사)'
+        : '이 화면에서는 자동 복사가 안 돼요. 아래 칸을 길게 눌러 전체 선택한 뒤 카톡에 붙여넣어 주세요.';
     }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        var pr = navigator.clipboard.writeText(text);
+        if(pr && pr.then){
+          pr.then(function(){ done(true); }, function(){ done(execCopy(text)); });
+          return text;
+        }
+        done(true);
+        return text;
+      }
+    }catch(e){}
+    done(execCopy(text));
     return text;
   }
   function paintCart(){
