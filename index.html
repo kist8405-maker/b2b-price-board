@@ -334,6 +334,42 @@
   .q-alt{font-size:10.5px;color:var(--ink3);margin-top:5px;line-height:1.45}
   .q-alt b{color:var(--ink2);font-family:var(--mono);font-weight:700}
   .q-none{font-size:11.5px;color:var(--ink3);margin-top:7px;padding:7px 9px;border:1px dashed var(--line);border-radius:8px}
+  /* ── 결제 조건 (선결제·카드PG·주결제·월결제) ── */
+  .q-pay{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;font-size:9.5px;color:var(--ink3)}
+  .q-pay .pl{font-weight:800;color:var(--ink3);letter-spacing:.02em}
+  .q-pay em{font-style:normal;font-size:9px;color:var(--ink3)}
+  .paytag{
+    font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;white-space:nowrap;
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink2);letter-spacing:.01em;
+  }
+  .paytag.card{color:#0b4a8f;background:#e7f0fb;border-color:#c2d9f2}
+  .paytag.week,.paytag.month{color:var(--amber);background:var(--amber-bg);border-color:#e8d4a8}
+  @media (prefers-color-scheme:dark){
+    .paytag.card{color:#9cc6ef;background:#0f2238;border-color:#254668}
+    .paytag.week,.paytag.month{color:#e2a94f;background:#2b2110;border-color:#4a3d1c}
+  }
+  .tchip[data-pf="credit"][aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1204}
+  /* 발주서 결제 방식 선택 */
+  .paypick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0 2px}
+  .paypick button{
+    min-width:0;text-align:left;padding:8px 9px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink2);
+    font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:-.01em;line-height:1.25;
+  }
+  .paypick button b{display:block;font-size:11.5px;color:var(--ink);font-weight:800}
+  .paypick button span{display:block;font-size:9px;font-weight:600;color:var(--ink3);margin-top:2px}
+  .paypick button[aria-pressed="true"]{background:var(--surface);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .paypick button:disabled{opacity:.45;cursor:not-allowed}
+  /* 견적 등록 폼 결제 조건 */
+  .payopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .payopts label{
+    display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);
+    border:1px solid var(--line);border-radius:9px;padding:7px 8px;background:var(--surface2);cursor:pointer;
+  }
+  .payopts label input{margin:0;flex:none;accent-color:var(--emerald)}
+  .payopts label b{font-weight:700;color:var(--ink);font-size:11.5px}
+  .payopts label em{font-style:normal;font-size:9px;color:var(--ink3)}
+  .payhint{font-size:10px;color:var(--ink3);margin:6px 0 0;line-height:1.55}
   .qempty{
     padding:18px 14px; text-align:center; color:var(--ink3); font-size:11.5px; line-height:1.6;
   }
@@ -557,7 +593,8 @@
       </ol>
       <div class="g-foot">
         단가 옆 표시 — <b>실단가</b> 공급사 단가표에서 확인된 가격 · <b>제안가</b> 제안서로 받은 가격(발주 전 확인) · <b>참고 시세</b> 시장 참고치.<br>
-        규격은 <b>박스·입수·kg·MOQ</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 오른쪽 위 <b>제주 배송</b>을 켜면 제주 택배비까지 넣어 계산해요.
+        규격은 <b>박스·입수·kg·MOQ</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 오른쪽 위 <b>제주 배송</b>을 켜면 제주 택배비까지 넣어 계산해요.<br>
+        결제는 <b>선결제(직입금)</b>가 기본이고 <b>카드결제(PG 분리정산)</b>는 준비 중이에요. <b>주·월결제</b>는 공급사 여신 승인 거래처에 한해 가능해요(초기 거래 한도 적용).
       </div>
     </div>
 
@@ -599,6 +636,11 @@
       <button type="button" class="tchip" data-temp="냉동" aria-pressed="false">냉동</button>
       <button type="button" class="tchip" data-temp="냉장" aria-pressed="false">냉장</button>
       <button type="button" class="tchip" data-temp="상온" aria-pressed="false">상온</button>
+    </div>
+
+    <div class="tchips" id="payFilter">
+      <button type="button" class="tchip" data-pf="전체" aria-pressed="true">결제 전체</button>
+      <button type="button" class="tchip" data-pf="credit" aria-pressed="false">주·월결제 승인</button>
     </div>
 
     <div class="statline">
@@ -770,6 +812,20 @@
 
       <div class="step">
         <div class="step-h"><span class="step-n">4</span><div>
+          <b>결제 조건은 어떻게 되나요?</b>
+          <em>구매처가 고를 수 있는 결제 방식이에요. 기본은 선결제이며, 주·월결제는 공급사가 여신을 승인한 거래처에만 열립니다.</em>
+        </div></div>
+        <div class="payopts">
+          <label><input type="checkbox" id="fPayPre" checked><span><b>선결제</b><em>직입금 · 기본</em></span></label>
+          <label><input type="checkbox" id="fPayCard" checked><span><b>카드결제</b><em>PG 분리정산 · 준비 중</em></span></label>
+          <label><input type="checkbox" id="fPayWeek"><span><b>주결제</b><em>공급사 승인·주 1회</em></span></label>
+          <label><input type="checkbox" id="fPayMonth"><span><b>월결제</b><em>공급사 승인·월 1회</em></span></label>
+        </div>
+        <p class="payhint">주·월결제는 공급사 여신 승인 거래처에 한해 가능(초기 거래 한도 적용). 처음엔 주결제만 열고 한도를 낮게 두는 편이 안전합니다.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-h"><span class="step-n">5</span><div>
           <b>(선택) 비고</b>
           <em>면세·과세, 출고지, 발주 마감 시간처럼 구매처가 알아야 할 것</em>
         </div></div>
@@ -805,10 +861,10 @@
   <div class="sheet-back" data-close="1"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>발주 의사 보내기</h3>
+    <h3>발주서 · 결제 방식 고르기</h3>
     <p class="shint">발주 의사를 보내시면 <b>담당자가 재고·출고일 확인 후 바로 연락드려요.</b> 아래 내용 그대로 채팅으로 넘어갑니다.</p>
     <div id="sheetBody"></div>
-    <a class="btn-primary" id="promptLink" href="prompt:B2B 단가판에서 고른 견적으로 발주 문의 보내줘">채팅으로 발주 의사 보내기</a>
+    <a class="btn-primary" id="promptLink" href="prompt:B2B 단가판에서 고른 견적·결제 방식으로 발주 문의 보내줘">채팅으로 발주 의사 보내기</a>
     <button type="button" class="btn-ghost" data-close="1">닫기</button>
   </div>
 </div>
@@ -1646,87 +1702,87 @@
     /* ── 수산물 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
     {id:'qJ1', itemId:'i2', supplier:'공급사 A', src:'jy', unit:8000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:8000, cShip:'sep', cFee:4000, expDate:'2027-11-10', real:true,
+     jeju:0, jejuUnknown:true, cUnit:8000, cShip:'sep', cFee:4000, expDate:'2027-11-10', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 26.12.17부터 8,000원 인하 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q14', itemId:'i3', supplier:'공급사 A', src:'jy', unit:4000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, expDate:'2027-05-07', real:true,
+     jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, expDate:'2027-05-07', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(제주) · 행사가 4,000원 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q16', itemId:'i9', supplier:'공급사 A', src:'jy', unit:21000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, expDate:'2027-03-24', real:true,
+     jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, expDate:'2027-03-24', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 서해안 조업 참문어 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q17', itemId:'i10', supplier:'공급사 A', src:'jy', unit:9000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:9000, cShip:'sep', cFee:4000, expDate:'2027-01-20', real:true,
+     jeju:0, jejuUnknown:true, cUnit:9000, cShip:'sep', cFee:4000, expDate:'2027-01-20', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(경주) · 5팩 이상 보냉팩 없이 출고 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q18', itemId:'i11', supplier:'공급사 A', src:'jy', unit:1700, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:15,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:1700, cShip:'sep', cFee:4000, expDate:'2027-05-22', real:true,
+     jeju:0, jejuUnknown:true, cUnit:1700, cShip:'sep', cFee:4000, expDate:'2027-05-22', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 반건조 30% · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q19', itemId:'i12', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-05-28', real:true,
+     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-05-28', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(울진) · 할인행사가 10,000원 → 7,000원 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ3', itemId:'i24', supplier:'공급사 A', src:'jy', unit:14500, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:14500, cShip:'sep', cFee:4000, expDate:'2027-06-24', real:true,
+     jeju:0, jejuUnknown:true, cUnit:14500, cShip:'sep', cFee:4000, expDate:'2027-06-24', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 1kg 7~8미 · 보냉팩 없이 출고 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ4', itemId:'i25', supplier:'공급사 A', src:'jy', unit:16000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:8,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:16000, cShip:'sep', cFee:4000, expDate:'2027-06-16', real:true,
+     jeju:0, jejuUnknown:true, cUnit:16000, cShip:'sep', cFee:4000, expDate:'2027-06-16', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 초장 포함 · 보냉팩 없이 출고 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ5', itemId:'i26', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-06-27', real:true,
+     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-06-27', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(포항) · 할인행사 9,000원 → 7,000원 · 야채세트 포함 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ6', itemId:'i27', supplier:'공급사 A', src:'jy', unit:3200, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:21,type:'flat',value:5500}],
-     jeju:0, jejuUnknown:true, cUnit:3200, cShip:'sep', cFee:4000, expDate:'2027-03-05', real:true,
+     jeju:0, jejuUnknown:true, cUnit:3200, cShip:'sep', cFee:4000, expDate:'2027-03-05', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(울산) · 2미 200g · 20팩까지 4,000원 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ7', itemId:'i28', supplier:'공급사 A', src:'jy', unit:2200, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:11,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:2200, cShip:'sep', cFee:4000, expDate:'2027-05-22', real:true,
+     jeju:0, jejuUnknown:true, cUnit:2200, cShip:'sep', cFee:4000, expDate:'2027-05-22', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 원물 350g · 반건조 30% · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ8', itemId:'i29', supplier:'공급사 A', src:'jy', unit:2000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:9,type:'flat',value:6000}, {min:16,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:2000, cShip:'sep', cFee:4000, expDate:'2028-07-02', real:true,
+     jeju:0, jejuUnknown:true, cUnit:2000, cShip:'sep', cFee:4000, expDate:'2028-07-02', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 세네갈산 국내가공 · 26.11.23부터 2,000원 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ9', itemId:'i30', supplier:'공급사 A', src:'jy', unit:14000, moq:1,
      tiers:[{min:1,type:'free',value:0}],
-     jeju:0, jejuUnknown:true, cUnit:14000, cShip:'incl', cFee:0, real:true,
+     jeju:0, jejuUnknown:true, cUnit:14000, cShip:'incl', cFee:0, pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(경주) · 무료배송 · 합배송 불가 · 택배 · 직출고'},
     {id:'qJ10', itemId:'i31', supplier:'공급사 A', src:'jy', unit:21000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:11,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, real:true,
+     jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(속초) · 김 2팩 + 초장 · 소비기한 별도 표기 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ11', itemId:'i32', supplier:'공급사 A', src:'jy', unit:23000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:23000, cShip:'sep', cFee:4000, expDate:'2027-11-22', real:true,
+     jeju:0, jejuUnknown:true, cUnit:23000, cShip:'sep', cFee:4000, expDate:'2027-11-22', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(고성) · 알수율 90% · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ12', itemId:'i33', supplier:'공급사 A', src:'jy', unit:9500, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:9500, cShip:'sep', cFee:4000, expDate:'2027-08-06', real:true,
+     jeju:0, jejuUnknown:true, cUnit:9500, cShip:'sep', cFee:4000, expDate:'2027-08-06', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 미국산 · 5미 1kg 내외 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ13', itemId:'i34', supplier:'공급사 A', src:'jy', unit:4000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:17,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, real:true,
+     jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 200g 이상 · 반건조 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ14', itemId:'i35', supplier:'공급사 A', src:'jy', unit:17800, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:8000}, {min:6,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:17800, cShip:'sep', cFee:4000, real:true,
+     jeju:0, jejuUnknown:true, cUnit:17800, cShip:'sep', cFee:4000, pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 대만산 꽁치 국내가공 · 아이스박스 기준 · 26.12.21부터 17,800원 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ15', itemId:'i36', supplier:'공급사 A', src:'jy', unit:8800, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:9,type:'flat',value:6000}, {min:16,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:8800, cShip:'sep', cFee:4000, expDate:'2027-04-13', real:true,
+     jeju:0, jejuUnknown:true, cUnit:8800, cShip:'sep', cFee:4000, expDate:'2027-04-13', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'과세(부가세 포함) · 가리비 국내산 · 날치알 수입산 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ16', itemId:'i37', supplier:'공급사 A', src:'jy', unit:6000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:6000, cShip:'sep', cFee:4000, expDate:'2027-03-03', real:true,
+     jeju:0, jejuUnknown:true, cUnit:6000, cShip:'sep', cFee:4000, expDate:'2027-03-03', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 5미 550g · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ17', itemId:'i38', supplier:'공급사 A', src:'jy', unit:18000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:18000, cShip:'sep', cFee:4000, expDate:'2027-05-30', real:true,
+     jeju:0, jejuUnknown:true, cUnit:18000, cShip:'sep', cFee:4000, expDate:'2027-05-30', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 자숙 손질 + 초장 · 냉매 포함 · 택배 · 물류센터 출고 · 마감 14:00'},
     /* ── 수산물 · 참고 시세 · 시장 참고치 (샘플) ── */
     {id:'q4', itemId:'i2', supplier:'공급사 L', src:'ref', unit:2400, moq:10,
@@ -2417,11 +2473,11 @@
     /* ── 가공·간편식 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
     {id:'q15', itemId:'i8', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:10,type:'flat',value:10000}],
-     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-08-24', real:true,
+     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-08-24', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 원양산 · HACCP 급냉 · 해물탕 소스 2봉 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q20', itemId:'i13', supplier:'공급사 A', src:'jy', unit:4500, moq:1,
      tiers:[{min:1,type:'flat',value:3500}, {min:16,type:'flat',value:4500}],
-     jeju:0, jejuUnknown:true, cUnit:4500, cShip:'sep', cFee:3500, expDate:'2027-04-16', real:true,
+     jeju:0, jejuUnknown:true, cUnit:4500, cShip:'sep', cFee:3500, expDate:'2027-04-16', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'과세(부가세 포함) · 러시아산 국내가공 · 상온보관 · 택배 · 직출고'},
     /* ── 가공·간편식 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
     {id:'qP15', itemId:'i52', supplier:'공급사 C', src:'prop', unit:3500, moq:1,
@@ -2447,7 +2503,7 @@
     /* ── 가공·간편식 · 참고 시세 · 시장 참고치 (샘플) ── */
     {id:'q8', itemId:'i5', supplier:'공급사 B', src:'ref', unit:3300, moq:20,
      tiers:[{min:20,type:'perBox',value:3500,box:20}, {min:100,type:'free',value:0}],
-     jeju:3000, cUnit:4200, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     jeju:3000, cUnit:4200, cShip:'incl', cFee:0, exp:'normal', pay:['pre', 'card', 'week', 'month'], sample:true,
      note:'자사 제조 직공급 · 20개입 박스'},
     {id:'q9', itemId:'i5', supplier:'공급사 AW', src:'ref', unit:3150, moq:30,
      tiers:[{min:30,type:'perUnit',value:180}, {min:100,type:'free',value:0}],
@@ -2835,7 +2891,7 @@
   /* ───────── state ───────── */
   var state = {
     items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer',
-    search:'', temp:'전체', cat:'전체', exp:'전체', pm:'buy'
+    search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy'
   };
 
   function loadState(){
@@ -2965,6 +3021,46 @@
   }
   function srcName(s){
     return {jy:'실단가', prop:'제안가', ref:'참고 시세', user:'등록 견적'}[s] || '참고 시세';
+  }
+  /* ───────── 결제 조건 ─────────
+     pre   선결제(직입금)          card  카드결제(PG 분리정산)
+     week  주결제(공급사 승인)   month 월결제(공급사 승인)
+     주·월결제는 공급사 여신 승인 거래처에 한해 가능(초기 거래 한도 적용),
+     기본은 선결제·카드. 투명한 결제 조건이 없는 견적은 기본값으로 본다.
+  */
+  var PAY_ORDER = ['pre', 'card', 'week', 'month'];
+  var PAYS = {
+    pre:  {label:'선결제(직입금)', sub:'무통장 입금 · 발주 확정 시', tag:'선결제'},
+    card: {label:'카드결제(PG 분리정산)', sub:'PG 자동 분리정산 · 준비 중', tag:'카드 PG(예정)'},
+    week: {label:'주결제(공급사 승인·한도)', sub:'승인 거래처 · 주 1회 정산', tag:'주결제(승인)'},
+    month:{label:'월결제(공급사 승인·한도)', sub:'승인 거래처 · 월 1회 정산', tag:'월결제(승인)'}
+  };
+  function payOf(q){
+    var p = (q && q.pay && q.pay.length) ? q.pay : ['pre', 'card'];
+    var out = PAY_ORDER.filter(function(c){ return p.indexOf(c) >= 0; });
+    return out.length ? out : ['pre', 'card'];
+  }
+  function payHasCredit(p){ return p.indexOf('week') >= 0 || p.indexOf('month') >= 0; }
+  function paySummary(p){ return p.map(function(c){ return PAYS[c].tag; }).join(' · '); }
+  function payTagsHTML(p){
+    return p.map(function(c){ return '<span class="paytag ' + c + '">' + esc(PAYS[c].tag) + '</span>'; }).join('');
+  }
+  /* 견적 카드에 붙는 결제 조건 한 줄 */
+  function payLine(q){
+    var p = payOf(q);
+    return '<div class="q-pay"><span class="pl">결제</span>' + payTagsHTML(p) +
+      (payHasCredit(p) ? '<em>· 승인 거래처 한도 내</em>' : '') + '</div>';
+  }
+  /* 발주서 결제 방식 선택 버튼 (공급사가 허용한 것만 눌린다) */
+  function payPickHTML(q, chosen){
+    var allowed = payOf(q);
+    return '<div class="paypick" id="payPick">' + PAY_ORDER.map(function(c){
+      var ok = allowed.indexOf(c) >= 0;
+      return '<button type="button" data-pay="' + c + '" aria-pressed="' +
+        (c === chosen ? 'true' : 'false') + '"' + (ok ? '' : ' disabled') + '>' +
+        '<b>' + esc(PAYS[c].label) + '</b>' +
+        '<span>' + esc(ok ? PAYS[c].sub : '공급사 미허용') + '</span></button>';
+    }).join('') + '</div>';
   }
   function visibleQuotes(item){
     return quotesFor(item.id).filter(function(q){
@@ -3107,6 +3203,7 @@
       if(state.cat !== '전체' && it.cat !== state.cat) return false;
       if(state.temp !== '전체' && tempOf(it) !== state.temp) return false;
       if(state.exp !== '전체' && !visibleQuotes(it).length) return false;
+      if(state.pay === 'credit' && !visibleQuotes(it).some(function(q){ return payHasCredit(payOf(q)); })) return false;
       if(!s) return true;
       var sp = specOf(it);
       var hay = [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase();
@@ -3290,6 +3387,7 @@
         (sub ? '<div class="q-sub">' + sub + '</div>' : '') +
         (tierline ? '<div class="q-tierline">' + tierline + '</div>' : '') +
         (alt ? '<div class="q-alt">' + alt + '</div>' : '') +
+        payLine(q) +
         expLine(q) +
       '</div>';
     }).join('');
@@ -3410,6 +3508,7 @@
             '<div class="arow-detail">' +
               buyTxt + '<br>' + conTxt + '<br>' +
               tierRanges(q) + '<br>' +
+              '결제 ' + esc(paySummary(payOf(q))) + '<br>' +
               '소비기한 ' + esc(e.date || expName(e.key)) + (e.days !== null ? ' (D-' + e.days + ')' : '') +
               (q.note ? '<br>' + esc(q.note) : '') +
             '</div>' +
@@ -3430,7 +3529,9 @@
     document.getElementById('stAMine').textContent = state.quotes.filter(function(q){ return q.mine; }).length;
   }
 
-  /* ───────── 발주 문의 시트 ───────── */
+  /* ───────── 발주 문의 시트 (발주서 · 결제 방식 선택) ───────── */
+  var sheetCtx = null;
+
   function openSheet(itemId, quoteId){
     var item = state.items.filter(function(i){ return i.id === itemId; })[0];
     if(!item) return;
@@ -3439,13 +3540,31 @@
     qs.forEach(function(q, i){ if(q.id === quoteId) idx = i; });
     if(idx < 0) return;
     var q = qs[idx];
-    var qty = itemQty(item);
-    var unit = item.unit || '개';
-    var b = calcBuy(q, qty);
+    var b = calcBuy(q, itemQty(item));
     var c = calcConsign(q);
     var mode = state.pm;
     if(mode === 'buy' && !b.ok) mode = 'consign';
     if(mode === 'consign' && !c.ok) mode = 'buy';
+    /* 기본 결제 방식: 공급사가 허용한 것 중 첫 번째(보통 선결제) */
+    sheetCtx = {itemId:itemId, quoteId:quoteId, idx:idx, mode:mode, pay:payOf(q)[0]};
+    paintSheet();
+    document.getElementById('sheetWrap').hidden = false;
+  }
+
+  function paintSheet(){
+    if(!sheetCtx) return;
+    var item = state.items.filter(function(i){ return i.id === sheetCtx.itemId; })[0];
+    var q = state.quotes.filter(function(x){ return x.id === sheetCtx.quoteId; })[0];
+    if(!item || !q) return;
+    var idx = sheetCtx.idx;
+    var mode = sheetCtx.mode;
+    var allowed = payOf(q);
+    if(allowed.indexOf(sheetCtx.pay) < 0) sheetCtx.pay = allowed[0];
+    var payCode = sheetCtx.pay;
+    var qty = itemQty(item);
+    var unit = item.unit || '개';
+    var b = calcBuy(q, qty);
+    var c = calcConsign(q);
 
     var lines = '';
     var e = expOf(q);
@@ -3470,20 +3589,35 @@
     if(mode === 'buy' && c.ok) lines += '<div class="snote">참고 · 1개만 살 때는 ' + won(c.per) + '</div>';
     if(mode === 'consign' && b.ok) lines += '<div class="snote">참고 · ' + qty + esc(unit) + ' 묶음 사입은 개당 ' + won(b.per) + '</div>';
 
+    /* 결제 방식 선택 */
+    lines += '<div class="sline"><span>결제 방식</span><span>' + esc(PAYS[payCode].label) + '</span></div>';
+    lines += payPickHTML(q, payCode);
+    lines += '<div class="snote">주·월결제는 공급사 여신 승인 거래처에 한해 가능(초기 거래 한도 적용).' +
+      (payHasCredit(allowed) ? ' 이 공급사는 승인 거래처에 주·월결제를 열어 둡니다.' : ' 이 공급사는 선결제·카드결제만 받습니다.') +
+      '</div>';
+
     document.getElementById('sheetBody').innerHTML = lines;
 
     writeJSON(PRE + 'inquiry:last', {
       itemId: item.id, itemName: item.name, category: item.cat || '',
       supplier: q.supplier, supplierLabel: labelFor(q, idx), src: srcOf(q), srcName: srcName(srcOf(q)),
       expiry: {key: e.key, date: e.date, days: e.days},
+      pay: {code: payCode, label: PAYS[payCode].label, allowed: allowed.slice()},
       mode: mode, qty: (mode === 'buy' ? qty : 1), unit: unit,
       buy: b.ok ? {unit:q.unit, moq:q.moq, goods:b.goods, ship:b.ship, jejuFee:b.jejuFee, total:b.total, perUnit:Math.round(b.per)} : null,
       consign: c.ok ? {unit:c.unit, fee:c.fee, total:c.total, perUnit:Math.round(c.per)} : null,
       spec: specOf(item),
       at: new Date().toISOString()
     });
+  }
 
-    document.getElementById('sheetWrap').hidden = false;
+  /* 발주서에서 결제 방식 탭 */
+  function pickSheetPay(code){
+    if(!sheetCtx || !code) return;
+    var q = state.quotes.filter(function(x){ return x.id === sheetCtx.quoteId; })[0];
+    if(!q || payOf(q).indexOf(code) < 0) return;   /* 공급사 미허용은 무시 */
+    sheetCtx.pay = code;
+    paintSheet();
   }
   function closeSheet(){ document.getElementById('sheetWrap').hidden = true; }
 
@@ -3536,6 +3670,17 @@
     return row;
   }
 
+  /* 견적 등록 폼: 공급사가 허용하는 결제 조건 체크 */
+  var PAY_INPUT = {pre:'fPayPre', card:'fPayCard', week:'fPayWeek', month:'fPayMonth'};
+  function collectPay(){
+    var out = [];
+    PAY_ORDER.forEach(function(c){
+      var el = document.getElementById(PAY_INPUT[c]);
+      if(el && el.checked) out.push(c);
+    });
+    return out;
+  }
+
   function collectTiers(){
     var rows = document.getElementById('tierRows').children;
     var out = [];
@@ -3578,6 +3723,8 @@
     var cUnit = parseInt(document.getElementById('fCUnit').value, 10) || 0;
     var cShip = document.getElementById('fCShip').value;
     var cFee = parseInt(document.getElementById('fCFee').value, 10) || 0;
+    var pay = collectPay();
+    var payTxt = pay.length ? paySummary(pay) : '결제 조건 미선택';
     var host = document.getElementById('preview');
     var html = '';
 
@@ -3591,6 +3738,7 @@
         (state.jeju && jeju ? '<div class="prow"><span>제주 추가운임</span><b>' + won(jeju) + '</b></div>' : '') +
         '<div class="prow big"><span>개당 최종가 (택배비 포함)</span><b>' + BY(c.per) + '원</b></div>' +
         '<div class="prow"><span>총 결제액</span><b>' + won(c.total) + '</b></div>' +
+        '<div class="prow"><span>결제 조건</span><span>' + esc(payTxt) + '</span></div>' +
       '</div>';
     }
     if(cUnit){
@@ -3600,6 +3748,7 @@
         '<div class="prow"><span>1개 공급가</span><b>' + won(cUnit) + '</b></div>' +
         '<div class="prow"><span>택배비</span><b>' + (fee ? won(fee) + ' 별도' : '포함') + '</b></div>' +
         '<div class="prow big"><span>1개 도착가</span><b>' + BY(cUnit + fee) + '원</b></div>' +
+        '<div class="prow"><span>결제 조건</span><span>' + esc(payTxt) + '</span></div>' +
       '</div>';
     }
     host.innerHTML = html || '<div class="prow hint">2단계에서 개당 공급가를 넣거나, 3단계에서 택배비 구간을 넣으면 구매처 화면에 보일 가격이 여기에 미리 나옵니다.</div>';
@@ -3643,6 +3792,7 @@
     var cUnit = parseInt(document.getElementById('fCUnit').value, 10) || 0;
     var cShip = document.getElementById('fCShip').value;
     var cFee = parseInt(document.getElementById('fCFee').value, 10) || 0;
+    var pay = collectPay();
 
     if(!supplier){ msg.className = 'msg err'; msg.textContent = '1단계 · 공급사 이름을 입력해 주세요.'; return; }
     var hasBuy = unit > 0 && tiers.length > 0;
@@ -3650,6 +3800,11 @@
     if(!hasBuy && !hasCon){
       msg.className = 'msg err';
       msg.textContent = '2단계 · 묶음 사입(개당 공급가 + 택배비 구간) 또는 1개 직배송 단가 중 하나는 넣어 주세요.';
+      return;
+    }
+    if(!pay.length){
+      msg.className = 'msg err';
+      msg.textContent = '4단계 · 허용할 결제 조건을 하나 이상 골라 주세요. (기본: 선결제) ';
       return;
     }
 
@@ -3679,6 +3834,7 @@
       cShip: cShip,
       cFee: (cShip === 'sep') ? Math.max(0, cFee) : 0,
       exp: expSel,
+      pay: pay,
       note: note, added: todayStr, mine: true
     };
     if(expDateVal) quote.expDate = expDateVal;
@@ -3705,6 +3861,9 @@
     document.getElementById('fExp').value = 'normal';
     document.getElementById('fExpDateWrap').hidden = true;
     document.getElementById('fUnit').value = '';
+    PAY_ORDER.forEach(function(c){
+      document.getElementById(PAY_INPUT[c]).checked = (c === 'pre' || c === 'card');
+    });
     document.getElementById('tierRows').innerHTML = '';
     addTierRow(1, 'flat', 4000);
     addTierRow(50, 'free', 0);
@@ -3806,6 +3965,16 @@
       renderBuyer();
     });
 
+    document.getElementById('payFilter').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-pf]');
+      if(!b) return;
+      state.pay = b.getAttribute('data-pf');
+      document.querySelectorAll('#payFilter button').forEach(function(x){
+        x.setAttribute('aria-pressed', String(x.getAttribute('data-pf') === state.pay));
+      });
+      renderBuyer();
+    });
+
     document.getElementById('expFilter').addEventListener('click', function(e){
       var b = e.target.closest('button[data-exp]');
       if(!b) return;
@@ -3873,6 +4042,13 @@
       if(e.target.closest('[data-close]')) closeSheet();
     });
 
+    /* 발주서 결제 방식 선택 */
+    document.getElementById('sheetBody').addEventListener('click', function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest('[data-pay]') : null;
+      if(!b) return;
+      pickSheetPay(b.getAttribute('data-pay'));
+    });
+
     document.getElementById('adminList').addEventListener('click', function(e){
       var b = e.target.closest('[data-del]');
       if(!b) return;
@@ -3903,6 +4079,14 @@
     ['fUnit','fMoq','fJeju','fCUnit','fCFee','fCShip'].forEach(function(id){
       document.getElementById(id).addEventListener('input', updatePreview);
       document.getElementById(id).addEventListener('change', updatePreview);
+    });
+
+    PAY_ORDER.forEach(function(c){
+      var el = document.getElementById(PAY_INPUT[c]);
+      if(el){
+        el.addEventListener('change', updatePreview);
+        el.addEventListener('click', updatePreview);
+      }
     });
 
     document.getElementById('fCShip').addEventListener('change', function(){
