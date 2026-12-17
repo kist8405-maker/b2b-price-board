@@ -336,6 +336,85 @@
   .q-alt{font-size:10.5px;color:var(--ink3);margin-top:5px;line-height:1.45}
   .q-alt b{color:var(--ink2);font-family:var(--mono);font-weight:700}
   .q-none{font-size:11.5px;color:var(--ink3);margin-top:7px;padding:7px 9px;border:1px dashed var(--line);border-radius:8px}
+  /* ── 상세페이지 제공 유무 ── */
+  .dp{
+    font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;white-space:nowrap;
+    border:1px solid transparent;letter-spacing:.01em;
+  }
+  .dp.yes{color:#0b4a8f;background:#e7f0fb;border-color:#c2d9f2}
+  .dp.no{color:var(--ink3);background:var(--surface2);border-color:var(--line)}
+  .dp.chk{color:var(--amber);background:var(--amber-bg);border-color:#e8d4a8}
+  @media (prefers-color-scheme:dark){
+    .dp.yes{color:#9cc6ef;background:#0f2238;border-color:#254668}
+    .dp.chk{color:#e2a94f;background:#2b2110;border-color:#4a3d1c}
+  }
+  .tchip[data-dp="provide"][aria-pressed="true"]{background:#0b4a8f;border-color:#0b4a8f;color:#eaf2fb}
+  @media (prefers-color-scheme:dark){.tchip[data-dp="provide"][aria-pressed="true"]{background:#2f6ba8;border-color:#2f6ba8;color:#eaf2fb}}
+  /* ── 찜(단골 관심 품목) ── */
+  .name-row{display:flex;gap:6px;align-items:flex-start}
+  .name-row .name{flex:1;min-width:0}
+  .favbtn{
+    flex:none;width:29px;height:29px;border:1px solid var(--line);background:var(--surface2);
+    color:var(--ink3);border-radius:8px;font-size:14px;line-height:1;cursor:pointer;
+    display:grid;place-items:center;padding:0;
+  }
+  .favbtn[aria-pressed="true"]{color:#b8800d;border-color:#e8d4a8;background:var(--amber-bg)}
+  .tchip.favchip[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1204}
+  .tchip.favchip b{font-family:var(--mono);font-size:10.5px}
+  /* ── 장바구니 담기 ── */
+  .addcart{
+    flex:none;border:1px solid var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink);
+    border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:800;font-family:var(--sans);
+    cursor:pointer;letter-spacing:-.02em;margin-left:auto;white-space:nowrap;
+  }
+  .addcart:active{transform:scale(.97)}
+  .addcart.on{background:var(--emerald);border-color:var(--emerald);color:#04150e}
+  .quote .order{margin-left:5px}
+  /* ── 장바구니 플로팅 바 · 시트 ── */
+  .cartbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:55;
+    display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;
+    padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+    background:var(--navy1);color:#fff;box-shadow:0 -6px 20px rgba(6,14,26,.28);
+  }
+  .cartbar .cb-l{flex:1;min-width:0}
+  .cartbar .cb-l b{display:block;font-size:12px;font-weight:800;letter-spacing:-.01em}
+  .cartbar .cb-l span{display:block;font-size:11px;color:rgba(255,255,255,.74);font-family:var(--mono);margin-top:1px}
+  .cartbar button{
+    flex:none;border:0;border-radius:10px;background:var(--emerald);color:#04150e;
+    font-size:12.5px;font-weight:800;padding:10px 14px;font-family:var(--sans);cursor:pointer;
+  }
+  body.has-cart main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  .sheet.cart{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+  .cg{border:1px solid var(--line);border-radius:11px;margin-bottom:8px;overflow:hidden;background:var(--surface)}
+  .cg-h{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--surface2);font-size:11px;font-weight:800;letter-spacing:-.01em}
+  .cg-h span{font-family:var(--mono);font-weight:700;color:var(--ink2)}
+  .cl{padding:9px 10px;border-top:1px solid var(--line2)}
+  .cl-top{display:flex;gap:6px;align-items:baseline}
+  .cl-top b{flex:1;min-width:0;font-size:12.5px;letter-spacing:-.01em;line-height:1.3}
+  .cl-x{border:0;background:none;color:var(--ink3);font-size:13px;cursor:pointer;padding:0 2px;line-height:1}
+  .cl-spec{font-size:10px;color:var(--ink3);margin-top:2px;line-height:1.45}
+  .cl-bot{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;font-size:10.5px;color:var(--ink2)}
+  .cl-bot .stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--surface2)}
+  .cl-bot .stp button{width:24px;height:24px;border:0;background:none;color:var(--ink2);font-size:13px;cursor:pointer;font-family:var(--sans)}
+  .cl-bot .stp b{min-width:26px;text-align:center;font-family:var(--mono);font-size:11.5px}
+  .cl-bot .cl-tot{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .cart-sum{margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
+  .cart-sum .sline:last-child{border-bottom:0}
+  .cart-sum .gt span:last-child{font-size:16px;color:var(--emerald-ink);font-family:var(--mono)}
+  .cart-text{
+    width:100%;height:158px;margin-top:9px;font-family:var(--mono);font-size:10.5px;line-height:1.5;
+    white-space:pre;resize:vertical;border:1px solid var(--line);background:var(--surface2);
+    color:var(--ink);border-radius:9px;padding:8px 9px;
+  }
+  .cart-empty{padding:22px 10px;text-align:center;color:var(--ink3);font-size:11.5px;line-height:1.65}
+  .toast{
+    position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:70;background:var(--ink);color:var(--surface);font-size:11.5px;font-weight:700;
+    padding:8px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(6,14,26,.25);
+    opacity:0;pointer-events:none;transition:opacity .18s;max-width:88vw;text-align:center;
+  }
+  .toast.on{opacity:1}
   /* ── 결제 조건 (선결제·카드PG·주결제·월결제) ── */
   .q-pay{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;font-size:9.5px;color:var(--ink3)}
   .q-pay .pl{font-weight:800;color:var(--ink3);letter-spacing:.02em}
@@ -706,6 +785,8 @@
         규격은 <b>박스·입수·kg·MOQ</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 오른쪽 위 <b>제주 배송</b>을 켜면 제주 택배비까지 넣어 계산해요.<br>
         결제는 <b>선결제(직입금)</b>가 기본이고 <b>카드결제(PG 분리정산)</b>는 준비 중이에요. <b>주·월결제</b>는 공급사 여신 승인 거래처에 한해 가능해요(초기 거래 한도 적용).<br>
         견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
+        <b>📄 상세페이지 제공</b>은 위탁·공구 판매자에게 상세페이지 이미지·자료를 넘겨줄 수 있는 견적, <b>미제공</b>은 자료가 없는 견적, <b>확인 필요</b>는 아직 확인하지 못한 견적이에요(발주 전 확인).<br>
+        여러 견적을 한 번에 비교하려면 견적마다 <b>[담기]</b>를 눌러 <b>🛒 장바구니</b>에 모으세요. 상품가·배송비 합계와 <b>공급사별 묶음</b>을 계산해 <b>카톡 발주서</b>로 바로 복사할 수 있어요. 단골 품목은 <b>☆</b>로 찜해 두면 <b>⭐ 내 찜</b>에서만 모아 봅니다.<br>
         단가표가 여러 장이면 <b>견적 등록</b> 탭의 <b>표준 CSV 양식</b>으로 한 번에 올릴 수 있어요.
       </div>
     </div>
@@ -716,6 +797,11 @@
         <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
       <input type="text" id="q" placeholder="품목·스펙 검색 (예: 갈치, 새우, 뼈 없음)" autocomplete="off">
+    </div>
+
+    <div class="tchips" id="quickFilter">
+      <button type="button" class="tchip favchip" data-favf="1" aria-pressed="false">⭐ 내 찜 <b id="favN">0</b></button>
+      <button type="button" class="tchip" data-dp="provide" aria-pressed="false">📄 상세페이지 제공만</button>
     </div>
 
     <div class="pmtabs" id="priceMode">
@@ -774,6 +860,7 @@
       <span><b id="stQuotes">0</b>개 견적</span>
       <span><b id="stReal">0</b> 실단가</span>
       <span><b id="stClear">0</b> 임박</span>
+      <span><b id="stDp">0</b> 상세페이지 제공</span>
       <span id="stBasis">묶음 사입 기준 (상품가 + 수량별 택배·화물비)</span>
       <span class="mono" id="stDate"></span>
       <button type="button" class="tiny-btn" id="guideOpen" hidden>사용법 보기</button>
@@ -798,9 +885,9 @@
           <button type="button" class="bulk-btn" id="bulkFileBtn">📥 CSV 파일 올리기</button>
         </div>
         <input type="file" id="bulkFile" accept=".csv,.tsv,.txt" hidden>
-        <textarea class="bulk-ta" id="bulkPaste" spellcheck="false" placeholder="엑셀에서 범위를 복사(Ctrl+C)한 뒤 여기를 누르고 붙여넣기(Ctrl+V)&#10;수산물 | 제주 손질갈치 400g | 국내산(제주) | 400g/팩 | 냉동 | 2027-06-30 | 동해수산 | 20 | 5200 | 7500 | 20개이상 개당 400원; 50개이상 무료 | 선결제,카드 | 1 | 면세"></textarea>
-        <p class="bulk-ord">칸 순서 — <b>카테고리 · 품목명 · 원산지 · 규격 · 보관 · 소비기한 · 공급사명 · 사입최소수량 · 사입단가 · 1개직배송가 · 배송비구간 · 결제조건 · 출고소요일 · 비고</b><br>
-          머리글 줄은 있어도 없어도 됩니다. 배송비구간은 <b>20개이상 개당 400원; 50개이상 무료</b>처럼, 1개직배송가는 <b>택배비 포함 도착가</b>로 적어 주세요. CSV는 엑셀 기본 저장(CP949)도 읽습니다.</p>
+        <textarea class="bulk-ta" id="bulkPaste" spellcheck="false" placeholder="엑셀에서 범위를 복사(Ctrl+C)한 뒤 여기를 누르고 붙여넣기(Ctrl+V)&#10;수산물 | 제주 손질갈치 400g | 국내산(제주) | 400g/팩 | 냉동 | 2027-06-30 | 동해수산 | 20 | 5200 | 7500 | 20개이상 개당 400원; 50개이상 무료 | 선결제,카드 | 1 | 면세 | 제공"></textarea>
+        <p class="bulk-ord">칸 순서 — <b>카테고리 · 품목명 · 원산지 · 규격 · 보관 · 소비기한 · 공급사명 · 사입최소수량 · 사입단가 · 1개직배송가 · 배송비구간 · 결제조건 · 출고소요일 · 비고 · 상세페이지제공</b><br>
+          머리글 줄은 있어도 없어도 됩니다. 배송비구간은 <b>20개이상 개당 400원; 50개이상 무료</b>처럼, 1개직배송가는 <b>택배비 포함 도착가</b>로 적어 주세요. 상세페이지제공은 <b>제공 / 미제공</b>(또는 O·X)으로 적고, 비우면 <b>확인 필요</b>로 들어갑니다. CSV는 엑셀 기본 저장(CP949)도 읽습니다.</p>
         <div class="bulk-act">
           <button type="button" class="bulk-btn" id="bulkPreviewBtn">🔍 미리보기</button>
           <button type="button" class="bulk-btn" id="bulkSample">예시 채워 넣기</button>
@@ -976,9 +1063,17 @@
 
       <div class="step">
         <div class="step-h"><span class="step-n">5</span><div>
-          <b>(선택) 비고</b>
-          <em>면세·과세, 출고지, 발주 마감 시간처럼 구매처가 알아야 할 것</em>
+          <b>(선택) 상세페이지 자료 · 비고</b>
+          <em>위탁·공구 판매자에게 넘겨줄 상세페이지 이미지·자료가 있는지, 그리고 면세·과세·출고지·발주 마감 시간처럼 구매처가 알아야 할 것</em>
         </div></div>
+        <div class="field">
+          <label for="fDetail">상세페이지 제공 여부 <span class="sub">구매처 카드에 배지로 표시돼요</span></label>
+          <select id="fDetail">
+            <option value="확인 필요" selected>확인 필요 (아직 모름 · 발주 전 확인)</option>
+            <option value="제공">제공 (상세페이지 이미지·자료 넘겨줄 수 있음)</option>
+            <option value="미제공">미제공 (자료 없음)</option>
+          </select>
+        </div>
         <div class="field">
           <textarea id="fNote" placeholder="예: 면세 · 택배 · 직출고 · 발주마감 15:00"></textarea>
         </div>
@@ -1006,6 +1101,31 @@
     <div id="adminList"></div>
   </section>
 </main>
+
+<div class="cartbar" id="cartBar" hidden>
+  <div class="cb-l">
+    <b>🛒 장바구니</b>
+    <span id="cartBarSum">0건 · 합계 0원</span>
+  </div>
+  <button type="button" id="cartOpen">합산 견적서</button>
+</div>
+
+<div class="sheet-wrap" id="cartWrap" hidden>
+  <div class="sheet-back" data-close="1"></div>
+  <div class="sheet cart">
+    <div class="grab"></div>
+    <h3>🛒 장바구니 · 합산 견적서</h3>
+    <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. 아래 <b>카톡 발주서 복사</b>를 누르면 품목·규격·수량·단가·배송비·결제방식·총액이 문자로 정리돼요.</p>
+    <div id="cartBody"></div>
+    <button type="button" class="btn-primary" id="cartCopy">📋 카톡 발주서 복사</button>
+    <textarea class="cart-text" id="cartText" hidden readonly aria-label="카톡 발주서 내용"></textarea>
+    <a class="btn-ghost" id="cartPrompt" href="prompt:B2B 단가판 장바구니에 담은 견적 그대로 발주 문의 보내줘">채팅으로 발주 의사 보내기</a>
+    <div class="msg" id="cartMsg"></div>
+    <button type="button" class="btn-ghost" data-close="1">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="sheet-wrap" id="sheetWrap" hidden>
   <div class="sheet-back" data-close="1"></div>
@@ -2301,67 +2421,67 @@
     /* ── 수산물 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
     {id:'qJ1', itemId:'i2', supplier:'공급사 A', src:'jy', unit:8000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:13800, cShip:'sep', cFee:4000, expDate:'2027-11-10', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:13800, cShip:'sep', cFee:4000, expDate:'2027-11-10', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 26.12.17부터 8,000원 인하 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q14', itemId:'i3', supplier:'공급사 A', src:'jy', unit:4000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:9200, cShip:'sep', cFee:4000, expDate:'2027-05-07', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:9200, cShip:'sep', cFee:4000, expDate:'2027-05-07', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(제주) · 행사가 4,000원 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q16', itemId:'i9', supplier:'공급사 A', src:'jy', unit:21000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:28800, cShip:'sep', cFee:4000, expDate:'2027-03-24', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:28800, cShip:'sep', cFee:4000, expDate:'2027-03-24', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 서해안 조업 참문어 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q17', itemId:'i10', supplier:'공급사 A', src:'jy', unit:9000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:15000, cShip:'sep', cFee:4000, expDate:'2027-01-20', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:15000, cShip:'sep', cFee:4000, expDate:'2027-01-20', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(경주) · 5팩 이상 보냉팩 없이 출고 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q18', itemId:'i11', supplier:'공급사 A', src:'jy', unit:1700, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:15,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:6600, cShip:'sep', cFee:4000, expDate:'2027-05-22', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:6600, cShip:'sep', cFee:4000, expDate:'2027-05-22', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 반건조 30% · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q19', itemId:'i12', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:12700, cShip:'sep', cFee:4000, expDate:'2027-05-28', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:12700, cShip:'sep', cFee:4000, expDate:'2027-05-28', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(울진) · 할인행사가 10,000원 → 7,000원 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ3', itemId:'i24', supplier:'공급사 A', src:'jy', unit:14500, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:21300, cShip:'sep', cFee:4000, expDate:'2027-06-24', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:21300, cShip:'sep', cFee:4000, expDate:'2027-06-24', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 1kg 7~8미 · 보냉팩 없이 출고 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ4', itemId:'i25', supplier:'공급사 A', src:'jy', unit:16000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:8,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:23000, cShip:'sep', cFee:4000, expDate:'2027-06-16', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:23000, cShip:'sep', cFee:4000, expDate:'2027-06-16', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 초장 포함 · 보냉팩 없이 출고 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ5', itemId:'i26', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:12700, cShip:'sep', cFee:4000, expDate:'2027-06-27', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:12700, cShip:'sep', cFee:4000, expDate:'2027-06-27', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(포항) · 할인행사 9,000원 → 7,000원 · 야채세트 포함 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ6', itemId:'i27', supplier:'공급사 A', src:'jy', unit:3200, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:21,type:'flat',value:5500}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:8300, cShip:'sep', cFee:4000, expDate:'2027-03-05', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:8300, cShip:'sep', cFee:4000, expDate:'2027-03-05', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(울산) · 2미 200g · 20팩까지 4,000원 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ7', itemId:'i28', supplier:'공급사 A', src:'jy', unit:2200, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:11,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:7200, cShip:'sep', cFee:4000, expDate:'2027-05-22', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:7200, cShip:'sep', cFee:4000, expDate:'2027-05-22', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(강릉) · 원물 350g · 반건조 30% · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ8', itemId:'i29', supplier:'공급사 A', src:'jy', unit:2000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:9,type:'flat',value:6000}, {min:16,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:6900, cShip:'sep', cFee:4000, expDate:'2028-07-02', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:6900, cShip:'sep', cFee:4000, expDate:'2028-07-02', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 세네갈산 국내가공 · 26.11.23부터 2,000원 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ9', itemId:'i30', supplier:'공급사 A', src:'jy', unit:14000, moq:1,
      tiers:[{min:1,type:'free',value:0}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:16100, cShip:'incl', cFee:0, pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:16100, cShip:'incl', cFee:0, detailPage:'미제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(경주) · 무료배송 · 합배송 불가 · 택배 · 직출고'},
     {id:'qJ10', itemId:'i31', supplier:'공급사 A', src:'jy', unit:21000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:11,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:28800, cShip:'sep', cFee:4000, pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:28800, cShip:'sep', cFee:4000, detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(속초) · 김 2팩 + 초장 · 소비기한 별도 표기 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ11', itemId:'i32', supplier:'공급사 A', src:'jy', unit:23000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:31100, cShip:'sep', cFee:4000, expDate:'2027-11-22', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:31100, cShip:'sep', cFee:4000, expDate:'2027-11-22', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산(고성) · 알수율 90% · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ12', itemId:'i33', supplier:'공급사 A', src:'jy', unit:9500, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:15600, cShip:'sep', cFee:4000, expDate:'2027-08-06', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:15600, cShip:'sep', cFee:4000, expDate:'2027-08-06', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 미국산 · 5미 1kg 내외 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ13', itemId:'i34', supplier:'공급사 A', src:'jy', unit:4000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:17,type:'flat',value:10000}],
@@ -2369,19 +2489,19 @@
      note:'면세 · 국내산 · 200g 이상 · 반건조 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ14', itemId:'i35', supplier:'공급사 A', src:'jy', unit:17800, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:8000}, {min:6,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:25100, cShip:'sep', cFee:4000, pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:25100, cShip:'sep', cFee:4000, detailPage:'미제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 대만산 꽁치 국내가공 · 아이스박스 기준 · 26.12.21부터 17,800원 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ15', itemId:'i36', supplier:'공급사 A', src:'jy', unit:8800, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:9,type:'flat',value:6000}, {min:16,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:14800, cShip:'sep', cFee:4000, expDate:'2027-04-13', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:14800, cShip:'sep', cFee:4000, expDate:'2027-04-13', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'과세(부가세 포함) · 가리비 국내산 · 날치알 수입산 · 택배 · 물류센터 출고 · 마감 14:00'},
     {id:'qJ16', itemId:'i37', supplier:'공급사 A', src:'jy', unit:6000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:11500, cShip:'sep', cFee:4000, expDate:'2027-03-03', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:11500, cShip:'sep', cFee:4000, expDate:'2027-03-03', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 5미 550g · 택배 · 직출고 · 발주마감 15:00'},
     {id:'qJ17', itemId:'i38', supplier:'공급사 A', src:'jy', unit:18000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:25300, cShip:'sep', cFee:4000, expDate:'2027-05-30', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:25300, cShip:'sep', cFee:4000, expDate:'2027-05-30', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 국내산 · 자숙 손질 + 초장 · 냉매 포함 · 택배 · 물류센터 출고 · 마감 14:00'},
     /* ── 수산물 · 참고 시세 · 시장 참고치 (샘플) ── */
     {id:'q4', itemId:'i2', supplier:'공급사 Q', src:'ref', unit:2400, moq:10,
@@ -3324,11 +3444,11 @@
     /* ── 가공·간편식 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
     {id:'q15', itemId:'i8', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
      tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:10,type:'flat',value:10000}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:12700, cShip:'sep', cFee:4000, expDate:'2027-08-24', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:12700, cShip:'sep', cFee:4000, expDate:'2027-08-24', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'면세 · 원양산 · HACCP 급냉 · 해물탕 소스 2봉 · 택배 · 직출고 · 발주마감 15:00'},
     {id:'q20', itemId:'i13', supplier:'공급사 A', src:'jy', unit:4500, moq:1,
      tiers:[{min:1,type:'flat',value:3500}, {min:16,type:'flat',value:4500}],
-     jeju:0, leadDays:2, jejuUnknown:true, cUnit:9200, cShip:'sep', cFee:3500, expDate:'2027-04-16', pay:['pre', 'card', 'week', 'month'], real:true,
+     jeju:0, leadDays:2, jejuUnknown:true, cUnit:9200, cShip:'sep', cFee:3500, expDate:'2027-04-16', detailPage:'제공', pay:['pre', 'card', 'week', 'month'], real:true,
      note:'과세(부가세 포함) · 러시아산 국내가공 · 상온보관 · 택배 · 직출고'},
     /* ── 가공·간편식 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
     {id:'qP15', itemId:'i52', supplier:'공급사 C', src:'prop', unit:3500, moq:1,
@@ -3958,7 +4078,8 @@
   /* ───────── state ───────── */
   var state = {
     items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer',
-    search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all'
+    search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
+    dp:'all', fav:false
   };
 
   function loadState(){
@@ -4088,6 +4209,54 @@
   }
   function srcName(s){
     return {jy:'실단가', prop:'제안가', ref:'참고 시세', user:'등록 견적'}[s] || '참고 시세';
+  }
+  /* ───────── 상세페이지 제공 유무 (2026-12-17 사용자 요청) ─────────
+     detailPage: '제공'  상세페이지 이미지·자료를 위탁·공구 판매자에게 넘겨줄 수 있음
+                 '미제공' 자료가 없음
+                 '확인 필요' 아직 확인하지 못함 (기록이 없는 견적의 기본값 — 허위 표기를 피한다)
+  */
+  function dpOf(q){
+    var v = q ? q.detailPage : '';
+    if(v === true || v === '제공' || v === 'O' || v === 'o' || v === 'Y' || v === 'y') return '제공';
+    if(v === false || v === '미제공' || v === 'X' || v === 'x' || v === 'N' || v === 'n') return '미제공';
+    return '확인 필요';
+  }
+  function dpBadge(q){
+    var s = dpOf(q);
+    if(s === '제공') return '<span class="dp yes" title="상세페이지 이미지·자료를 위탁·공구 판매에 쓸 수 있다고 확인된 견적">📄 상세페이지 제공</span>';
+    if(s === '미제공') return '<span class="dp no" title="상세페이지 자료를 넘겨주지 않는 견적">📄 상세페이지 미제공</span>';
+    return '<span class="dp chk" title="상세페이지 자료 제공 여부를 아직 확인하지 못했습니다 · 발주 전 공급사 확인">📄 상세페이지 확인 필요</span>';
+  }
+  /* ───────── 단골 관심 품목(찜) ─────────
+     품목 id 배열을 b2b2:favs 한 칸에 담는다. 단가판 데이터가 바뀌어 없어진 id는 그냥 무시한다.
+  */
+  function readFavs(){
+    var v = readJSON(PRE + 'favs');
+    return (v && v.length) ? v : [];
+  }
+  function isFav(itemId){ return readFavs().indexOf(itemId) >= 0; }
+  function favCount(){ return readFavs().length; }
+  function paintFavCount(){
+    var el = document.getElementById('favN');
+    if(el) el.textContent = String(favCount());
+  }
+  function toggleFav(itemId){
+    if(!itemId) return false;
+    var favs = readFavs();
+    var i = favs.indexOf(itemId);
+    if(i >= 0) favs.splice(i, 1); else favs.push(itemId);
+    writeJSON(PRE + 'favs', favs);
+    paintFavCount();
+    if(state.fav){ renderBuyer(); return favs.indexOf(itemId) >= 0; }
+    var b = document.querySelector ? document.querySelector('[data-fav="' + itemId + '"]') : null;
+    if(b){
+      var on = (favs.indexOf(itemId) >= 0);
+      b.textContent = on ? '⭐' : '☆';
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('title', on ? '단골 찜 해제' : '단골 품목으로 찜하기');
+    }
+    toast(favs.indexOf(itemId) >= 0 ? '⭐ 단골 찜에 담았어요 · 내 찜 ' + favs.length + '개' : '찜을 해제했어요 · 내 찜 ' + favs.length + '개');
+    return favs.indexOf(itemId) >= 0;
   }
   /* ───────── 결제 조건 ─────────
      pre   선결제(직입금)          card  카드결제(PG 분리정산)
@@ -4293,6 +4462,7 @@
     return quotesFor(item.id).filter(function(q){
       if(state.exp !== '전체' && expKey(q) !== state.exp) return false;
       if(state.trust === 'nocaut' && trustOf(q.supplier).warn) return false;
+      if(state.dp === 'provide' && dpOf(q) !== '제공') return false;
       return true;
     });
   }
@@ -4425,14 +4595,251 @@
     return c.ok ? c.per : null;
   }
 
+  /* ───────── 장바구니 · 합산 견적서 ─────────
+     담은 줄 하나: {qid:견적, iid:품목, mode:'buy'|'consign', qty, pay}
+     줄마다 담을 때 고른 수량·거래방식·결제방식을 기억하고, 금액은 지금 화면 상태(제주 배송·수량별 택배비)를 그대로 다시 계산한다.
+  */
+  function readCart(){
+    var v = readJSON(PRE + 'cart');
+    return (v && v.length) ? v : [];
+  }
+  function writeCart(arr){ writeJSON(PRE + 'cart', arr); }
+  function cartKey(c){ return String(c.qid) + '|' + (c.mode === 'consign' ? 'consign' : 'buy'); }
+  function cartLines(){
+    var out = [];
+    readCart().forEach(function(c){
+      var item = state.items.filter(function(i){ return i.id === c.iid; })[0];
+      var q = state.quotes.filter(function(x){ return x.id === c.qid; })[0];
+      if(!item || !q) return;
+      var mode = (c.mode === 'consign') ? 'consign' : 'buy';
+      var qty = Math.max(1, parseInt(c.qty, 10) || 1);
+      var calc = (mode === 'buy') ? calcBuy(q, qty) : calcConsign(q);
+      if(!calc.ok) return;
+      if(mode === 'buy' && calc.belowMoq) return;
+      var qi = quotesFor(item.id).indexOf(q);
+      out.push({
+        key: cartKey(c), qid: q.id, iid: item.id, item: item, q: q, mode: mode, qty: qty,
+        pay: (c.pay && payOf(q).indexOf(c.pay) >= 0) ? c.pay : payOf(q)[0],
+        label: labelFor(q, qi < 0 ? 0 : qi),
+        goods: (mode === 'buy') ? calc.goods : calc.unit,
+        ship: (mode === 'buy') ? (calc.ship + (calc.jejuFee || 0)) : calc.fee,
+        total: calc.total, per: calc.per
+      });
+    });
+    return out;
+  }
+  function cartTotals(lines){
+    var t = {n:0, goods:0, ship:0, total:0};
+    (lines || []).forEach(function(l){ t.n++; t.goods += l.goods; t.ship += l.ship; t.total += l.total; });
+    return t;
+  }
+  /* 공급사별 묶음 — 화면·카톡 발주서 모두 이 순서를 따른다 */
+  function cartGroups(lines){
+    var order = [], map = {};
+    (lines || []).forEach(function(l){
+      var k = String(l.q.supplier || '');
+      if(!map[k]){ map[k] = {label: l.label, lines: [], goods: 0, ship: 0, total: 0}; order.push(k); }
+      map[k].lines.push(l);
+      map[k].goods += l.goods; map[k].ship += l.ship; map[k].total += l.total;
+    });
+    return order.map(function(k){ return map[k]; });
+  }
+  function cartSummaryText(){
+    var t = cartTotals(cartLines());
+    return t.n + '건 · 합계 ' + won(t.total);
+  }
+  function paintCartBar(){
+    var t = cartTotals(cartLines());
+    var show = (t.n > 0 && state.view === 'buyer');
+    var bar = document.getElementById('cartBar');
+    if(bar) bar.hidden = !show;
+    var sum = document.getElementById('cartBarSum');
+    if(sum) sum.textContent = t.n + '건 · 합계 ' + won(t.total);
+    try{
+      if(document.body && document.body.classList){
+        if(show) document.body.classList.add('has-cart'); else document.body.classList.remove('has-cart');
+      }
+    }catch(e){}
+    return t;
+  }
+  function cartAdd(quoteId, itemId){
+    var q = state.quotes.filter(function(x){ return x.id === quoteId; })[0];
+    var item = state.items.filter(function(x){ return x.id === (itemId || (q ? q.itemId : '')); })[0];
+    if(!q || !item) return false;
+    var mode = state.pm;
+    var qty = itemQty(item);
+    if(mode === 'buy'){
+      var b = calcBuy(q, qty);
+      if(!b.ok || b.belowMoq) mode = 'consign';
+    }
+    if(mode === 'consign' && !calcConsign(q).ok) mode = 'buy';
+    if(mode === 'buy' && !calcBuy(q, qty).ok) return false;
+    var arr = readCart();
+    var key = String(q.id) + '|' + mode;
+    var hit = null;
+    arr.forEach(function(c){ if(cartKey(c) === key) hit = c; });
+    if(hit){ hit.qty = (mode === 'buy') ? qty : 1; hit.pay = payOf(q)[0]; }
+    else arr.push({qid: q.id, iid: item.id, mode: mode, qty: (mode === 'buy' ? qty : 1), pay: payOf(q)[0]});
+    writeCart(arr);
+    paintCartBar();
+    if(!document.getElementById('cartWrap').hidden) paintCart();
+    toast('🛒 담았어요 · ' + cartSummaryText());
+    return true;
+  }
+  function cartStep(key, delta){
+    var arr = readCart();
+    arr.forEach(function(c){
+      if(cartKey(c) !== key || c.mode !== 'buy') return;   /* 1개 직배송은 수량 1 고정 */
+      c.qty = Math.max(1, (parseInt(c.qty, 10) || 1) + delta);
+    });
+    writeCart(arr);
+    paintCart();
+    paintCartBar();
+    return true;
+  }
+  function cartRemove(key){
+    writeCart(readCart().filter(function(c){ return cartKey(c) !== key; }));
+    paintCart();
+    paintCartBar();
+    return true;
+  }
+  /* 카톡·문자로 붙여넣을 발주서 문자 */
+  function cartOrderText(){
+    var lines = cartLines();
+    if(!lines.length) return '';
+    var t = cartTotals(lines);
+    var L = [];
+    L.push('🛒 B2B 단가판 발주서 · ' + todayStr.replace(/-/g, '.'));
+    L.push('');
+    cartGroups(lines).forEach(function(g){
+      L.push('■ ' + g.label + ' (' + g.lines.length + '건 · ' + won(g.total) + ')');
+      g.lines.forEach(function(l, i){
+        var sp = specOf(l.item);
+        var unit = l.item.unit || '개';
+        var qtyTxt = (l.mode === 'buy') ? (l.qty + unit) : ('1' + unit + ' 직배송');
+        L.push((i + 1) + ') ' + l.item.name + (sp.size ? ' / ' + sp.size : ''));
+        L.push('   ' + qtyTxt + ' · ' + won(Math.round(l.per)) + '/' + unit +
+               ' · 상품가 ' + won(l.goods) + ' + 배송 ' + (l.ship ? won(l.ship) : '무료'));
+        L.push('   결제 ' + PAYS[l.pay].tag + ' · ' + (l.mode === 'buy' ? '묶음 사입' : '1개 직배송(위탁)') + ' · 합계 ' + won(l.total));
+      });
+      L.push('');
+    });
+    L.push('— 상품가 합계 ' + won(t.goods));
+    L.push('— 배송비 합계 ' + won(t.ship));
+    L.push('— 총 결제 예정 ' + won(t.total));
+    L.push('');
+    L.push('발주 가능 여부와 출고일 확인 부탁드립니다.');
+    return L.join('\n');
+  }
+  function copyText(text){
+    var ok = false;
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text); ok = true; }
+    }catch(e){ ok = false; }
+    if(ok) return true;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    return ok;
+  }
+  function copyCartOrder(){
+    var msg = document.getElementById('cartMsg');
+    var ta = document.getElementById('cartText');
+    var text = cartOrderText();
+    if(!text){
+      if(msg){ msg.className = 'msg err'; msg.textContent = '담은 견적이 없습니다. 견적 카드에서 [담기]를 눌러 주세요.'; }
+      return '';
+    }
+    var ok = copyText(text);
+    if(ta){ ta.value = text; ta.hidden = false; }
+    if(msg){
+      msg.className = 'msg ' + (ok ? 'ok' : '');
+      msg.textContent = ok
+        ? '발주서를 복사했어요. 카톡·문자에 붙여넣기(Ctrl+V) 하세요.'
+        : '아래 칸의 발주서를 길게 눌러 복사한 뒤 카톡에 붙여넣어 주세요.';
+    }
+    return text;
+  }
+  function paintCart(){
+    var host = document.getElementById('cartBody');
+    if(!host) return;
+    var lines = cartLines();
+    var copyBtn = document.getElementById('cartCopy');
+    if(!lines.length){
+      host.innerHTML = '<div class="cart-empty">담은 견적이 없습니다.<br>단가 비교에서 견적 카드의 <b>[🛒 담기]</b>를 눌러 모아 보세요.</div>';
+      if(copyBtn) copyBtn.disabled = true;
+      var ta0 = document.getElementById('cartText');
+      if(ta0){ ta0.value = ''; ta0.hidden = true; }
+      return;
+    }
+    var html = '';
+    cartGroups(lines).forEach(function(g){
+      html += '<div class="cg"><div class="cg-h"><b>' + esc(g.label) + '</b><span>' + g.lines.length + '건 · ' + won(g.total) + '</span></div>';
+      g.lines.forEach(function(l){
+        var sp = specOf(l.item);
+        var unit = l.item.unit || '개';
+        html += '<div class="cl">' +
+          '<div class="cl-top"><b>' + esc(l.item.name) + '</b>' +
+            '<button type="button" class="cl-x" data-cdel="' + esc(l.key) + '" aria-label="장바구니에서 비우기">✕</button></div>' +
+          '<div class="cl-spec">' + esc(sp.size || l.item.cat || '') + ' · ' +
+            (l.mode === 'buy' ? '묶음 사입' : '1개 직배송') + ' · ' + esc(PAYS[l.pay].tag) + ' · ' + esc(srcName(srcOf(l.q))) + '</div>' +
+          '<div class="cl-bot">' +
+            (l.mode === 'buy'
+              ? '<span class="stp">' +
+                  '<button type="button" data-cstep="-1" data-ckey="' + esc(l.key) + '" aria-label="수량 줄이기">−</button>' +
+                  '<b>' + l.qty + '</b>' +
+                  '<button type="button" data-cstep="1" data-ckey="' + esc(l.key) + '" aria-label="수량 늘리기">+</button>' +
+                '</span><span>' + esc(unit) + '</span>'
+              : '<span>1' + esc(unit) + ' 고정</span>') +
+            '<span>' + won(Math.round(l.per)) + '/' + esc(unit) + (l.ship ? ' (배송 ' + won(l.ship) + ')' : ' · 배송 무료') + '</span>' +
+            '<span class="cl-tot">' + won(l.total) + '</span>' +
+          '</div>' +
+        '</div>';
+      });
+      html += '</div>';
+    });
+    var t = cartTotals(lines);
+    html += '<div class="cart-sum">' +
+      '<div class="sline"><span>상품가 합계</span><span class="mono">' + won(t.goods) + '</span></div>' +
+      '<div class="sline"><span>배송비 합계' + (state.jeju ? ' · 제주 운임 포함' : '') + '</span><span class="mono">' + won(t.ship) + '</span></div>' +
+      '<div class="sline gt"><span>총 결제 예정</span><span>' + won(t.total) + '</span></div>' +
+    '</div>';
+    host.innerHTML = html;
+    if(copyBtn) copyBtn.disabled = false;
+  }
+  function openCart(){
+    paintCart();
+    var msg = document.getElementById('cartMsg');
+    if(msg){ msg.className = 'msg'; msg.textContent = ''; }
+    document.getElementById('cartWrap').hidden = false;
+  }
+  function closeCart(){ document.getElementById('cartWrap').hidden = true; }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    if(!el) return;
+    el.textContent = msg;
+    el.className = 'toast on';
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.className = 'toast'; toastTimer = null; }, 1900);
+  }
+
   /* ───────── 구매처 뷰 ───────── */
   function filteredItems(){
     var s = (state.search || '').trim().toLowerCase();
     var arr = state.items.filter(function(it){
       if(state.cat !== '전체' && it.cat !== state.cat) return false;
       if(state.temp !== '전체' && tempOf(it) !== state.temp) return false;
-      if((state.exp !== '전체' || state.trust === 'nocaut') && !visibleQuotes(it).length) return false;
+      if((state.exp !== '전체' || state.trust === 'nocaut' || state.dp !== 'all') && !visibleQuotes(it).length) return false;
       if(state.pay === 'credit' && !visibleQuotes(it).some(function(q){ return payHasCredit(payOf(q)); })) return false;
+      if(state.fav && !isFav(it.id)) return false;
       if(!s) return true;
       var sp = specOf(it);
       var hay = [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase();
@@ -4585,7 +4992,7 @@
 
       var badges = '';
       if(isLow) badges += '<span class="badge">최저가</span>';
-      badges += srcBadge(q) + expChip(q);
+      badges += srcBadge(q) + expChip(q) + dpBadge(q);
       if(state.pm === 'buy'){
         if(!b.ok) badges += '<span class="chip warn">묶음 사입 견적 없음</span>';
         else if(b.belowMoq) badges += '<span class="chip warn">최소 ' + moq + esc(unit) + '부터 주문</span>';
@@ -4634,6 +5041,7 @@
           '<span class="q-sup">' + labelFor(q, qi) + '</span>' +
           '<span class="q-anon">(업체명 비공개)</span>' +
           badges +
+          '<button type="button" class="addcart" data-add="' + q.id + '" data-item="' + item.id + '" title="지금 고른 수량·거래방식으로 장바구니에 담기">🛒 담기</button>' +
           '<button type="button" class="order" data-order="' + q.id + '" data-item="' + item.id + '">발주</button>' +
         '</div>' +
         trustLine(q) +
@@ -4654,6 +5062,7 @@
     var qs = visibleQuotes(item);
     var allQ = quotesFor(item.id);
     var mm = minMoq(item);
+    var fav = isFav(item.id);
     var presets = qtyPresets(item).map(function(p){
       return '<button type="button" data-preset="' + p + '" data-item="' + item.id + '" aria-pressed="' +
         (qty === p ? 'true' : 'false') + '">' + p + '</button>';
@@ -4678,7 +5087,10 @@
     return '<article class="item" data-card="' + item.id + '">' +
       '<div class="item-head">' +
         '<div class="head-main">' +
-          '<div class="name">' + esc(item.name) + '</div>' +
+          '<div class="name-row">' +
+            '<div class="name">' + esc(item.name) + '</div>' +
+            '<button type="button" class="favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' + (fav ? '단골 찜 해제' : '단골 품목으로 찜하기') + '">' + (fav ? '⭐' : '☆') + '</button>' +
+          '</div>' +
           '<div class="meta">' +
             '<span class="cat">' + esc(item.cat || '기타') + '</span>' +
             '<span class="temp ' + tempClass(s.temp) + '">' + esc(s.temp) + '</span>' +
@@ -4709,11 +5121,15 @@
     var visQ = state.quotes.filter(function(q){
       if(state.exp !== '전체' && expKey(q) !== state.exp) return false;
       if(state.trust === 'nocaut' && trustOf(q.supplier).warn) return false;
+      if(state.dp === 'provide' && dpOf(q) !== '제공') return false;
       return true;
     });
     document.getElementById('stQuotes').textContent = visQ.length;
     document.getElementById('stReal').textContent = visQ.filter(function(q){ return srcOf(q) === 'jy'; }).length;
     document.getElementById('stClear').textContent = visQ.filter(function(q){ return expKey(q) === 'clear'; }).length;
+    document.getElementById('stDp').textContent = visQ.filter(function(q){ return dpOf(q) === '제공'; }).length;
+    paintFavCount();
+    paintCartBar();
     document.getElementById('stBasis').textContent = (state.pm === 'buy')
       ? '묶음 사입 기준 (상품가 + 수량별 택배·화물비)'
       : '1개 직배송 기준 (택배비 포함 도착가)';
@@ -4755,6 +5171,7 @@
         else if(e.key === 'short') tags += '<span class="exp short">3개월 이내</span>';
         else if(e.key === 'unknown') tags += '<span class="chip">소비기한 미확인</span>';
         if(q.mine) tags += '<span class="chip">직접 등록</span>';
+        tags += dpBadge(q);
         if(q.jejuUnknown) tags += '<span class="chip warn">제주 추가운임 미확인</span>';
         var buyTxt = (q.unit && (q.tiers||[]).length)
           ? '사입 <u>' + won(q.unit) + '</u> · 최소 ' + (q.moq||1) + '개 · 제주 +' + BY(q.jeju||0) + '원'
@@ -4833,6 +5250,7 @@
     lines += '<div class="sline"><span>소비기한</span><span>' + esc(e.date || expName(e.key)) +
       (e.days !== null ? ' · D-' + e.days : '') + '</span></div>';
     lines += '<div class="sline"><span>단가 구분</span><span>' + esc(srcName(srcOf(q))) + '</span></div>';
+    lines += '<div class="sline"><span>상세페이지</span><span>' + dpBadge(q) + '</span></div>';
     if(mode === 'buy' && b.ok){
       lines += '<div class="sline"><span>거래 방식</span><span>묶음 사입 · ' + qty + esc(unit) + '</span></div>';
       lines += '<div class="sline"><span>상품가</span><span class="mono">' + won(b.goods) + '</span></div>';
@@ -4867,6 +5285,7 @@
       buy: b.ok ? {unit:q.unit, moq:q.moq, goods:b.goods, ship:b.ship, jejuFee:b.jejuFee, total:b.total, perUnit:Math.round(b.per)} : null,
       consign: c.ok ? {unit:c.unit, fee:c.fee, total:c.total, perUnit:Math.round(c.per)} : null,
       spec: specOf(item),
+      detailPage: dpOf(q),
       at: new Date().toISOString()
     });
   }
@@ -5163,6 +5582,7 @@
     var note = document.getElementById('fNote').value.trim();
     var expSel = document.getElementById('fExp').value;
     var expDateVal = document.getElementById('fExpDate').value;
+    var detailSel = document.getElementById('fDetail') ? document.getElementById('fDetail').value : '';
     var tiers = collectTiers();
     var cUnit = parseInt(document.getElementById('fCUnit').value, 10) || 0;
     var cShip = document.getElementById('fCShip').value;
@@ -5217,6 +5637,7 @@
       cFee: (cShip === 'sep') ? Math.max(0, cFee) : 0,
       exp: expSel,
       pay: pay,
+      detailPage: (detailSel === '제공' || detailSel === '미제공') ? detailSel : '확인 필요',
       note: note, added: todayStr, mine: true
     };
     if(expDateVal) quote.expDate = expDateVal;
@@ -5242,6 +5663,7 @@
     });
     document.getElementById('fExp').value = 'normal';
     document.getElementById('fExpDateWrap').hidden = true;
+    if(document.getElementById('fDetail')) document.getElementById('fDetail').value = '확인 필요';
     document.getElementById('fUnit').value = '';
     PAY_ORDER.forEach(function(c){
       document.getElementById(PAY_INPUT[c]).checked = (c === 'pre' || c === 'card');
@@ -5256,8 +5678,8 @@
      표준 14칸 — 카테고리 · 품목명 · 원산지 · 규격 · 보관 · 소비기한 · 공급사명 ·
      사입최소수량 · 사입단가 · 1개직배송가 · 배송비구간 · 결제조건 · 출고소요일 · 비고
      엑셀 복사(탭)와 CSV(쉼표·따옴표) 둘 다 읽고, 머리글 줄이 있으면 칸 이름으로 맞춘다. */
-  var CSV_FIELDS = ['cat','name','origin','size','temp','shelf','supplier','moq','unit','cunit','tiers','pay','lead','note'];
-  var CSV_LABELS = ['카테고리','품목명','원산지','규격','보관','소비기한','공급사명','사입최소수량','사입단가','1개직배송가','배송비구간','결제조건','출고소요일','비고'];
+  var CSV_FIELDS = ['cat','name','origin','size','temp','shelf','supplier','moq','unit','cunit','tiers','pay','lead','note','detail'];
+  var CSV_LABELS = ['카테고리','품목명','원산지','규격','보관','소비기한','공급사명','사입최소수량','사입단가','1개직배송가','배송비구간','결제조건','출고소요일','비고','상세페이지제공'];
   var CSV_ALIAS = {
     cat:['카테고리','분류'],
     name:['품목명','품목','상품명','품명','제품명'],
@@ -5272,11 +5694,12 @@
     tiers:['배송비구간','택배비구간','택배비','배송비'],
     pay:['결제조건','결제방법','결제'],
     lead:['출고소요일','출고일','배송소요일'],
-    note:['비고','메모','참고']
+    note:['비고','메모','참고'],
+    detail:['상세페이지제공','상세페이지','상세페이지여부','상세페이지유무','상세페이지 자료','상세페이지자료']
   };
   var CSV_SAMPLE = [
-    ['수산물','제주 손질은갈치 400g','국내산(제주)','400g/팩 · 4토막','냉동','2027-06-30','동해수산','20','5200','7500','20개이상 개당 400원; 50개이상 무료','선결제,카드','1','면세 · 직출고 · 발주마감 15:00'],
-    ['가공·간편식','한입 떡볶이 소스 2kg','국내산','2kg/팩','상온','제조일로부터 9개월','한성식품','10','6300','8900','10개이상 한 번에 3500원; 30개이상 무료','선결제,카드,주결제','2','과세 · 발주마감 14:00']
+    ['수산물','제주 손질은갈치 400g','국내산(제주)','400g/팩 · 4토막','냉동','2027-06-30','동해수산','20','5200','7500','20개이상 개당 400원; 50개이상 무료','선결제,카드','1','면세 · 직출고 · 발주마감 15:00','제공'],
+    ['가공·간편식','한입 떡볶이 소스 2kg','국내산','2kg/팩','상온','제조일로부터 9개월','한성식품','10','6300','8900','10개이상 한 번에 3500원; 30개이상 무료','선결제,카드,주결제','2','과세 · 발주마감 14:00','미제공']
   ];
 
   function csvCell(v){
@@ -5465,6 +5888,15 @@
     return 0;
   }
 
+  /* 상세페이지제공(15번째 칸) — 제공/O/Y → 제공, 미제공/X/N → 미제공, 빈칸·기타 → 확인 필요 */
+  function parseDetail(s){
+    var t = String(s == null ? '' : s).replace(/\s+/g, '');
+    if(!t) return '확인 필요';
+    if(/^(제공|있음|유|o|y|true|가능|〇)$/i.test(t)) return '제공';
+    if(/^(미제공|없음|무|x|n|false|불가|×)$/i.test(t)) return '미제공';
+    if(/미제공|없음|불가/.test(t)) return '미제공';
+    return '확인 필요';
+  }
   function normalizeCat(s){
     var t = String(s == null ? '' : s).replace(/\s+/g, '');
     if(!t) return {cat:'가공·간편식', note:'카테고리 없음 → 가공·간편식'};
@@ -5495,7 +5927,7 @@
 
   function planOneRow(cells, head, lineNo, nameMap, newItems, seq){
     var p = {line:lineNo, ok:true, reasons:[], notes:[], name:'', supplier:'공급사 BK',
-             itemId:'', itemNew:false, unit:0, moq:1, tiers:[], cUnit:0, quote:null};
+             itemId:'', itemNew:false, unit:0, moq:1, tiers:[], cUnit:0, detail:'확인 필요', quote:null};
     var cat = normalizeCat(cellOf(cells, head, 'cat'));
     var name = cellOf(cells, head, 'name');
     var supplier = cellOf(cells, head, 'supplier');
@@ -5542,6 +5974,7 @@
     else if(pay.unknown.length) p.notes.push('결제조건 ' + pay.unknown.join('·') + ' 은(는) 무시');
     var lead = parseLead(cellOf(cells, head, 'lead'));
     if(!lead) p.notes.push('출고소요일 미입력 → 2~3일');
+    p.detail = parseDetail(cellOf(cells, head, 'detail'));
 
     if(name){
       var nk = normKey(name);
@@ -5567,6 +6000,7 @@
         cShip:'incl', cFee:0,
         exp:shelf.exp,
         pay:pay.pay,
+        detailPage:p.detail,
         note:note,
         added:todayStr, mine:true
       };
@@ -5613,6 +6047,7 @@
     if(p.tiers && p.tiers.length) price.push(bulkTierLine(p.tiers));
     else if(p.unit) price.push('배송비 포함');
     if(p.cUnit) price.push('위탁 ' + won(p.cUnit));
+    if(p.detail) price.push('상세페이지 ' + p.detail);
     if(price.length) h += '<div class="brow-p">' + esc(price.join(' · ')) + '</div>';
     if(p.reasons.length) h += '<div class="brow-x bad">✕ ' + p.reasons.map(esc).join(' · ') + '</div>';
     if(p.notes.length) h += '<div class="brow-x">↳ ' + p.notes.map(esc).join(' · ') + '</div>';
@@ -5728,6 +6163,7 @@
     /* 전체 관리는 저장하지 않음 — 다시 열면 항상 구매처 화면부터 */
     if(v !== 'admin'){ try{ sessionStorage.setItem(PRE + 'view', v); }catch(e){} }
     window.scrollTo(0, 0);
+    paintCartBar();
   }
 
   function bind(){
@@ -5745,6 +6181,40 @@
 
     document.getElementById('guideClose').addEventListener('click', closeGuide);
     document.getElementById('guideOpen').addEventListener('click', openGuide);
+
+    /* ⭐ 내 찜 · 📄 상세페이지 제공만 (빠른 필터) */
+    document.getElementById('quickFilter').addEventListener('click', function(e){
+      var fav = (e.target && e.target.closest) ? e.target.closest('[data-favf]') : null;
+      if(fav){
+        state.fav = !state.fav;
+        fav.setAttribute('aria-pressed', String(state.fav));
+        renderBuyer();
+        if(state.fav && !filteredItems().length){
+          toast('찜한 품목이 아직 없어요. 품목 이름 옆 ☆를 눌러 담아 보세요.');
+        }
+        return;
+      }
+      var dp = (e.target && e.target.closest) ? e.target.closest('[data-dp]') : null;
+      if(dp){
+        state.dp = (state.dp === 'provide') ? 'all' : 'provide';
+        dp.setAttribute('aria-pressed', String(state.dp === 'provide'));
+        renderBuyer();
+      }
+    });
+
+    /* 🛒 장바구니 바 · 시트 */
+    document.getElementById('cartOpen').addEventListener('click', openCart);
+    document.getElementById('cartBar').addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('button')) openCart();
+    });
+    document.getElementById('cartWrap').addEventListener('click', function(e){
+      if(e.target.closest('[data-close]')){ closeCart(); return; }
+      var step = e.target.closest('[data-cstep]');
+      if(step){ cartStep(step.getAttribute('data-ckey'), parseInt(step.getAttribute('data-cstep'), 10)); return; }
+      var del = e.target.closest('[data-cdel]');
+      if(del){ cartRemove(del.getAttribute('data-cdel')); }
+    });
+    document.getElementById('cartCopy').addEventListener('click', copyCartOrder);
 
     var jeju = document.getElementById('jejuSwitch');
     jeju.checked = state.jeju;
@@ -5863,6 +6333,16 @@
       var rev = e.target.closest('[data-review]');
       if(rev){
         openReview(rev.getAttribute('data-quote'));
+        return;
+      }
+      var favBtn = e.target.closest('[data-fav]');
+      if(favBtn){
+        toggleFav(favBtn.getAttribute('data-fav'));
+        return;
+      }
+      var addBtn = e.target.closest('[data-add]');
+      if(addBtn){
+        cartAdd(addBtn.getAttribute('data-add'), addBtn.getAttribute('data-item'));
         return;
       }
       var order = e.target.closest('[data-order]');
@@ -6027,8 +6507,7 @@
   bind();
   renderBuyer();
   renderAdmin();
-  updatePreview();
-  setView(state.view);
+  updatePreview();  setView(state.view);
   document.getElementById('adminBtn').style.display = /[?&]admin=1(&|$)/.test(location.search) ? '' : 'none'; /* 배포용: ?admin=1일 때만 '전체 관리' 버튼 표시 */
 })();
 </script>
