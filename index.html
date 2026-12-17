@@ -477,6 +477,58 @@
   .preview .prow.big b{font-size:15px;color:var(--emerald-ink)}
   .preview .prow.hint{display:block;color:var(--ink3);font-size:11px;line-height:1.6}
   .preview .pbox + .pbox{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+  /* ── 일괄 등록 (표준 CSV · 엑셀 붙여넣기) ── */
+  .bulk{
+    border:1px solid #cfe6db; border-radius:13px;
+    background:linear-gradient(165deg,#f6fbf9,#f4f7fb);
+    padding:12px 12px 11px; margin:0 0 16px;
+  }
+  @media (prefers-color-scheme:dark){
+    .bulk{background:linear-gradient(165deg,#0a1b18,#0b1724);border-color:#1d3a33}
+  }
+  .bulk-t b{display:block;font-size:12.5px;letter-spacing:-.02em}
+  .bulk-t em{font-style:normal;display:block;font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.55}
+  .bulk-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .bulk-btn{
+    display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:9px;padding:9px 6px;font-family:var(--sans);font-size:11.5px;font-weight:700;
+    letter-spacing:-.01em;cursor:pointer;text-align:center;line-height:1.25;
+  }
+  .bulk-btn:active{transform:scale(.98)}
+  .bulk-btn.acc{border-color:#bfe8d7;color:var(--emerald-ink)}
+  @media (prefers-color-scheme:dark){ .bulk-btn.acc{border-color:#1d4c3c} }
+  .bulk-ta{
+    width:100%;margin-top:8px;min-height:86px;font-family:var(--mono);font-size:11px;
+    line-height:1.6;white-space:pre;overflow:auto;
+  }
+  .bulk-ord{font-size:9.5px;color:var(--ink3);margin:7px 0 0;line-height:1.65}
+  .bulk-ord b{color:var(--ink2);font-weight:700}
+  .bulk-act{display:grid;grid-template-columns:1.2fr 1fr;gap:6px;margin-top:8px}
+  .bulk-sum{
+    margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);
+    display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:11.5px;font-weight:700;
+  }
+  .bulk-sum .ok{color:var(--emerald-ink)}
+  .bulk-sum .er{color:var(--red)}
+  .bulk-sum .mu{color:var(--ink3);font-weight:600}
+  .brow{
+    border:1px solid var(--line);border-left:3px solid var(--emerald);border-radius:9px;
+    background:var(--surface);padding:7px 9px;margin-top:6px;
+  }
+  .brow.er{border-left-color:var(--red)}
+  .brow-h{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:11.5px}
+  .brow-h b{font-weight:700;letter-spacing:-.01em}
+  .brow-h .sup{font-size:10px;color:var(--ink2);font-weight:600}
+  .brow-h .bnew{
+    font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:4px;
+    color:var(--emerald-ink);background:var(--emerald-bg);border:1px solid #bfe8d7;
+  }
+  @media (prefers-color-scheme:dark){ .brow-h .bnew{border-color:#1d4c3c} }
+  .brow-h .ln{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--ink3)}
+  .brow-p{font-family:var(--mono);font-size:9.5px;color:var(--ink2);margin-top:3px;line-height:1.75;word-break:break-all}
+  .brow-x{font-size:9.5px;color:var(--ink3);margin-top:3px;line-height:1.6}
+  .brow-x.bad{color:var(--red);font-weight:700}
   /* ── admin ── */
   .backbtn{
     border:1px solid var(--line);background:var(--surface);color:var(--ink2);
@@ -649,7 +701,8 @@
         단가 옆 표시 — <b>실단가</b> 공급사 단가표에서 확인된 가격 · <b>제안가</b> 제안서로 받은 가격(발주 전 확인) · <b>참고 시세</b> 시장 참고치.<br>
         규격은 <b>박스·입수·kg·MOQ</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 오른쪽 위 <b>제주 배송</b>을 켜면 제주 택배비까지 넣어 계산해요.<br>
         결제는 <b>선결제(직입금)</b>가 기본이고 <b>카드결제(PG 분리정산)</b>는 준비 중이에요. <b>주·월결제</b>는 공급사 여신 승인 거래처에 한해 가능해요(초기 거래 한도 적용).<br>
-        견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.
+        견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
+        단가표가 여러 장이면 <b>견적 등록</b> 탭의 <b>표준 CSV 양식</b>으로 한 번에 올릴 수 있어요.
       </div>
     </div>
 
@@ -729,7 +782,30 @@
   <section id="view-supplier" hidden>
     <div class="panel">
       <h2>견적 등록</h2>
-      <p class="hint">3단계만 채우면 단가 비교판에 바로 올라갑니다. 구매처 화면에서는 상호가 <b>공급사 A·B·C…</b>처럼 가려지고, 발주 문의는 대표 채팅으로 모입니다.</p>
+      <p class="hint">3단계만 채우면 단가 비교판에 바로 올라갑니다. 구매처 화면에서는 상호가 <b>공급사 A·B·C…</b>처럼 가려지고, 발주 문의는 대표 채팅으로 모입니다. 품목이 많으면 아래 <b>여러 품목 한 번에 등록</b>을 쓰세요.</p>
+
+      <div class="bulk" id="bulkBox">
+        <div class="bulk-t">
+          <b>여러 품목 한 번에 등록</b>
+          <em>공급사가 쓰던 엑셀을 그대로 붙여넣거나 CSV 파일을 올리면, 아래 칸 순서대로 읽어 견적을 한꺼번에 만듭니다. 위탁가가 사입가보다 낮은 줄은 자동으로 걸러 냅니다.</em>
+        </div>
+        <div class="bulk-row">
+          <button type="button" class="bulk-btn acc" id="bulkTpl">📄 표준 양식(.csv) 내려받기</button>
+          <button type="button" class="bulk-btn" id="bulkFileBtn">📥 CSV 파일 올리기</button>
+        </div>
+        <input type="file" id="bulkFile" accept=".csv,.tsv,.txt" hidden>
+        <textarea class="bulk-ta" id="bulkPaste" spellcheck="false" placeholder="엑셀에서 범위를 복사(Ctrl+C)한 뒤 여기를 누르고 붙여넣기(Ctrl+V)&#10;수산물&#9;제주 손질갈치 400g&#9;국내산(제주)&#9;400g/팩&#9;냉동&#9;2027-06-30&#9;동해수산&#9;20&#9;5200&#9;7500&#9;20개이상 개당 400원; 50개이상 무료&#9;선결제,카드&#9;1&#9;면세"></textarea>
+        <p class="bulk-ord">칸 순서 — <b>카테고리 · 품목명 · 원산지 · 규격 · 보관 · 소비기한 · 공급사명 · 사입최소수량 · 사입단가 · 1개직배송가 · 배송비구간 · 결제조건 · 출고소요일 · 비고</b><br>
+          머리글 줄은 있어도 없어도 됩니다. 배송비구간은 <b>20개이상 개당 400원; 50개이상 무료</b>처럼, 1개직배송가는 <b>택배비 포함 도착가</b>로 적어 주세요. CSV는 엑셀 기본 저장(CP949)도 읽습니다.</p>
+        <div class="bulk-act">
+          <button type="button" class="bulk-btn" id="bulkPreviewBtn">🔍 미리보기</button>
+          <button type="button" class="bulk-btn" id="bulkSample">예시 채워 넣기</button>
+        </div>
+        <div class="bulk-sum" id="bulkSummary" hidden></div>
+        <div id="bulkList"></div>
+        <button type="button" class="submit" id="bulkCommit" hidden>일괄 등록하기</button>
+        <div class="msg" id="bulkMsg"></div>
+      </div>
 
       <div class="step">
         <div class="step-h"><span class="step-n">1</span><div>
@@ -5172,6 +5248,438 @@
     updatePreview();
   }
 
+  /* ───────── 일괄 등록 : 표준 CSV · 엑셀 붙여넣기 ─────────
+     표준 14칸 — 카테고리 · 품목명 · 원산지 · 규격 · 보관 · 소비기한 · 공급사명 ·
+     사입최소수량 · 사입단가 · 1개직배송가 · 배송비구간 · 결제조건 · 출고소요일 · 비고
+     엑셀 복사(탭)와 CSV(쉼표·따옴표) 둘 다 읽고, 머리글 줄이 있으면 칸 이름으로 맞춘다. */
+  var CSV_FIELDS = ['cat','name','origin','size','temp','shelf','supplier','moq','unit','cunit','tiers','pay','lead','note'];
+  var CSV_LABELS = ['카테고리','품목명','원산지','규격','보관','소비기한','공급사명','사입최소수량','사입단가','1개직배송가','배송비구간','결제조건','출고소요일','비고'];
+  var CSV_ALIAS = {
+    cat:['카테고리','분류'],
+    name:['품목명','품목','상품명','품명','제품명'],
+    origin:['원산지'],
+    size:['규격','크기','중량','용량'],
+    temp:['보관','보관온도','보관방법'],
+    shelf:['소비기한','유통기한'],
+    supplier:['공급사명','공급사','업체명','회사명','거래처명'],
+    moq:['사입최소수량','최소수량','최소주문수량','moq'],
+    unit:['사입단가','사입가','개당공급가','도매단가'],
+    cunit:['1개직배송가','직배송가','위탁가','1개공급가','1개단가'],
+    tiers:['배송비구간','택배비구간','택배비','배송비'],
+    pay:['결제조건','결제방법','결제'],
+    lead:['출고소요일','출고일','배송소요일'],
+    note:['비고','메모','참고']
+  };
+  var CSV_SAMPLE = [
+    ['수산물','제주 손질은갈치 400g','국내산(제주)','400g/팩 · 4토막','냉동','2027-06-30','동해수산','20','5200','7500','20개이상 개당 400원; 50개이상 무료','선결제,카드','1','면세 · 직출고 · 발주마감 15:00'],
+    ['가공·간편식','한입 떡볶이 소스 2kg','국내산','2kg/팩','상온','제조일로부터 9개월','한성식품','10','6300','8900','10개이상 한 번에 3500원; 30개이상 무료','선결제,카드,주결제','2','과세 · 발주마감 14:00']
+  ];
+
+  function csvCell(v){
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csvTemplateText(){
+    return [CSV_LABELS].concat(CSV_SAMPLE).map(function(r){
+      return r.map(csvCell).join(',');
+    }).join('\r\n') + '\r\n';
+  }
+  var lastDownload = '';
+  function downloadText(name, text, mime){
+    /* BOM을 붙여 엑셀에서 한글이 깨지지 않고 바로 열린다 */
+    lastDownload = 'data:' + (mime || 'text/csv') + ';charset=utf-8,' + encodeURIComponent('\ufeff' + text);
+    try{
+      var a = document.createElement('a');
+      a.href = lastDownload;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }catch(e){}
+  }
+
+  function detectDelimiter(text){
+    var line = String(text || '').split(/\r?\n/).filter(function(l){ return l.trim(); })[0] || '';
+    var tabs = 0, commas = 0, q = false;
+    for(var i=0;i<line.length;i++){
+      var c = line.charAt(i);
+      if(c === '"') q = !q;
+      else if(!q && c === '\t') tabs++;
+      else if(!q && c === ',') commas++;
+    }
+    return tabs > commas ? '\t' : ',';
+  }
+
+  function parseDelimited(text, delim){
+    var s = String(text || '').replace(/^\ufeff/, '');
+    var out = [], row = [], cell = '', q = false, i, c;
+    for(i=0;i<s.length;i++){
+      c = s.charAt(i);
+      if(q){
+        if(c === '"'){
+          if(s.charAt(i+1) === '"'){ cell += '"'; i++; }
+          else q = false;
+        } else cell += c;
+      } else if(c === '"' && cell === ''){
+        q = true;
+      } else if(c === delim){
+        row.push(cell); cell = '';
+      } else if(c === '\r'){
+        /* skip */
+      } else if(c === '\n'){
+        row.push(cell); out.push(row); row = []; cell = '';
+      } else {
+        cell += c;
+      }
+    }
+    if(cell !== '' || row.length){ row.push(cell); out.push(row); }
+    return out.filter(function(r){ return r.some(function(x){ return String(x).trim() !== ''; }); });
+  }
+
+  function normKey(s){
+    return String(s == null ? '' : s).replace(/\s+/g, '').replace(/[·\.\(\)\[\]]/g, '').toLowerCase();
+  }
+  function headerFieldOf(cell){
+    var k = normKey(cell);
+    if(!k) return '';
+    for(var i=0;i<CSV_FIELDS.length;i++){
+      var al = CSV_ALIAS[CSV_FIELDS[i]];
+      for(var j=0;j<al.length;j++){ if(normKey(al[j]) === k) return CSV_FIELDS[i]; }
+    }
+    return '';
+  }
+  function headerMapOf(row){
+    var map = {};
+    (row || []).forEach(function(c, i){
+      var f = headerFieldOf(c);
+      if(f && map[f] === undefined) map[f] = i;
+    });
+    return map;
+  }
+  function isHeaderRow(row){
+    var n = 0;
+    (row || []).forEach(function(c){ if(headerFieldOf(c)) n++; });
+    return n >= 3;
+  }
+
+  function parseWon(s){
+    var t = String(s == null ? '' : s).replace(/[,\s원₩]/g, '');
+    if(!t) return 0;
+    if(!/^\d+$/.test(t)) return NaN;
+    return parseInt(t, 10);
+  }
+
+  function parseTierSeg(seg){
+    var t = String(seg).trim();
+    if(!t) return null;
+    var nums = (t.replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    if(!nums.length) return {err:true};
+    var min = Math.round(nums[0]);
+    if(!(min >= 1)) return {err:true};
+    if(/무료|무배|공짜|(?:^|\D)0\s*원/.test(t)) return {min:min, type:'free', value:0};
+    if(nums.length < 2) return {err:true};
+    var out = {min:min, type:'flat', value:Math.round(nums[1])};
+    if(/개당|개\s*당|\/\s*개/.test(t)) out.type = 'perUnit';
+    else if(/박스당|박스\s*당/.test(t)){
+      out.type = 'perBox';
+      var m = /(\d+)\s*개입/.exec(t);
+      out.box = m ? parseInt(m[1], 10) : 1;
+    }
+    return out;
+  }
+  function parseTiers(s){
+    var raw = String(s == null ? '' : s).trim();
+    if(!raw) return {tiers:[], empty:true, err:''};
+    var segs = raw.replace(/\s+\/\s+/g, ';').split(/[;\n|]+|,\s*(?=\d+\s*개)/);
+    var out = [], bad = [];
+    segs.forEach(function(seg){
+      if(!seg.trim()) return;
+      var t = parseTierSeg(seg);
+      if(!t) return;
+      if(t.err) bad.push(seg.trim()); else out.push(t);
+    });
+    out.sort(function(a, b){ return a.min - b.min; });
+    if(!out.length) return {tiers:[], empty:false, err:'배송비구간을 읽지 못했습니다 (' + bad.join(' / ') + ')'};
+    return {tiers:out, empty:false, err:''};
+  }
+
+  function parseShelf(s){
+    var t = String(s == null ? '' : s).trim();
+    if(!t) return {exp:'normal', expDate:'', shelfText:''};
+    var m = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/.exec(t.replace(/\s+/g, ''));
+    if(m){
+      return {exp:'normal', shelfText:'',
+        expDate:m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2)};
+    }
+    if(/임박|특가/.test(t)) return {exp:'clear', expDate:'', shelfText:''};
+    if(/3개월\s*이내|90일\s*이내|short/i.test(t)) return {exp:'short', expDate:'', shelfText:''};
+    var spec = /제조일|개월|년|일/.test(t) ? t : '';
+    return {exp:'normal', expDate:'', shelfText:spec};
+  }
+
+  var PAY_WORDS = [
+    ['pre', /선결제|현금|직입금|무통장|입금/],
+    ['card', /카드|pg/i],
+    ['week', /주결제|주간|주단위|매주/],
+    ['month', /월결제|월말|월단위|매월/]
+  ];
+  function parsePay(s){
+    var t = String(s == null ? '' : s).trim();
+    if(!t) return {pay:['pre','card'], unknown:[], fallback:false};
+    var pay = [], unknown = [];
+    t.split(/[,/·+&\s]+/).filter(Boolean).forEach(function(tok){
+      var hit = '';
+      for(var i=0;i<PAY_WORDS.length;i++){ if(PAY_WORDS[i][1].test(tok)){ hit = PAY_WORDS[i][0]; break; } }
+      if(hit){ if(pay.indexOf(hit) < 0) pay.push(hit); } else unknown.push(tok);
+    });
+    pay.sort(function(a, b){ return PAY_ORDER.indexOf(a) - PAY_ORDER.indexOf(b); });
+    return {pay:pay.length ? pay : ['pre','card'], unknown:unknown, fallback:!pay.length};
+  }
+
+  function parseLead(s){
+    var t = String(s == null ? '' : s).replace(/\s+/g, '');
+    if(!t) return 0;
+    if(/3~4|3-4|3∼4/.test(t)) return 4;
+    if(/2~3|2-3|2∼3/.test(t)) return 3;
+    if(/당일|익일|1일|d\+1/i.test(t)) return 1;
+    var m = /(\d)/.exec(t);
+    if(m){ var d = parseInt(m[1], 10); if(d >= 1 && d <= 4) return d; }
+    return 0;
+  }
+
+  function normalizeCat(s){
+    var t = String(s == null ? '' : s).replace(/\s+/g, '');
+    if(!t) return {cat:'가공·간편식', note:'카테고리 없음 → 가공·간편식'};
+    if(CAT_ORDER.indexOf(t) >= 0) return {cat:t, note:''};
+    var keys = [['수산','수산물'],['육류','육류'],['고기','육류'],['채소','채소'],['야채','채소'],
+      ['과일','과일'],['쌀','쌀·곡물'],['곡물','쌀·곡물'],['소스','소스·장류'],['장류','소스·장류'],
+      ['김치','김치·반찬'],['반찬','김치·반찬'],['유제품','유제품'],['유가공','유제품'],['음료','음료'],
+      ['가공','가공·간편식'],['간편','가공·간편식'],['냉동','가공·간편식'],['분말','가공·간편식']];
+    for(var i=0;i<keys.length;i++){
+      if(t.indexOf(keys[i][0]) >= 0) return {cat:keys[i][1], note:'카테고리 ' + t + ' → ' + keys[i][1]};
+    }
+    return {cat:'가공·간편식', note:'카테고리 ' + t + ' → 가공·간편식'};
+  }
+  function normalizeTemp(s){
+    var t = String(s == null ? '' : s).replace(/\s+/g, '');
+    if(!t) return {temp:'상온', note:''};
+    if(/냉동|frozen/i.test(t)) return {temp:'냉동', note:''};
+    if(/냉장|chill/i.test(t)) return {temp:'냉장', note:''};
+    if(/상온|실온|room/i.test(t)) return {temp:'상온', note:''};
+    return {temp:'상온', note:'보관 ' + t + ' → 상온'};
+  }
+
+  function cellOf(cells, head, field){
+    var idx = head ? head[field] : CSV_FIELDS.indexOf(field);
+    if(idx === undefined || idx === null || idx < 0) return '';
+    return String(cells[idx] == null ? '' : cells[idx]).trim();
+  }
+
+  function planOneRow(cells, head, lineNo, nameMap, newItems, seq){
+    var p = {line:lineNo, ok:true, reasons:[], notes:[], name:'', supplier:'공급사 BK',
+             itemId:'', itemNew:false, unit:0, moq:1, tiers:[], cUnit:0, quote:null};
+    var cat = normalizeCat(cellOf(cells, head, 'cat'));
+    var name = cellOf(cells, head, 'name');
+    var supplier = cellOf(cells, head, 'supplier');
+    var origin = cellOf(cells, head, 'origin');
+    var size = cellOf(cells, head, 'size');
+    var temp = normalizeTemp(cellOf(cells, head, 'temp'));
+    var shelf = parseShelf(cellOf(cells, head, 'shelf'));
+    var note = cellOf(cells, head, 'note');
+    p.name = name; p.supplier = supplier;
+
+    if(!name) p.reasons.push('품목명이 비어 있습니다');
+    if(!supplier) p.reasons.push('공급사명이 비어 있습니다');
+
+    var unit = parseWon(cellOf(cells, head, 'unit'));
+    var cUnit = parseWon(cellOf(cells, head, 'cunit'));
+    if(isNaN(unit)){ p.reasons.push('사입단가를 숫자로 읽지 못했습니다'); unit = 0; }
+    if(isNaN(cUnit)){ p.reasons.push('1개직배송가를 숫자로 읽지 못했습니다'); cUnit = 0; }
+    if(!unit && !cUnit) p.reasons.push('사입단가·1개직배송가 중 하나는 넣어야 합니다');
+
+    var moq = parseWon(cellOf(cells, head, 'moq'));
+    if(isNaN(moq) || moq < 1) moq = 1;
+    var tierCell = cellOf(cells, head, 'tiers');
+    var tp = /^(무료|무배|공짜|무료배송)$/.test(tierCell.replace(/\s+/g, ''))
+      ? {tiers:[{min:moq, type:'free', value:0}], empty:false, err:''}
+      : parseTiers(tierCell);
+    var tiers = tp.tiers;
+    if(unit && tp.err) p.reasons.push(tp.err);
+    if(unit && tp.empty){
+      tiers = [{min:moq, type:'flat', value:0}];
+      p.notes.push('배송비구간 없음 → 배송비 포함(0원)');
+    }
+    if(unit && tiers.length && cUnit){
+      var worst = saipWorstOf(unit, moq, tiers, 0);
+      if(worst && cUnit <= worst){
+        p.reasons.push('위탁가(' + won(cUnit) + ')가 사입 개당 최종가(' + won(Math.round(worst)) + ')보다 낮습니다');
+      }
+    }
+    p.unit = unit; p.moq = Math.max(1, moq); p.tiers = unit ? tiers : []; p.cUnit = cUnit;
+
+    if(cat.note) p.notes.push(cat.note);
+    if(temp.note) p.notes.push(temp.note);
+    var pay = parsePay(cellOf(cells, head, 'pay'));
+    if(pay.fallback) p.notes.push('결제조건을 알아보지 못해 선결제·카드로 등록');
+    else if(pay.unknown.length) p.notes.push('결제조건 ' + pay.unknown.join('·') + ' 은(는) 무시');
+    var lead = parseLead(cellOf(cells, head, 'lead'));
+    if(!lead) p.notes.push('출고소요일 미입력 → 2~3일');
+
+    if(name){
+      var nk = normKey(name);
+      var hit = nameMap[nk];
+      if(hit){ p.itemId = hit.itemId; p.itemNew = !!hit.itemNew; }
+      else{
+        var it = {id:'u' + Date.now().toString(36) + 'n' + seq, name:name, cat:cat.cat, unit:'개',
+                  specs:{origin:origin, cut:'', size:size, temp:temp.temp, shelf:shelf.shelfText || ''}};
+        newItems.push(it);
+        nameMap[nk] = {itemId:it.id, itemNew:true};
+        p.itemId = it.id; p.itemNew = true;
+      }
+      if(supplier && state.quotes.some(function(q){ return q.itemId === p.itemId && q.supplier === supplier; })){
+        p.notes.push('같은 공급사·품목 견적이 이미 있음 · 새 견적으로 추가');
+      }
+      p.quote = {
+        id:'', itemId:p.itemId, supplier:supplier, src:'user',
+        unit:unit > 0 ? unit : 0,
+        moq:Math.max(1, moq),
+        tiers:unit > 0 ? tiers : [],
+        jeju:0,
+        cUnit:cUnit > 0 ? cUnit : 0,
+        cShip:'incl', cFee:0,
+        exp:shelf.exp,
+        pay:pay.pay,
+        note:note,
+        added:todayStr, mine:true
+      };
+      if(shelf.expDate) p.quote.expDate = shelf.expDate;
+      if(lead) p.quote.leadDays = lead;
+    }
+    p.ok = p.reasons.length === 0;
+    return p;
+  }
+
+  function bulkPlanRows(text){
+    var src = String(text || '');
+    var raw = parseDelimited(src, detectDelimiter(src));
+    if(!raw.length) return {error:'붙여넣은 내용이 없습니다. 표준 양식(.csv)을 내려받아 채운 뒤 다시 시도해 주세요.'};
+    var head = isHeaderRow(raw[0]) ? headerMapOf(raw[0]) : null;
+    var body = (head ? raw.slice(1) : raw).filter(function(r){
+      return r.some(function(x){ return String(x).trim() !== ''; });
+    });
+    if(!body.length) return {error:'머리글 줄만 있고 품목 행이 없습니다.'};
+    if(body.length > 300) return {error:'한 번에 300행까지 등록할 수 있습니다. 파일을 나눠 주세요.'};
+    var nameMap = {}, newItems = [], plans = [];
+    state.items.forEach(function(it){ nameMap[normKey(it.name)] = {itemId:it.id, itemNew:false}; });
+    body.forEach(function(cells, i){
+      plans.push(planOneRow(cells, head, i + (head ? 2 : 1), nameMap, newItems, i + 1));
+    });
+    return {plans:plans, newItems:newItems, head:head};
+  }
+
+  function bulkTierLine(tiers){
+    return (tiers || []).map(function(t){
+      var v = (t.type === 'free') ? '무료'
+        : (t.type === 'perUnit' ? '개당 ' : (t.type === 'perBox' ? '박스당 ' : '')) + won(t.value);
+      return t.min + '개↑ ' + v;
+    }).join(' · ');
+  }
+  function bulkRowHTML(p){
+    var h = '<div class="brow ' + (p.ok ? 'ok' : 'er') + '">' +
+      '<div class="brow-h"><b>' + esc(p.name || '(품목명 없음)') + '</b>' +
+      (p.itemNew ? '<span class="bnew">새 품목</span>' : '') +
+      (p.supplier ? '<span class="sup">' + esc(p.supplier) + '</span>' : '') +
+      '<span class="ln">' + p.line + '행</span></div>';
+    var price = [];
+    if(p.unit) price.push('사입 ' + won(p.unit) + ' · 최소 ' + p.moq + '개');
+    if(p.tiers && p.tiers.length) price.push(bulkTierLine(p.tiers));
+    else if(p.unit) price.push('배송비 포함');
+    if(p.cUnit) price.push('위탁 ' + won(p.cUnit));
+    if(price.length) h += '<div class="brow-p">' + esc(price.join(' · ')) + '</div>';
+    if(p.reasons.length) h += '<div class="brow-x bad">✕ ' + p.reasons.map(esc).join(' · ') + '</div>';
+    if(p.notes.length) h += '<div class="brow-x">↳ ' + p.notes.map(esc).join(' · ') + '</div>';
+    return h + '</div>';
+  }
+
+  var bulkPlan = null, bulkDone = false;
+
+  function bulkShow(text){
+    var msg = document.getElementById('bulkMsg');
+    var res = bulkPlanRows(text);
+    if(res.error){
+      bulkPlan = null; bulkDone = false;
+      document.getElementById('bulkSummary').hidden = true;
+      document.getElementById('bulkList').innerHTML = '';
+      document.getElementById('bulkCommit').hidden = true;
+      msg.className = 'msg err'; msg.textContent = res.error;
+      return;
+    }
+    bulkPlan = res; bulkDone = false;
+    var usedNew = {};
+    res.plans.forEach(function(p){ if(p.ok && p.itemNew) usedNew[p.itemId] = 1; });
+    var newN = res.newItems.filter(function(it){ return usedNew[it.id]; }).length;
+    var okN = res.plans.filter(function(p){ return p.ok; }).length;
+    var erN = res.plans.length - okN;
+    var sum = document.getElementById('bulkSummary');
+    sum.hidden = false;
+    sum.innerHTML = '<span class="ok">등록 가능 ' + okN + '건</span>' +
+      (erN ? '<span class="er">오류 ' + erN + '건</span>' : '<span class="mu">오류 없음</span>') +
+      (newN ? '<span class="mu">새 품목 ' + newN + '개</span>' : '');
+    document.getElementById('bulkList').innerHTML = res.plans.map(bulkRowHTML).join('');
+    var btn = document.getElementById('bulkCommit');
+    btn.hidden = !okN;
+    btn.textContent = '일괄 등록하기 (' + okN + '건)';
+    msg.className = 'msg';
+    msg.textContent = okN ? '' : '등록할 수 있는 행이 없습니다. 미리보기의 오류 사유를 고쳐 다시 눌러 주세요.';
+  }
+
+  function bulkCommitAll(){
+    var msg = document.getElementById('bulkMsg');
+    if(!bulkPlan || bulkDone) return;
+    var ok = bulkPlan.plans.filter(function(p){ return p.ok; });
+    if(!ok.length) return;
+    var stamp = Date.now().toString(36);
+    var itemsAdded = 0, quotesAdded = 0, usedItems = {};
+    try{
+      bulkPlan.newItems.forEach(function(it){
+        if(usedItems[it.id]) return;
+        if(!ok.some(function(p){ return p.itemId === it.id; })) return;
+        usedItems[it.id] = 1;
+        LS.setItem(PRE + 'item:' + it.id, JSON.stringify(it));
+        itemsAdded++;
+      });
+      ok.forEach(function(p, i){
+        var q = p.quote;
+        q.id = 'u' + stamp + ('00' + (i + 1)).slice(-2);
+        LS.setItem(PRE + 'quote:' + q.id, JSON.stringify(q));
+        quotesAdded++;
+      });
+    }catch(e){
+      msg.className = 'msg err';
+      msg.textContent = '저장에 실패했습니다. 잠시 뒤 다시 시도해 주세요.';
+      return;
+    }
+    bulkDone = true;
+    loadState();
+    fillItemSelect();
+    renderBuyer();
+    renderAdmin();
+    var erN = bulkPlan.plans.length - ok.length;
+    var sum = document.getElementById('bulkSummary');
+    sum.hidden = false;
+    sum.innerHTML = '<span class="ok">등록 완료 ' + quotesAdded + '건</span>' +
+      (itemsAdded ? '<span class="mu">새 품목 ' + itemsAdded + '개</span>' : '') +
+      (erN ? '<span class="er">' + erN + '건은 등록 안 됨</span>' : '');
+    document.getElementById('bulkList').innerHTML =
+      bulkPlan.plans.filter(function(p){ return !p.ok; }).map(bulkRowHTML).join('');
+    document.getElementById('bulkPaste').value = '';
+    document.getElementById('bulkCommit').hidden = true;
+    msg.className = 'msg ok';
+    msg.textContent = '단가 비교판과 전체 관리에 바로 반영됐습니다.' +
+      (erN ? ' 오류 ' + erN + '건은 등록하지 않았으니 사유를 고쳐 다시 올려 주세요.' : '');
+  }
+
   /* ───────── 가이드 배너 ───────── */
   function applyGuide(){
     var closed = false;
@@ -5437,6 +5945,56 @@
     });
 
     document.getElementById('submitQuote').addEventListener('click', submitQuote);
+
+    /* 일괄 등록: 양식 내려받기 · 파일 올리기 · 붙여넣기 미리보기 · 일괄 등록 */
+    document.getElementById('bulkTpl').addEventListener('click', function(){
+      downloadText('B2B_단가판_표준양식.csv', csvTemplateText(), 'text/csv');
+      var m = document.getElementById('bulkMsg');
+      m.className = 'msg ok';
+      m.textContent = '표준 양식(.csv)을 내려받았습니다. 엑셀에서 열어 채운 뒤 그 파일을 올리거나, 범위를 복사해 붙여넣으세요.';
+    });
+    document.getElementById('bulkFileBtn').addEventListener('click', function(){
+      try{ document.getElementById('bulkFile').click(); }catch(e){}
+    });
+    document.getElementById('bulkFile').addEventListener('change', function(){
+      var msg = document.getElementById('bulkMsg');
+      var f = this.files && this.files[0];
+      if(!f) return;
+      if(typeof FileReader === 'undefined'){
+        msg.className = 'msg err';
+        msg.textContent = '이 화면에서는 파일을 읽을 수 없습니다. 내용을 복사해 붙여넣어 주세요.';
+        return;
+      }
+      var fr = new FileReader();
+      fr.onload = function(){
+        var t = String(fr.result || '');
+        /* 엑셀 기본 저장(CP949)이면 깨진 글자가 나온다 → EUC-KR로 다시 읽는다 */
+        if(t.indexOf('\ufffd') >= 0){
+          try{
+            var fr2 = new FileReader();
+            fr2.onload = function(){ bulkShow(String(fr2.result || '')); };
+            fr2.readAsText(f, 'euc-kr');
+            return;
+          }catch(e){}
+        }
+        bulkShow(t);
+      };
+      fr.onerror = function(){
+        msg.className = 'msg err';
+        msg.textContent = '파일을 읽지 못했습니다. CSV로 다시 저장해 올려 주세요.';
+      };
+      try{ fr.readAsText(f, 'utf-8'); }catch(e){ fr.readAsText(f); }
+    });
+    document.getElementById('bulkPreviewBtn').addEventListener('click', function(){
+      bulkShow(document.getElementById('bulkPaste').value);
+      document.getElementById('bulkPaste').scrollIntoView && document.getElementById('bulkPaste').scrollIntoView({block:'center'});
+    });
+    document.getElementById('bulkSample').addEventListener('click', function(){
+      var text = CSV_SAMPLE.map(function(r){ return r.join('\t'); }).join('\n');
+      document.getElementById('bulkPaste').value = text;
+      bulkShow(text);
+    });
+    document.getElementById('bulkCommit').addEventListener('click', bulkCommitAll);
   }
 
   /* ───────── 시작 ───────── */
