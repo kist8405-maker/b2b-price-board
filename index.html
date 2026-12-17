@@ -578,7 +578,7 @@
 
         <div class="field">
           <label for="fSup">공급사 이름 <span class="sub">구매처 화면에는 안 보여요</span></label>
-          <input type="text" id="fSup" placeholder="예: 주영씨푸드">
+          <input type="text" id="fSup" placeholder="예: 공급사 A">
         </div>
 
         <div class="field">
@@ -707,7 +707,7 @@
           <em>면세·과세, 출고지, 발주 마감 시간처럼 구매처가 알아야 할 것</em>
         </div></div>
         <div class="field">
-          <textarea id="fNote" placeholder="예: 면세 · CJ대한통운 · 강릉수협 출고 · 발주마감 15:00"></textarea>
+          <textarea id="fNote" placeholder="예: 면세 · CJ대한통운 · 직출고 · 발주마감 15:00"></textarea>
         </div>
       </div>
 
@@ -818,7 +818,7 @@
       tiers:[{min:5,type:'perUnit',value:500},{min:40,type:'free',value:0}],
       jeju:2000, cUnit:8200, cShip:'incl', cFee:0, note:'40팩 이상 무배', sample:true},
 
-    {id:'q8', itemId:'i5', supplier:'스타떡볶이', unit:3300, moq:20,
+    {id:'q8', itemId:'i5', supplier:'공급사 B', unit:3300, moq:20,
       tiers:[{min:20,type:'perBox',value:3500,box:20},{min:100,type:'free',value:0}],
       jeju:3000, cUnit:4200, cShip:'incl', cFee:0, note:'자사 제조 직공급 · 20개입 박스', sample:true},
     {id:'q9', itemId:'i5', supplier:'종로식품', unit:3150, moq:30,
@@ -839,35 +839,35 @@
       tiers:[{min:5,type:'perUnit',value:500},{min:20,type:'free',value:0}],
       jeju:3000, cUnit:10000, cShip:'incl', cFee:0, note:'20박스 이상 무배', sample:true},
 
-    /* ── 주영씨푸드 품목단가표 실단가 (2026-12-15 시트) ── */
-    {id:'q14', itemId:'i3', supplier:'주영씨푸드', unit:4000, moq:1,
+    /* ── 공급사 A 품목단가표 실단가 (2026-12-15 시트) ── */
+    {id:'q14', itemId:'i3', supplier:'공급사 A', unit:4000, moq:1,
       tiers:[{min:1,type:'flat',value:4000},{min:5,type:'flat',value:6000},{min:13,type:'flat',value:10000}],
       jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산(제주) · 행사가 4,000원 · CJ대한통운 · 강릉수협 출고 · 발주마감 15:00'},
-    {id:'q15', itemId:'i8', supplier:'주영씨푸드', unit:7000, moq:1,
+      note:'면세 · 국내산(제주) · 행사가 4,000원 · CJ대한통운 · 직출고 · 발주마감 15:00'},
+    {id:'q15', itemId:'i8', supplier:'공급사 A', unit:7000, moq:1,
       tiers:[{min:1,type:'flat',value:4000},{min:4,type:'flat',value:6000},{min:10,type:'flat',value:10000}],
       jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 원양산 · CJ대한통운 · 강릉수협 출고 · 발주마감 15:00'},
-    {id:'q16', itemId:'i9', supplier:'주영씨푸드', unit:21000, moq:1,
+      note:'면세 · 원양산 · CJ대한통운 · 직출고 · 발주마감 15:00'},
+    {id:'q16', itemId:'i9', supplier:'공급사 A', unit:21000, moq:1,
       tiers:[{min:1,type:'flat',value:4000},{min:3,type:'flat',value:6000},{min:7,type:'flat',value:10000}],
       jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산 · CJ대한통운 · 강릉수협 출고 · 발주마감 15:00'},
-    {id:'q17', itemId:'i10', supplier:'주영씨푸드', unit:9000, moq:1,
+      note:'면세 · 국내산 · CJ대한통운 · 직출고 · 발주마감 15:00'},
+    {id:'q17', itemId:'i10', supplier:'공급사 A', unit:9000, moq:1,
       tiers:[{min:1,type:'flat',value:4000},{min:5,type:'flat',value:6000},{min:13,type:'flat',value:10000}],
       jeju:0, jejuUnknown:true, cUnit:9000, cShip:'sep', cFee:4000, real:true,
       note:'면세 · 국내산(경주) · CJ대한통운 · 5팩 이상 보냉팩 없이 출고'},
-    {id:'q18', itemId:'i11', supplier:'주영씨푸드', unit:1700, moq:1,
+    {id:'q18', itemId:'i11', supplier:'공급사 A', unit:1700, moq:1,
       tiers:[{min:1,type:'flat',value:4000},{min:7,type:'flat',value:6000},{min:15,type:'flat',value:10000}],
       jeju:0, jejuUnknown:true, cUnit:1700, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산(강릉) · CJ대한통운 · 강릉수협 출고'},
-    {id:'q19', itemId:'i12', supplier:'주영씨푸드', unit:7000, moq:1,
+      note:'면세 · 국내산(강릉) · CJ대한통운 · 직출고'},
+    {id:'q19', itemId:'i12', supplier:'공급사 A', unit:7000, moq:1,
       tiers:[{min:1,type:'flat',value:4000},{min:3,type:'flat',value:6000},{min:9,type:'flat',value:10000}],
       jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, real:true,
       note:'면세 · 국내산(울진) · 할인행사가 10,000원 → 7,000원 · 포항3PL(마감 14:00)'},
-    {id:'q20', itemId:'i13', supplier:'주영씨푸드', unit:4500, moq:1,
+    {id:'q20', itemId:'i13', supplier:'공급사 A', unit:4500, moq:1,
       tiers:[{min:1,type:'flat',value:3500},{min:16,type:'flat',value:4500}],
       jeju:0, jejuUnknown:true, cUnit:4500, cShip:'sep', cFee:3500, real:true,
-      note:'과세(부가세 포함) · 러시아산 국내가공 · 상온보관 · 강릉수협 출고'},
+      note:'과세(부가세 포함) · 러시아산 국내가공 · 상온보관 · 직출고'},
 
     /* ── 예시 견적 (샘플) ── */
     {id:'q21', itemId:'i14', supplier:'하림유통', unit:12900, moq:10,
