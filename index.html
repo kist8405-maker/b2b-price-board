@@ -574,6 +574,7 @@
   .stars button{width:36px;height:34px;border:1px solid var(--line);background:var(--surface2);border-radius:9px;font-size:17px;line-height:1;color:var(--ink3);cursor:pointer}
   .stars button[aria-pressed="true"]{color:#b8800d;border-color:#e8d4a8;background:var(--amber-bg)}
   @media (prefers-color-scheme:dark){.stars button[aria-pressed="true"]{color:#e2a94f;border-color:#4a3d1c;background:#2b2110}}
+  .sheet.rv{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
   .rf-row{display:flex;align-items:center;gap:7px;margin-bottom:8px}
   .rf-row .rf-lbl{font-size:10.5px;font-weight:700;color:var(--ink2);flex:none}
   .rf-row input[type=text],.rf-row select{flex:1;min-width:0}
@@ -940,7 +941,7 @@
 
 <div class="sheet-wrap" id="reviewWrap" hidden>
   <div class="sheet-back" data-close="1"></div>
-  <div class="sheet">
+  <div class="sheet rv">
     <div class="grab"></div>
     <h3 id="revTitle">구매평 · 공급사 신뢰 지표</h3>
     <p class="shint" id="revLead">이 견적을 낸 공급사의 실거래 구매평과 정시출고·CS 지표입니다. 업체명은 가려져 있습니다.</p>
@@ -953,7 +954,7 @@
         <button type="button" data-score="2" aria-pressed="false" aria-label="별점 2개">★</button>
         <button type="button" data-score="3" aria-pressed="false" aria-label="별점 3개">★</button>
         <button type="button" data-score="4" aria-pressed="false" aria-label="별점 4개">★</button>
-        <button type="button" data-score="5" aria-pressed="true" aria-label="별점 5개">★</button>
+        <button type="button" data-score="5" aria-pressed="false" aria-label="별점 5개">★</button>
       </div>
       <div class="rf-row">
         <span class="rf-lbl">출고 소요일</span>
@@ -4801,17 +4802,18 @@
   function closeSheet(){ document.getElementById('sheetWrap').hidden = true; }
 
   /* ───────── 구매평 시트 (보기 · 남기기) ───────── */
-  var revCtx = null, revScore = 5;
+  var revCtx = null, revScore = 0;
 
   function openReview(quoteId){
     var q = state.quotes.filter(function(x){ return x.id === quoteId; })[0];
     if(!q) return;
     revCtx = {quoteId:q.id, itemId:q.itemId, supplier:q.supplier};
-    revScore = 5;
+    revScore = 0;
     var msg = document.getElementById('revMsg');
     msg.className = 'msg';
     msg.textContent = '';
     paintReview();
+    paintStars(0);
     document.getElementById('reviewWrap').hidden = false;
   }
   function closeReview(){
@@ -4822,6 +4824,9 @@
     n = parseInt(n, 10);
     if(!(n >= 1 && n <= 5)) return;
     revScore = n;
+    paintStars(n);
+  }
+  function paintStars(n){
     var host = document.getElementById('revStars');
     if(host && host.querySelectorAll){
       var btns = host.querySelectorAll('button[data-score]');
@@ -4886,7 +4891,8 @@
     trustCache = {};
     document.getElementById('revText').value = '';
     document.getElementById('revBuyer').value = '';
-    setRevScore(5);
+    revScore = 0;
+    paintStars(0);
     msg.className = 'msg ok';
     msg.textContent = '구매평을 등록했습니다. 신뢰 지표와 견적 카드에 바로 반영됩니다.';
     paintReview();
