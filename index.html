@@ -5019,8 +5019,8 @@
     var worstSaip = saipWorstOf(unit, moq, tiers, jeju);
 
     if(cUnit && worstSaip && cUnit <= worstSaip){
-      html += '<div class="pbox"><div class="prow hint warn">위탁가 ' + won(cUnit) + '가 사입 개당 최종가 ' +
-        won(Math.round(worstSaip)) + '보다 낮습니다. <b>위탁가는 사입가보다 높게 입력해야 합니다.</b></div></div>';
+      html += '<div class="pbox"><div class="prow hint warn">위탁가(' + won(cUnit) + ')가 사입 개당 최종가(' +
+        won(Math.round(worstSaip)) + ')보다 낮습니다. <b>위탁가는 사입가보다 높게 입력해야 합니다.</b></div></div>';
     }
 
     if(unit && tiers.length){
