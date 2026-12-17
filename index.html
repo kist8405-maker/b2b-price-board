@@ -2,9 +2,9 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex,nofollow">
 <title>B2B 단가판</title>
 <style>
   :root{
@@ -275,6 +275,41 @@
   }
   .chip.warn{color:var(--amber);border-color:#e8d4a8;background:var(--amber-bg)}
   @media (prefers-color-scheme:dark){.chip.warn{border-color:#4a3d1c}}
+  /* ── 단가 출처 배지 : 실단가 / 제안가 / 참고 시세 ── */
+  .src{
+    font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;white-space:nowrap;
+    border:1px solid transparent;letter-spacing:.01em;
+  }
+  .src.jy{color:#0b4a8f;background:#e7f0fb;border-color:#c2d9f2}
+  .src.prop{color:#8a5a06;background:#fdf1da;border-color:#edd9a8}
+  .src.ref{color:var(--ink3);border:1px dashed var(--line);background:transparent}
+  .src.user{color:var(--emerald-ink);background:var(--emerald-bg);border-color:#bfe8d7}
+  @media (prefers-color-scheme:dark){
+    .src.jy{color:#9cc6ef;background:#0f2238;border-color:#254668}
+    .src.prop{color:#e8bd72;background:#2a2110;border-color:#4d3d19}
+    .src.user{color:var(--emerald-ink);background:#0c2a20;border-color:#1d4c3c}
+  }
+  /* ── 소비기한 ── */
+  .exp{
+    font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .exp.short{color:#0b5d74;background:#e4f4f9;border-color:#b7dced}
+  .exp.clear{color:#a83a1c;background:#fdeae2;border-color:#f3c4b3}
+  @media (prefers-color-scheme:dark){
+    .exp.short{color:#8fd3ea;background:#0c2733;border-color:#1d4a5c}
+    .exp.clear{color:#f3a892;background:#2e1710;border-color:#5b2b1c}
+  }
+  .q-exp{font-size:9.5px;color:var(--ink3);margin-top:3px;line-height:1.5}
+  .q-exp b{font-family:var(--mono);font-weight:700;color:var(--ink2)}
+  .q-exp .dday{color:var(--amber);font-weight:800}
+  .quote.clearance{background:linear-gradient(90deg,rgba(176,58,46,.05),transparent 62%)}
+  .tchip.exp-ck[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1204}
+  .tchip.exp-sh[aria-pressed="true"]{background:#0b5d74;border-color:#0b5d74;color:#eaf8fd}
+  @media (prefers-color-scheme:dark){
+    .tchip.exp-ck[aria-pressed="true"]{background:#e2a94f;border-color:#e2a94f;color:#1b1204}
+    .tchip.exp-sh[aria-pressed="true"]{background:#2f7f9c;border-color:#2f7f9c;color:#eaf8fd}
+  }
   .order{
     margin-left:auto; flex:none; border:1px solid var(--ink2); background:var(--surface);
     color:var(--ink); border-radius:8px; padding:5px 12px; font-size:11.5px; font-weight:700;
@@ -335,7 +370,7 @@
   .field:last-child{margin-bottom:0}
   .field > label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:5px;letter-spacing:.01em}
   .field .sub{font-weight:500;color:var(--ink3);font-size:10.5px;margin-left:4px}
-  input[type=text],input[type=number],select,textarea{
+  input[type=text],input[type=number],input[type=date],select,textarea{
     width:100%; border:1px solid var(--line); background:var(--surface2); color:var(--ink);
     border-radius:9px; padding:9px 10px; font-family:var(--sans); font-size:13.5px;
     outline:none; -webkit-appearance:none; appearance:none;
@@ -514,13 +549,14 @@
       <button type="button" class="gx" id="guideClose" aria-label="안내 닫기">×</button>
       <div class="g-title">처음이세요? 이렇게만 하면 됩니다</div>
       <ol class="gsteps">
-        <li><span class="n">1</span><div><b>묶음 사입 · 1개 직배송 중 고르기</b> — 여러 개 한 번에, 아니면 한 개만</div></li>
-        <li><span class="n">2</span><div><b>수량을 맞추면 택배비 포함 개당 최종가 자동 계산</b> — 총 결제액까지 바로</div></li>
-        <li><span class="n">3</span><div><b>제일 싼 곳 골라 [발주] 누르기</b> — 담당자가 확인 후 연락드려요</div></li>
+        <li><span class="n">1</span><div><b>카테고리 · 소비기한으로 먼저 좁히기</b> — 임박 특가는 싸지만 빨리 써야 해요</div></li>
+        <li><span class="n">2</span><div><b>묶음 사입 · 1개 직배송 중 고르기</b> — 여러 개 한 번에, 아니면 한 개만</div></li>
+        <li><span class="n">3</span><div><b>수량을 맞추면 택배비 포함 개당 최종가 자동 계산</b> — 총 결제액까지 바로</div></li>
+        <li><span class="n">4</span><div><b>제일 싼 곳 골라 [발주] 누르기</b> — 담당자가 확인 후 연락드려요</div></li>
       </ol>
       <div class="g-foot">
-        공급사 이름은 <b>공급사 A·B·C</b>로 가려져 있습니다 (업체명 비공개).<br>
-        오른쪽 위 <b>제주 배송</b>을 켜면 제주 택배비까지 넣어 계산해요.
+        단가 옆 표시 — <b>실단가</b> 공급사 단가표에서 확인된 가격 · <b>제안가</b> 제안서로 받은 가격(발주 전 확인) · <b>참고 시세</b> 시장 참고치.<br>
+        공급사 이름은 <b>공급사 A·B·C</b>로 가려져 있습니다. 오른쪽 위 <b>제주 배송</b>을 켜면 제주 택배비까지 넣어 계산해요.
       </div>
     </div>
 
@@ -543,7 +579,16 @@
       <button type="button" class="tchip" data-cat="수산물" aria-pressed="false">수산물</button>
       <button type="button" class="tchip" data-cat="채소" aria-pressed="false">채소</button>
       <button type="button" class="tchip" data-cat="과일" aria-pressed="false">과일</button>
-      <button type="button" class="tchip" data-cat="가공식품" aria-pressed="false">가공식품</button>
+      <button type="button" class="tchip" data-cat="소스·장류" aria-pressed="false">소스·장류</button>
+      <button type="button" class="tchip" data-cat="가공·간편식" aria-pressed="false">가공·간편식</button>
+      <button type="button" class="tchip" data-cat="김치" aria-pressed="false">김치</button>
+    </div>
+
+    <div class="tchips" id="expFilter">
+      <button type="button" class="tchip" data-exp="전체" aria-pressed="true">소비기한 전체</button>
+      <button type="button" class="tchip" data-exp="normal" aria-pressed="false">정상 6개월+</button>
+      <button type="button" class="tchip exp-sh" data-exp="short" aria-pressed="false">3개월 이내</button>
+      <button type="button" class="tchip exp-ck" data-exp="clear" aria-pressed="false">임박 특가</button>
     </div>
 
     <div class="tchips" id="tempFilter">
@@ -556,6 +601,8 @@
     <div class="statline">
       <span><b id="stItems">0</b>개 품목</span>
       <span><b id="stQuotes">0</b>개 견적</span>
+      <span><b id="stReal">0</b> 실단가</span>
+      <span><b id="stClear">0</b> 임박</span>
       <span id="stBasis">묶음 사입 기준 (상품가 + 수량별 택배비)</span>
       <span class="mono" id="stDate"></span>
       <button type="button" class="tiny-btn" id="guideOpen" hidden>사용법 보기</button>
@@ -601,7 +648,9 @@
                 <option value="수산물" selected>수산물</option>
                 <option value="채소">채소</option>
                 <option value="과일">과일</option>
-                <option value="가공식품">가공식품</option>
+                <option value="소스·장류">소스·장류</option>
+                <option value="가공·간편식">가공·간편식</option>
+                <option value="김치">김치</option>
               </select>
             </div>
             <div class="field">
@@ -680,6 +729,19 @@
             <input type="number" id="fCFee" inputmode="numeric" value="3000" min="0" step="500" placeholder="예: 3000">
           </div>
         </div>
+
+        <div class="field">
+          <label for="fExp">소비기한 상태 <span class="sub">구매처 화면에 표시돼요</span></label>
+          <select id="fExp">
+            <option value="normal">정상 (6개월 이상)</option>
+            <option value="short">3개월 이내</option>
+            <option value="clear">임박 특가 (1개월 이내)</option>
+          </select>
+        </div>
+        <div class="field" id="fExpDateWrap" hidden>
+          <label for="fExpDate">소비기한 날짜 <span class="sub">선택 · 넣으면 D-day 자동 계산</span></label>
+          <input type="date" id="fExpDate">
+        </div>
       </div>
 
       <div class="step">
@@ -707,7 +769,7 @@
           <em>면세·과세, 출고지, 발주 마감 시간처럼 구매처가 알아야 할 것</em>
         </div></div>
         <div class="field">
-          <textarea id="fNote" placeholder="예: 면세 · CJ대한통운 · 직출고 · 발주마감 15:00"></textarea>
+          <textarea id="fNote" placeholder="예: 면세 · CJ대한통운 · 직출고 출고 · 발주마감 15:00"></textarea>
         </div>
       </div>
 
@@ -758,22 +820,32 @@
      위탁: cUnit(1개 단가) cShip(incl|sep) cFee(별도 택배비)
   */
   var SEED_ITEMS = [
+    /* ── 육류 ── */
     {id:'i1', cat:'육류', name:'스페인 삼겹 500g', unit:'개',
      specs:{origin:'스페인', cut:'뼈 없음 · 세절', size:'500g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
-    {id:'i2', cat:'수산물', name:'손질 양미리 1두름', unit:'개',
-     specs:{origin:'국내산(제주)', cut:'손질 완료 · 내장 제거', size:'1두름 10마리', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i14', cat:'육류', name:'국내산 닭다리살 2kg', unit:'봉',
+     specs:{origin:'국내산', cut:'뼈 없음 · 살코기 정형', size:'2kg/봉', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i17', cat:'육류', name:'한돈 LA갈비용 돼지갈비 500g', unit:'팩',
+     specs:{origin:'국내산', cut:'뼈 포함 · 갈비살 정형', size:'500g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i18', cat:'육류', name:'비법양념 LA갈비 1kg', unit:'팩',
+     specs:{origin:'국내산(한돈) · 양념 국내가공', cut:'양념 숙성 · 뼈 포함', size:'1kg/팩 (2~3인분)', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i19', cat:'육류', name:'소고기 모둠 구이 800g', unit:'팩',
+     specs:{origin:'미국산', cut:'갈비살+부채살+업진살+우삼겹', size:'800g/팩 (4종)', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i20', cat:'육류', name:'오리주물럭 간장맛 500g', unit:'팩',
+     specs:{origin:'국내산 오리 · 국내가공', cut:'주물럭 · 양념 완료', size:'500g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i21', cat:'육류', name:'제육 고추장불고기 1kg', unit:'팩',
+     specs:{origin:'국내산(돼지고기)', cut:'양념 완료 · 바로 볶음', size:'1kg/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i22', cat:'육류', name:'구운계란 30구', unit:'망',
+     specs:{origin:'국내산', cut:'완숙 · 껍질 있음', size:'30구/망', temp:'상온', shelf:'제조일로부터 30일'}},
+    {id:'i23', cat:'육류', name:'통삼겹 보쌈용 350g', unit:'팩',
+     specs:{origin:'국내산', cut:'통삼겹 · 삶아 바로 먹는 제품', size:'350g/팩', temp:'냉장', shelf:'제조일로부터 15일'}},
+    /* ── 수산물 ── */
+    {id:'i2', cat:'수산물', name:'손질 양미리 1두름', unit:'팩',
+     specs:{origin:'국내산', cut:'손질 완료 · 내장 제거 · 암수 랜덤', size:'1두름 20미 · 550g 내외', temp:'냉동', shelf:'제조일로부터 12개월'}},
     {id:'i3', cat:'수산물', name:'제주 손질갈치 300g', unit:'팩',
      specs:{origin:'국내산(제주)', cut:'손질 완료 · 큰뼈 제거', size:'300g/팩 · 3지', temp:'냉동', shelf:'제조일로부터 12개월'}},
     {id:'i4', cat:'수산물', name:'껍질 벗긴 손질 새우살 500g', unit:'팩',
      specs:{origin:'국내산(신안)', cut:'껍질·내장 제거', size:'500g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
-    {id:'i5', cat:'가공식품', name:'떡볶이 밀키트 2인분 500g', unit:'개',
-     specs:{origin:'국내산', cut:'떡·소스·어묵 구성', size:'500g/팩 (2인분)', temp:'냉장', shelf:'제조일로부터 6개월'}},
-    {id:'i6', cat:'채소', name:'깐마늘 1kg', unit:'봉',
-     specs:{origin:'국내산(의성)', cut:'박피 완료 · 세척', size:'1kg/봉', temp:'냉장', shelf:'제조일로부터 3개월'}},
-    {id:'i7', cat:'과일', name:'제주 노지 감귤 3kg', unit:'박스',
-     specs:{origin:'제주(서귀포)', cut:'선별 · 세척', size:'3kg/박스 (S~M)', temp:'상온', shelf:'수확 후 2주'}},
-    {id:'i8', cat:'가공식품', name:'오징어내장탕 500g', unit:'팩',
-     specs:{origin:'원양산', cut:'급냉 · 해물탕 소스 2봉', size:'500g 내외/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
     {id:'i9', cat:'수산물', name:'자숙참문어 통다리 1kg', unit:'팩',
      specs:{origin:'국내산', cut:'자숙 · 손질 완료', size:'1kg/팩 (자숙 후 600g)', temp:'냉동', shelf:'제조일로부터 12개월'}},
     {id:'i10', cat:'수산물', name:'단새우 500g', unit:'팩',
@@ -782,114 +854,474 @@
      specs:{origin:'국내산(강릉)', cut:'반건조 30% · 손질 완료', size:'160g 이상/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
     {id:'i12', cat:'수산물', name:'손질 골뱅이 230g', unit:'팩',
      specs:{origin:'국내산(울진)', cut:'껍질·내장 제거 · 자숙', size:'230g 내외/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
-    {id:'i13', cat:'가공식품', name:'양념먹태채 3종 세트', unit:'세트',
-     specs:{origin:'러시아 · 국내가공', cut:'간장·매운·버터 3종', size:'35g × 3팩', temp:'상온', shelf:'제조일로부터 12개월'}},
-    {id:'i14', cat:'육류', name:'국내산 닭다리살 2kg', unit:'봉',
-     specs:{origin:'국내산', cut:'뼈 없음 · 살코기 정형', size:'2kg/봉', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i24', cat:'수산물', name:'통찜용 오징어 1kg', unit:'팩',
+     specs:{origin:'국내산(강릉)', cut:'손질 없음 · 통으로 쪄서 먹는 용', size:'1kg 내외 · 7~8미', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i25', cat:'수산물', name:'활오징어 5미 + 초장', unit:'팩',
+     specs:{origin:'국내산(강릉)', cut:'급냉 활오징어 · 초장 포함', size:'5미 750g 내외', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i26', cat:'수산물', name:'세꼬시 야채세트 (기름가자미)', unit:'세트',
+     specs:{origin:'국내산(포항)', cut:'회 뜨기용 세꼬시 + 야채 + 초장', size:'가자미 300g + 야채 250g + 초장 100g', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i27', cat:'수산물', name:'손질 참가자미 2미', unit:'팩',
+     specs:{origin:'국내산(울산)', cut:'손질 완료 · 내장 제거', size:'2미 200g 내외/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i28', cat:'수산물', name:'반건조 손질고등어 대 1미', unit:'팩',
+     specs:{origin:'국내산(강릉)', cut:'반건조 30% · 손질 완료', size:'230g 이상/팩 (원물 350g)', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i29', cat:'수산물', name:'반건조 박대 중 2미', unit:'팩',
+     specs:{origin:'세네갈산 국내가공', cut:'반건조 · 손질 완료', size:'2미 25~27cm/팩', temp:'냉동', shelf:'제조일로부터 24개월'}},
+    {id:'i30', cat:'수산물', name:'급냉 생대구 2kg', unit:'팩',
+     specs:{origin:'국내산(경주)', cut:'생물 급냉 · 손질 완료', size:'2kg (3~7미)', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i31', cat:'수산물', name:'특대 방어 슬라이스 300g', unit:'팩',
+     specs:{origin:'국내산(속초)', cut:'슬라이스 · 김 2팩 + 초장', size:'300g/팩 (12~14kg급)', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i32', cat:'수산물', name:'알배기 도루묵 500g', unit:'팩',
+     specs:{origin:'국내산(고성)', cut:'알수율 90% · 손질 완료', size:'500g 내외 (5~8미)', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i33', cat:'수산물', name:'미국산 대임연수 5미', unit:'팩',
+     specs:{origin:'미국산', cut:'손질 완료', size:'5미 1kg 내외/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i34', cat:'수산물', name:'반건조 대민어 1미', unit:'팩',
+     specs:{origin:'국내산', cut:'반건조 · 손질 완료', size:'1미 200g 이상', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i35', cat:'수산물', name:'과메기 10미 야채세트', unit:'세트',
+     specs:{origin:'대만산 꽁치 · 국내가공', cut:'과메기 20쪽 + 야채모둠 + 김·초장', size:'10미(20쪽) 세트', temp:'냉동', shelf:'제조일로부터 6개월'}},
+    {id:'i36', cat:'수산물', name:'날치알 가리비무침', unit:'팩',
+     specs:{origin:'가리비 국내산 · 날치알 수입산', cut:'무침 완료 · 해동 후 바로', size:'500g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i37', cat:'수산물', name:'소) 나막스 5미', unit:'팩',
+     specs:{origin:'국내산', cut:'손질 완료 · 급냉', size:'5미 550g 내외/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i38', cat:'수산물', name:'골문어세트 (골뱅이+문어)', unit:'세트',
+     specs:{origin:'국내산', cut:'골뱅이·문어 자숙 손질 + 초장', size:'골뱅이 자숙 200g + 문어 자숙 100g', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    /* ── 채소 ── */
+    {id:'i6', cat:'채소', name:'깐마늘 1kg', unit:'봉',
+     specs:{origin:'국내산(의성)', cut:'박피 완료 · 세척', size:'1kg/봉', temp:'냉장', shelf:'제조일로부터 3개월'}},
     {id:'i15', cat:'채소', name:'손질 양파 1kg', unit:'봉',
      specs:{origin:'국내산(무안)', cut:'박피 · 세척 완료', size:'1kg/봉', temp:'냉장', shelf:'제조일로부터 30일'}},
+    {id:'i39', cat:'채소', name:'양파 소 1kg', unit:'봉',
+     specs:{origin:'국내산(창녕·무안)', cut:'겉잎 제거 · 원물', size:'1kg/봉', temp:'상온', shelf:'수확 후 30일'}},
+    {id:'i40', cat:'채소', name:'감자 소 1kg', unit:'봉',
+     specs:{origin:'국내산', cut:'세척 · 선별', size:'1kg/봉', temp:'상온', shelf:'수확 후 30일'}},
+    {id:'i41', cat:'채소', name:'당근 1kg (흙/상)', unit:'봉',
+     specs:{origin:'국내산(경남·제주)', cut:'흙 당근 · 선별', size:'1kg/봉', temp:'상온', shelf:'수확 후 30일'}},
+    {id:'i42', cat:'채소', name:'햇마늘 10kg', unit:'박스',
+     specs:{origin:'국내산', cut:'통마늘 · 껍질 있음', size:'10kg/박스', temp:'상온', shelf:'수확 후 6개월'}},
+    /* ── 과일 ── */
+    {id:'i7', cat:'과일', name:'제주 노지 감귤 3kg', unit:'박스',
+     specs:{origin:'제주(서귀포)', cut:'선별 · 세척', size:'3kg/박스 (S~M)', temp:'상온', shelf:'수확 후 2주'}},
     {id:'i16', cat:'과일', name:'샤인머스캣 2kg', unit:'박스',
-     specs:{origin:'국내산(상주)', cut:'알 솎음 · 선별', size:'2kg/박스 (2송이)', temp:'냉장', shelf:'수확 후 3주'}}
+     specs:{origin:'국내산(상주)', cut:'알 솎음 · 선별', size:'2kg/박스 (2송이)', temp:'냉장', shelf:'수확 후 3주'}},
+    {id:'i43', cat:'과일', name:'부사사과 2kg', unit:'박스',
+     specs:{origin:'국내산(경북)', cut:'10~12과 · 선별', size:'2kg 내외/박스', temp:'상온', shelf:'수확 후 4주'}},
+    {id:'i44', cat:'과일', name:'샤인머스켓 1kg (가정용)', unit:'박스',
+     specs:{origin:'국내산', cut:'가정용 선별 (2~3수)', size:'1kg/박스', temp:'냉장', shelf:'수확 후 3주'}},
+    {id:'i45', cat:'과일', name:'설향 딸기 500g', unit:'박스',
+     specs:{origin:'국내산(논산)', cut:'선별 · 2~3단', size:'500g/박스', temp:'냉장', shelf:'수확 후 5일'}},
+    /* ── 소스·장류 ── */
+    {id:'i46', cat:'소스·장류', name:'오뚜기 토마토케찹 스파우트 3.2kg', unit:'개',
+     specs:{origin:'국내제조(오뚜기)', cut:'스파우트팩 · 업소용', size:'3.2kg × 4입/박스', temp:'상온', shelf:'제조일로부터 12개월'}},
+    {id:'i47', cat:'소스·장류', name:'오뚜기 돈까스소스 2.1kg', unit:'개',
+     specs:{origin:'국내제조(오뚜기)', cut:'업소용 대용량', size:'2.1kg × 6입/박스', temp:'상온', shelf:'제조일로부터 12개월'}},
+    {id:'i48', cat:'소스·장류', name:'오뚜기 마라소스 2kg', unit:'개',
+     specs:{origin:'국내제조(오뚜기)', cut:'마라탕·마라샹궈용', size:'2kg × 6입/박스', temp:'상온', shelf:'제조일로부터 12개월'}},
+    {id:'i49', cat:'소스·장류', name:'해표 참기름 1.8L', unit:'개',
+     specs:{origin:'참깨 국내산 · 국내제조', cut:'저온압착 · 업소용', size:'1.8L × 6입/박스', temp:'상온', shelf:'제조일로부터 18개월'}},
+    {id:'i50', cat:'소스·장류', name:'청정원 고추장 5kg', unit:'개',
+     specs:{origin:'국내제조(대상)', cut:'태양초 · 업소용', size:'5kg × 4입/박스', temp:'상온', shelf:'제조일로부터 12개월'}},
+    {id:'i51', cat:'소스·장류', name:'백설 진간장 5L', unit:'개',
+     specs:{origin:'국내제조(CJ)', cut:'양조간장 · 업소용', size:'5L × 4입/박스', temp:'상온', shelf:'제조일로부터 18개월'}},
+    /* ── 가공·간편식 ── */
+    {id:'i5', cat:'가공·간편식', name:'떡볶이 밀키트 2인분 500g', unit:'개',
+     specs:{origin:'국내산', cut:'떡·소스·어묵 구성', size:'500g/팩 (2인분)', temp:'냉장', shelf:'제조일로부터 6개월'}},
+    {id:'i8', cat:'가공·간편식', name:'오징어내장탕 500g', unit:'팩',
+     specs:{origin:'원양산', cut:'급냉 · 해물탕 소스 2봉', size:'500g 내외/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i13', cat:'가공·간편식', name:'양념먹태채 3종 세트', unit:'세트',
+     specs:{origin:'러시아 · 국내가공', cut:'간장·매운·버터 3종', size:'35g × 3팩', temp:'상온', shelf:'제조일로부터 12개월'}},
+    {id:'i52', cat:'가공·간편식', name:'금강만두 육개장 630g', unit:'개',
+     specs:{origin:'국내제조', cut:'만두 + 육개장 · 끓여서 바로', size:'630g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i53', cat:'가공·간편식', name:'달대장 떡볶이 기본맛', unit:'개',
+     specs:{origin:'국내제조', cut:'밀키트 · 2인분', size:'1팩 (2인분)', temp:'냉동', shelf:'제조일로부터 9개월'}},
+    {id:'i54', cat:'가공·간편식', name:'삼진어묵 어묵탕 248g', unit:'개',
+     specs:{origin:'국내제조(부산)', cut:'어묵 + 육수 · 끓여서 바로', size:'248g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i55', cat:'가공·간편식', name:'사골곰탕 500g × 5입 2.5kg', unit:'팩',
+     specs:{origin:'한우 사골 · 국내제조', cut:'농축 곰탕 · 데워서 바로', size:'500g × 5입', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i56', cat:'가공·간편식', name:'삼진어묵 미니잡채봉꼬치 320g', unit:'개',
+     specs:{origin:'국내제조(부산)', cut:'35g × 8꼬치 + 가쓰오소스', size:'320g/팩', temp:'냉동', shelf:'제조일로부터 12개월'}},
+    {id:'i57', cat:'가공·간편식', name:'CJ 햇반 210g × 24입', unit:'박스',
+     specs:{origin:'국내산 쌀 · 국내제조', cut:'즉석밥 · 전자레인지 2분', size:'210g × 24입/박스', temp:'상온', shelf:'제조일로부터 9개월'}},
+    /* ── 김치 ── */
+    {id:'i58', cat:'김치', name:'갓김치 1kg', unit:'팩',
+     specs:{origin:'국내산(여수)', cut:'갓 · 국내산 고춧가루', size:'1kg/팩', temp:'냉장', shelf:'제조일로부터 6개월'}},
+    {id:'i59', cat:'김치', name:'깻잎김치 500g', unit:'팩',
+     specs:{origin:'국내산', cut:'깻잎 · 양념 완료', size:'500g/팩', temp:'냉장', shelf:'제조일로부터 6개월'}},
   ];
 
   var SEED_QUOTES = [
-    /* ── 예시 견적 (샘플) ── */
-    {id:'q1', itemId:'i1', supplier:'한성미트', unit:4600, moq:20,
-      tiers:[{min:20,type:'perUnit',value:300},{min:50,type:'free',value:0}],
-      jeju:3000, cUnit:6300, cShip:'incl', cFee:0, note:'냉동 탑차 배송 · 20개입 박스', sample:true},
-    {id:'q2', itemId:'i1', supplier:'대원푸드', unit:4400, moq:30,
-      tiers:[{min:30,type:'perBox',value:4000,box:30},{min:100,type:'free',value:0}],
-      jeju:4000, cUnit:5900, cShip:'sep', cFee:3000, note:'30개입 박스 단위 출고 · 위탁은 택배 별도', sample:true},
-    {id:'q3', itemId:'i1', supplier:'청해물산', unit:4850, moq:10,
-      tiers:[{min:10,type:'free',value:0}],
-      jeju:0, cUnit:6600, cShip:'incl', cFee:0, note:'전 수량 무료배송 (제주 포함)', sample:true},
-
-    {id:'q4', itemId:'i2', supplier:'동해수산', unit:2400, moq:10,
-      tiers:[{min:10,type:'perBox',value:4000,box:20},{min:100,type:'free',value:0}],
-      jeju:4000, cUnit:3600, cShip:'incl', cFee:0, note:'산지직송 · 20두름 박스', sample:true},
-    {id:'q5', itemId:'i2', supplier:'한라수산', unit:2650, moq:5,
-      tiers:[{min:5,type:'perUnit',value:400},{min:60,type:'free',value:0}],
-      jeju:0, cUnit:3400, cShip:'incl', cFee:0, note:'제주 내 배송 무료 · 위탁 택배 포함', sample:true},
-
-    {id:'q6', itemId:'i4', supplier:'신안수산', unit:6900, moq:10,
-      tiers:[{min:10,type:'perBox',value:4000,box:10},{min:50,type:'free',value:0}],
-      jeju:3000, cUnit:8500, cShip:'incl', cFee:0, note:'손질 완료 · 냉동', sample:true},
-    {id:'q7', itemId:'i4', supplier:'청정수산', unit:7300, moq:5,
-      tiers:[{min:5,type:'perUnit',value:500},{min:40,type:'free',value:0}],
-      jeju:2000, cUnit:8200, cShip:'incl', cFee:0, note:'40팩 이상 무배', sample:true},
-
-    {id:'q8', itemId:'i5', supplier:'공급사 B', unit:3300, moq:20,
-      tiers:[{min:20,type:'perBox',value:3500,box:20},{min:100,type:'free',value:0}],
-      jeju:3000, cUnit:4200, cShip:'incl', cFee:0, note:'자사 제조 직공급 · 20개입 박스', sample:true},
-    {id:'q9', itemId:'i5', supplier:'종로식품', unit:3150, moq:30,
-      tiers:[{min:30,type:'perUnit',value:180},{min:100,type:'free',value:0}],
-      jeju:2500, cUnit:4350, cShip:'sep', cFee:3000, note:'냉장 택배 · 부가세 별도', sample:true},
-
-    {id:'q10', itemId:'i6', supplier:'의성농협', unit:5200, moq:10,
-      tiers:[{min:10,type:'perBox',value:3500,box:10},{min:50,type:'free',value:0}],
-      jeju:3000, cUnit:6500, cShip:'incl', cFee:0, note:'박피 완료 · 냉장 출고', sample:true},
-    {id:'q11', itemId:'i6', supplier:'한빛청과', unit:5450, moq:5,
-      tiers:[{min:5,type:'perUnit',value:400},{min:40,type:'free',value:0}],
-      jeju:2500, cUnit:6300, cShip:'incl', cFee:0, note:'40봉 이상 무배', sample:true},
-
-    {id:'q12', itemId:'i7', supplier:'서귀포감귤', unit:8900, moq:10,
-      tiers:[{min:10,type:'perBox',value:4000,box:10},{min:30,type:'free',value:0}],
-      jeju:2000, cUnit:10500, cShip:'incl', cFee:0, note:'노지 감귤 · 선별 후 출고', sample:true},
-    {id:'q13', itemId:'i7', supplier:'제주과수원', unit:9300, moq:5,
-      tiers:[{min:5,type:'perUnit',value:500},{min:20,type:'free',value:0}],
-      jeju:3000, cUnit:10000, cShip:'incl', cFee:0, note:'20박스 이상 무배', sample:true},
-
-    /* ── 공급사 A 품목단가표 실단가 (2026-12-15 시트) ── */
-    {id:'q14', itemId:'i3', supplier:'공급사 A', unit:4000, moq:1,
-      tiers:[{min:1,type:'flat',value:4000},{min:5,type:'flat',value:6000},{min:13,type:'flat',value:10000}],
-      jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산(제주) · 행사가 4,000원 · CJ대한통운 · 직출고 · 발주마감 15:00'},
-    {id:'q15', itemId:'i8', supplier:'공급사 A', unit:7000, moq:1,
-      tiers:[{min:1,type:'flat',value:4000},{min:4,type:'flat',value:6000},{min:10,type:'flat',value:10000}],
-      jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 원양산 · CJ대한통운 · 직출고 · 발주마감 15:00'},
-    {id:'q16', itemId:'i9', supplier:'공급사 A', unit:21000, moq:1,
-      tiers:[{min:1,type:'flat',value:4000},{min:3,type:'flat',value:6000},{min:7,type:'flat',value:10000}],
-      jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산 · CJ대한통운 · 직출고 · 발주마감 15:00'},
-    {id:'q17', itemId:'i10', supplier:'공급사 A', unit:9000, moq:1,
-      tiers:[{min:1,type:'flat',value:4000},{min:5,type:'flat',value:6000},{min:13,type:'flat',value:10000}],
-      jeju:0, jejuUnknown:true, cUnit:9000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산(경주) · CJ대한통운 · 5팩 이상 보냉팩 없이 출고'},
-    {id:'q18', itemId:'i11', supplier:'공급사 A', unit:1700, moq:1,
-      tiers:[{min:1,type:'flat',value:4000},{min:7,type:'flat',value:6000},{min:15,type:'flat',value:10000}],
-      jeju:0, jejuUnknown:true, cUnit:1700, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산(강릉) · CJ대한통운 · 직출고'},
-    {id:'q19', itemId:'i12', supplier:'공급사 A', unit:7000, moq:1,
-      tiers:[{min:1,type:'flat',value:4000},{min:3,type:'flat',value:6000},{min:9,type:'flat',value:10000}],
-      jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, real:true,
-      note:'면세 · 국내산(울진) · 할인행사가 10,000원 → 7,000원 · 포항3PL(마감 14:00)'},
-    {id:'q20', itemId:'i13', supplier:'공급사 A', unit:4500, moq:1,
-      tiers:[{min:1,type:'flat',value:3500},{min:16,type:'flat',value:4500}],
-      jeju:0, jejuUnknown:true, cUnit:4500, cShip:'sep', cFee:3500, real:true,
-      note:'과세(부가세 포함) · 러시아산 국내가공 · 상온보관 · 직출고'},
-
-    /* ── 예시 견적 (샘플) ── */
-    {id:'q21', itemId:'i14', supplier:'하림유통', unit:12900, moq:10,
-      tiers:[{min:10,type:'perBox',value:4000,box:5},{min:40,type:'free',value:0}],
-      jeju:3000, cUnit:15900, cShip:'incl', cFee:0, note:'냉동 탑차 · 5봉입 박스', sample:true},
-    {id:'q22', itemId:'i14', supplier:'신선육가공', unit:13400, moq:5,
-      tiers:[{min:5,type:'perUnit',value:300},{min:30,type:'free',value:0}],
-      jeju:2500, cUnit:15500, cShip:'incl', cFee:0, note:'30봉 이상 무배', sample:true},
-
-    {id:'q23', itemId:'i15', supplier:'무안농협', unit:2900, moq:10,
-      tiers:[{min:10,type:'perBox',value:3500,box:10},{min:50,type:'free',value:0}],
-      jeju:3000, cUnit:4200, cShip:'incl', cFee:0, note:'박피 완료 · 냉장 출고', sample:true},
-    {id:'q24', itemId:'i15', supplier:'전남청과', unit:3100, moq:5,
-      tiers:[{min:5,type:'perUnit',value:350},{min:40,type:'free',value:0}],
-      jeju:2000, cUnit:4100, cShip:'incl', cFee:0, note:'40봉 이상 무배', sample:true},
-
-    {id:'q25', itemId:'i16', supplier:'상주과수', unit:16500, moq:5,
-      tiers:[{min:5,type:'perBox',value:4500,box:5},{min:20,type:'free',value:0}],
-      jeju:3000, cUnit:19800, cShip:'incl', cFee:0, note:'선별 후 냉장 출고', sample:true},
-    {id:'q26', itemId:'i16', supplier:'경북청과', unit:17200, moq:3,
-      tiers:[{min:3,type:'perUnit',value:900},{min:15,type:'free',value:0}],
-      jeju:2500, cUnit:19500, cShip:'incl', cFee:0, note:'15박스 이상 무배', sample:true}
+    /* ── 육류 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'q1', itemId:'i1', supplier:'한성미트', src:'ref', unit:4600, moq:20,
+     tiers:[{min:20,type:'perUnit',value:300}, {min:50,type:'free',value:0}],
+     jeju:3000, cUnit:6300, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'냉동 탑차 배송 · 20개입 박스'},
+    {id:'q2', itemId:'i1', supplier:'대원푸드', src:'ref', unit:4400, moq:30,
+     tiers:[{min:30,type:'perBox',value:4000,box:30}, {min:100,type:'free',value:0}],
+     jeju:4000, cUnit:5900, cShip:'sep', cFee:3000, exp:'normal', sample:true,
+     note:'30개입 박스 단위 출고 · 위탁은 택배 별도'},
+    {id:'q3', itemId:'i1', supplier:'청해물산', src:'ref', unit:4850, moq:10,
+     tiers:[{min:10,type:'free',value:0}],
+     jeju:0, cUnit:6600, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'전 수량 무료배송 (제주 포함)'},
+    /* ── 육류 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP1', itemId:'i1', supplier:'공급사 C', src:'prop', unit:3900, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:3900, cShip:'sep', cFee:4000, exp:'clear',
+     note:'제안가 · 스페인산 · 소비기한 임박 특가 · 냉동 · 합배송 가능'},
+    /* ── 육류 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'q21', itemId:'i14', supplier:'하림유통', src:'ref', unit:12900, moq:10,
+     tiers:[{min:10,type:'perBox',value:4000,box:5}, {min:40,type:'free',value:0}],
+     jeju:3000, cUnit:15900, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'냉동 탑차 · 5봉입 박스'},
+    {id:'q22', itemId:'i14', supplier:'신선육가공', src:'ref', unit:13400, moq:5,
+     tiers:[{min:5,type:'perUnit',value:300}, {min:30,type:'free',value:0}],
+     jeju:2500, cUnit:15500, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'30봉 이상 무배'},
+    /* ── 육류 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP2', itemId:'i17', supplier:'공급사 C', src:'prop', unit:5200, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:5200, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 한돈 · 뼈 포함 · 냉동 · 1팩부터'},
+    {id:'qP3', itemId:'i18', supplier:'공급사 C', src:'prop', unit:12500, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:12500, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 양념 완료 · 냉동 · 최대 2팩/박스'},
+    /* ── 육류 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR1', itemId:'i18', supplier:'대성축산', src:'ref', unit:13900, moq:3,
+     tiers:[{min:3,type:'flat',value:4000}],
+     jeju:0, cUnit:13900, cShip:'sep', cFee:4000, exp:'clear', sample:true,
+     note:'참고 시세 · 국내산 양념 LA갈비 · 3팩부터'},
+    /* ── 육류 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP4', itemId:'i19', supplier:'공급사 C', src:'prop', unit:23300, moq:1,
+     tiers:[{min:1,type:'free',value:0}],
+     jeju:0, cUnit:23300, cShip:'incl', cFee:0, exp:'normal',
+     note:'제안가 · 미국산 · 4종 모둠 · 무료배송'},
+    {id:'qP5', itemId:'i20', supplier:'공급사 C', src:'prop', unit:5900, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:5900, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 간장맛 · 냉동 · 최대 5팩/박스'},
+    /* ── 육류 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR2', itemId:'i20', supplier:'한결식품', src:'ref', unit:6300, moq:5,
+     tiers:[{min:5,type:'flat',value:4000}],
+     jeju:0, cUnit:6300, cShip:'sep', cFee:4000, exp:'normal', sample:true,
+     note:'참고 시세 · 국내산 오리 · 5팩부터'},
+    /* ── 육류 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP6', itemId:'i21', supplier:'공급사 C', src:'prop', unit:6500, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:6500, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 제육용 · 냉동 · 최대 4팩/박스'},
+    {id:'qP7', itemId:'i22', supplier:'공급사 C', src:'prop', unit:10100, moq:1,
+     tiers:[{min:1,type:'flat',value:3500}],
+     jeju:0, cUnit:10100, cShip:'sep', cFee:3500, exp:'normal',
+     note:'제안가 · 과세 · 초란 30구 · 최대 2망/박스'},
+    {id:'qP8', itemId:'i23', supplier:'공급사 C', src:'prop', unit:14000, moq:1,
+     tiers:[{min:1,type:'free',value:0}],
+     jeju:0, cUnit:14000, cShip:'incl', cFee:0, exp:'short',
+     note:'제안가 · 냉장 · 무료배송 · 소비기한 15일'},
+    /* ── 수산물 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'q4', itemId:'i2', supplier:'동해수산', src:'ref', unit:2400, moq:10,
+     tiers:[{min:10,type:'perBox',value:4000,box:20}, {min:100,type:'free',value:0}],
+     jeju:4000, cUnit:3600, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'산지직송 · 20두름 박스'},
+    {id:'q5', itemId:'i2', supplier:'한라수산', src:'ref', unit:2650, moq:5,
+     tiers:[{min:5,type:'perUnit',value:400}, {min:60,type:'free',value:0}],
+     jeju:0, cUnit:3400, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'제주 내 배송 무료 · 위탁 택배 포함'},
+    /* ── 수산물 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
+    {id:'qJ1', itemId:'i2', supplier:'공급사 A', src:'jy', unit:8000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:8000, cShip:'sep', cFee:4000, expDate:'2027-11-10', real:true,
+     note:'면세 · 국내산 · 26.12.17부터 8,000원 인하 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'q14', itemId:'i3', supplier:'공급사 A', src:'jy', unit:4000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, expDate:'2027-05-07', real:true,
+     note:'면세 · 국내산(제주) · 행사가 4,000원 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    /* ── 수산물 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR3', itemId:'i3', supplier:'제주수산', src:'ref', unit:4600, moq:3,
+     tiers:[{min:3,type:'flat',value:4000}],
+     jeju:2000, cUnit:4600, cShip:'sep', cFee:4000, exp:'clear', sample:true,
+     note:'참고 시세 · 국내산 제주 갈치 · 3팩부터'},
+    {id:'q6', itemId:'i4', supplier:'신안수산', src:'ref', unit:6900, moq:10,
+     tiers:[{min:10,type:'perBox',value:4000,box:10}, {min:50,type:'free',value:0}],
+     jeju:3000, cUnit:8500, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'손질 완료 · 냉동'},
+    {id:'q7', itemId:'i4', supplier:'청정수산', src:'ref', unit:7300, moq:5,
+     tiers:[{min:5,type:'perUnit',value:500}, {min:40,type:'free',value:0}],
+     jeju:2000, cUnit:8200, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'40팩 이상 무배'},
+    /* ── 수산물 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
+    {id:'q16', itemId:'i9', supplier:'공급사 A', src:'jy', unit:21000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, expDate:'2027-03-24', real:true,
+     note:'면세 · 국내산 · 서해안 조업 참문어 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    /* ── 수산물 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR4', itemId:'i9', supplier:'동원수산', src:'ref', unit:22500, moq:2,
+     tiers:[{min:2,type:'flat',value:6000}],
+     jeju:3000, cUnit:22500, cShip:'sep', cFee:6000, exp:'normal', sample:true,
+     note:'참고 시세 · 자숙 통다리 1kg · 2팩부터'},
+    /* ── 수산물 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
+    {id:'q17', itemId:'i10', supplier:'공급사 A', src:'jy', unit:9000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:9000, cShip:'sep', cFee:4000, expDate:'2027-01-20', real:true,
+     note:'면세 · 국내산(경주) · 5팩 이상 보냉팩 없이 출고 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    /* ── 수산물 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR5', itemId:'i10', supplier:'경주수협', src:'ref', unit:8400, moq:5,
+     tiers:[{min:5,type:'flat',value:4000}],
+     jeju:3000, cUnit:8400, cShip:'sep', cFee:4000, exp:'clear', sample:true,
+     note:'참고 시세 · 생물 급냉 · 5팩부터 (소비기한 임박 특가)'},
+    /* ── 수산물 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
+    {id:'q18', itemId:'i11', supplier:'공급사 A', src:'jy', unit:1700, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:15,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:1700, cShip:'sep', cFee:4000, expDate:'2027-05-22', real:true,
+     note:'면세 · 국내산(강릉) · 반건조 30% · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    /* ── 수산물 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR6', itemId:'i11', supplier:'강원수산', src:'ref', unit:1900, moq:10,
+     tiers:[{min:10,type:'flat',value:6000}],
+     jeju:3000, cUnit:1900, cShip:'sep', cFee:4000, exp:'normal', sample:true,
+     note:'참고 시세 · 손질 반건조 · 10팩부터'},
+    /* ── 수산물 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
+    {id:'q19', itemId:'i12', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-05-28', real:true,
+     note:'면세 · 국내산(울진) · 할인행사가 10,000원 → 7,000원 · CJ대한통운 · 물류센터 출고 · 마감 14:00'},
+    {id:'qJ3', itemId:'i24', supplier:'공급사 A', src:'jy', unit:14500, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:14500, cShip:'sep', cFee:4000, expDate:'2027-06-24', real:true,
+     note:'면세 · 국내산(강릉) · 1kg 7~8미 · 보냉팩 없이 출고 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ4', itemId:'i25', supplier:'공급사 A', src:'jy', unit:16000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:8,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:16000, cShip:'sep', cFee:4000, expDate:'2027-06-16', real:true,
+     note:'면세 · 국내산(강릉) · 초장 포함 · 보냉팩 없이 출고 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ5', itemId:'i26', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:7,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-06-27', real:true,
+     note:'면세 · 국내산(포항) · 할인행사 9,000원 → 7,000원 · 야채세트 포함 · CJ대한통운 · 물류센터 출고 · 마감 14:00'},
+    {id:'qJ6', itemId:'i27', supplier:'공급사 A', src:'jy', unit:3200, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:21,type:'flat',value:5500}],
+     jeju:0, jejuUnknown:true, cUnit:3200, cShip:'sep', cFee:4000, expDate:'2027-03-05', real:true,
+     note:'면세 · 국내산(울산) · 2미 200g · 20팩까지 4,000원 · CJ대한통운 · 물류센터 출고 · 마감 14:00'},
+    {id:'qJ7', itemId:'i28', supplier:'공급사 A', src:'jy', unit:2200, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:11,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:2200, cShip:'sep', cFee:4000, expDate:'2027-05-22', real:true,
+     note:'면세 · 국내산(강릉) · 원물 350g · 반건조 30% · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ8', itemId:'i29', supplier:'공급사 A', src:'jy', unit:2000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:9,type:'flat',value:6000}, {min:16,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:2000, cShip:'sep', cFee:4000, expDate:'2028-07-02', real:true,
+     note:'면세 · 세네갈산 국내가공 · 26.11.23부터 2,000원 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ9', itemId:'i30', supplier:'공급사 A', src:'jy', unit:14000, moq:1,
+     tiers:[{min:1,type:'free',value:0}],
+     jeju:0, jejuUnknown:true, cUnit:14000, cShip:'incl', cFee:0, real:true,
+     note:'면세 · 국내산(경주) · 무료배송 · 합배송 불가 · CJ대한통운 · 직출고 출고'},
+    {id:'qJ10', itemId:'i31', supplier:'공급사 A', src:'jy', unit:21000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:11,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:21000, cShip:'sep', cFee:4000, real:true,
+     note:'면세 · 국내산(속초) · 김 2팩 + 초장 · 소비기한 별도 표기 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ11', itemId:'i32', supplier:'공급사 A', src:'jy', unit:23000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:13,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:23000, cShip:'sep', cFee:4000, expDate:'2027-11-22', real:true,
+     note:'면세 · 국내산(고성) · 알수율 90% · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ12', itemId:'i33', supplier:'공급사 A', src:'jy', unit:9500, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:5,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:9500, cShip:'sep', cFee:4000, expDate:'2027-08-06', real:true,
+     note:'면세 · 미국산 · 5미 1kg 내외 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ13', itemId:'i34', supplier:'공급사 A', src:'jy', unit:4000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:7,type:'flat',value:6000}, {min:17,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:4000, cShip:'sep', cFee:4000, real:true,
+     note:'면세 · 국내산 · 200g 이상 · 반건조 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ14', itemId:'i35', supplier:'공급사 A', src:'jy', unit:17800, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:8000}, {min:6,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:17800, cShip:'sep', cFee:4000, real:true,
+     note:'면세 · 대만산 꽁치 국내가공 · 아이스박스 기준 · 26.12.21부터 17,800원 · CJ대한통운 · 물류센터 출고 · 마감 14:00'},
+    {id:'qJ15', itemId:'i36', supplier:'공급사 A', src:'jy', unit:8800, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:9,type:'flat',value:6000}, {min:16,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:8800, cShip:'sep', cFee:4000, expDate:'2027-04-13', real:true,
+     note:'과세(부가세 포함) · 가리비 국내산 · 날치알 수입산 · CJ대한통운 · 물류센터 출고 · 마감 14:00'},
+    {id:'qJ16', itemId:'i37', supplier:'공급사 A', src:'jy', unit:6000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:6000, cShip:'sep', cFee:4000, expDate:'2027-03-03', real:true,
+     note:'면세 · 국내산 · 5미 550g · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    {id:'qJ17', itemId:'i38', supplier:'공급사 A', src:'jy', unit:18000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:3,type:'flat',value:6000}, {min:9,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:18000, cShip:'sep', cFee:4000, expDate:'2027-05-30', real:true,
+     note:'면세 · 국내산 · 자숙 손질 + 초장 · 냉매 포함 · CJ대한통운 · 물류센터 출고 · 마감 14:00'},
+    /* ── 채소 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'q10', itemId:'i6', supplier:'의성농협', src:'ref', unit:5200, moq:10,
+     tiers:[{min:10,type:'perBox',value:3500,box:10}, {min:50,type:'free',value:0}],
+     jeju:3000, cUnit:6500, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'박피 완료 · 냉장 출고'},
+    {id:'q11', itemId:'i6', supplier:'한빛청과', src:'ref', unit:5450, moq:5,
+     tiers:[{min:5,type:'perUnit',value:400}, {min:40,type:'free',value:0}],
+     jeju:2500, cUnit:6300, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'40봉 이상 무배'},
+    {id:'q23', itemId:'i15', supplier:'무안농협', src:'ref', unit:2900, moq:10,
+     tiers:[{min:10,type:'perBox',value:3500,box:10}, {min:50,type:'free',value:0}],
+     jeju:3000, cUnit:4200, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'박피 완료 · 냉장 출고'},
+    {id:'q24', itemId:'i15', supplier:'전남청과', src:'ref', unit:3100, moq:5,
+     tiers:[{min:5,type:'perUnit',value:350}, {min:40,type:'free',value:0}],
+     jeju:2000, cUnit:4100, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'40봉 이상 무배'},
+    /* ── 채소 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP9', itemId:'i39', supplier:'공급사 C', src:'prop', unit:800, moq:1,
+     tiers:[{min:1,type:'flat',value:3000}],
+     jeju:0, cUnit:800, cShip:'sep', cFee:3000, exp:'normal',
+     note:'제안가 · 국내산 · 최대 5봉/박스 · 합배송 가능'},
+    /* ── 채소 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR7', itemId:'i39', supplier:'전남청과', src:'ref', unit:1150, moq:10,
+     tiers:[{min:10,type:'flat',value:3000}],
+     jeju:0, cUnit:1150, cShip:'sep', cFee:3000, exp:'clear', sample:true,
+     note:'참고 시세 · 10봉부터 · 소비기한 임박 특가'},
+    /* ── 채소 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP10', itemId:'i40', supplier:'공급사 C', src:'prop', unit:1500, moq:1,
+     tiers:[{min:1,type:'flat',value:3000}],
+     jeju:0, cUnit:1500, cShip:'sep', cFee:3000, exp:'normal',
+     note:'제안가 · 국내산 · 최대 5봉/박스'},
+    {id:'qP11', itemId:'i41', supplier:'공급사 C', src:'prop', unit:1600, moq:1,
+     tiers:[{min:1,type:'flat',value:3000}],
+     jeju:0, cUnit:1600, cShip:'sep', cFee:3000, exp:'normal',
+     note:'제안가 · 경남·제주산 · 대체입고 가능'},
+    {id:'qP12', itemId:'i42', supplier:'공급사 C', src:'prop', unit:37000, moq:1,
+     tiers:[{min:1,type:'free',value:0}],
+     jeju:0, cUnit:37000, cShip:'incl', cFee:0, exp:'normal',
+     note:'제안가 · 국내산 통마늘 · 무료배송 · 대체입고 가능'},
+    /* ── 과일 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'q12', itemId:'i7', supplier:'서귀포감귤', src:'ref', unit:8900, moq:10,
+     tiers:[{min:10,type:'perBox',value:4000,box:10}, {min:30,type:'free',value:0}],
+     jeju:2000, cUnit:10500, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'노지 감귤 · 선별 후 출고'},
+    {id:'q13', itemId:'i7', supplier:'제주과수원', src:'ref', unit:9300, moq:5,
+     tiers:[{min:5,type:'perUnit',value:500}, {min:20,type:'free',value:0}],
+     jeju:3000, cUnit:10000, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'20박스 이상 무배'},
+    {id:'q25', itemId:'i16', supplier:'상주과수', src:'ref', unit:16500, moq:5,
+     tiers:[{min:5,type:'perBox',value:4500,box:5}, {min:20,type:'free',value:0}],
+     jeju:3000, cUnit:19800, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'선별 후 냉장 출고'},
+    {id:'q26', itemId:'i16', supplier:'경북청과', src:'ref', unit:17200, moq:3,
+     tiers:[{min:3,type:'perUnit',value:900}, {min:15,type:'free',value:0}],
+     jeju:2500, cUnit:19500, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'15박스 이상 무배'},
+    /* ── 과일 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP13', itemId:'i43', supplier:'공급사 C', src:'prop', unit:6700, moq:1,
+     tiers:[{min:1,type:'free',value:0}],
+     jeju:0, cUnit:6700, cShip:'incl', cFee:0, exp:'clear',
+     note:'제안가 · 경북 부사 · 무료배송 · 재고 확인 필요'},
+    {id:'qP14', itemId:'i44', supplier:'공급사 C', src:'prop', unit:7600, moq:1,
+     tiers:[{min:1,type:'free',value:0}],
+     jeju:0, cUnit:7600, cShip:'incl', cFee:0, exp:'normal',
+     note:'제안가 · 가정용 1kg · 무료배송'},
+    /* ── 과일 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR8', itemId:'i45', supplier:'논산딸기', src:'ref', unit:10900, moq:5,
+     tiers:[{min:5,type:'flat',value:4000}],
+     jeju:3000, cUnit:10900, cShip:'sep', cFee:4000, exp:'normal', sample:true,
+     note:'참고 시세 · 설향 · 5박스부터 · 시세 변동 큼'},
+    /* ── 소스·장류 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR9', itemId:'i46', supplier:'보람푸드', src:'ref', unit:5300, moq:4,
+     tiers:[{min:4,type:'perBox',value:3500,box:4}],
+     jeju:0, cUnit:5300, cShip:'sep', cFee:3500, exp:'normal', sample:true,
+     note:'참고 시세 · 박스(4입) 단위 · 50,000원 이상 무배'},
+    {id:'qR10', itemId:'i46', supplier:'원푸드', src:'ref', unit:4900, moq:1,
+     tiers:[{min:1,type:'flat',value:3500}],
+     jeju:0, cUnit:4900, cShip:'sep', cFee:3500, exp:'clear', sample:true,
+     note:'참고 시세 · 낱개 · 소비기한 임박 특가 (반품 불가)'},
+    {id:'qR11', itemId:'i47', supplier:'에이스식자재', src:'ref', unit:6200, moq:6,
+     tiers:[{min:6,type:'perBox',value:3500,box:6}],
+     jeju:0, cUnit:6200, cShip:'sep', cFee:3500, exp:'normal', sample:true,
+     note:'참고 시세 · 6입 박스 단위'},
+    {id:'qR12', itemId:'i47', supplier:'동행상사', src:'ref', unit:5800, moq:6,
+     tiers:[{min:6,type:'perBox',value:3000,box:6}],
+     jeju:0, cUnit:5800, cShip:'sep', cFee:3000, exp:'clear', sample:true,
+     note:'참고 시세 · 물량 조건 견적 · 소비기한 임박 특가'},
+    {id:'qR13', itemId:'i48', supplier:'마음픽', src:'ref', unit:7900, moq:6,
+     tiers:[{min:6,type:'perBox',value:3500,box:6}],
+     jeju:0, cUnit:7900, cShip:'sep', cFee:3500, exp:'normal', sample:true,
+     note:'참고 시세 · 6입 박스'},
+    {id:'qR14', itemId:'i49', supplier:'도매셀러', src:'ref', unit:17500, moq:6,
+     tiers:[{min:6,type:'perBox',value:4000,box:6}],
+     jeju:0, cUnit:17500, cShip:'sep', cFee:4000, exp:'normal', sample:true,
+     note:'참고 시세 · 6입 박스 · 과세'},
+    {id:'qR15', itemId:'i50', supplier:'대상유통', src:'ref', unit:14900, moq:4,
+     tiers:[{min:4,type:'perBox',value:4000,box:4}],
+     jeju:0, cUnit:14900, cShip:'sep', cFee:4000, exp:'normal', sample:true,
+     note:'참고 시세 · 4입 박스 · 과세'},
+    {id:'qR16', itemId:'i51', supplier:'CJ유통', src:'ref', unit:12800, moq:4,
+     tiers:[{min:4,type:'perBox',value:4000,box:4}],
+     jeju:0, cUnit:12800, cShip:'sep', cFee:4000, exp:'normal', sample:true,
+     note:'참고 시세 · 4입 박스 · 과세'},
+    /* ── 가공·간편식 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'q8', itemId:'i5', supplier:'공급사 B', src:'ref', unit:3300, moq:20,
+     tiers:[{min:20,type:'perBox',value:3500,box:20}, {min:100,type:'free',value:0}],
+     jeju:3000, cUnit:4200, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'자사 제조 직공급 · 20개입 박스'},
+    {id:'q9', itemId:'i5', supplier:'종로식품', src:'ref', unit:3150, moq:30,
+     tiers:[{min:30,type:'perUnit',value:180}, {min:100,type:'free',value:0}],
+     jeju:2500, cUnit:4350, cShip:'sep', cFee:3000, exp:'normal', sample:true,
+     note:'냉장 택배 · 부가세 별도'},
+    /* ── 가공·간편식 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
+    {id:'q15', itemId:'i8', supplier:'공급사 A', src:'jy', unit:7000, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}, {min:4,type:'flat',value:6000}, {min:10,type:'flat',value:10000}],
+     jeju:0, jejuUnknown:true, cUnit:7000, cShip:'sep', cFee:4000, expDate:'2027-08-24', real:true,
+     note:'면세 · 원양산 · HACCP 급냉 · 해물탕 소스 2봉 · CJ대한통운 · 직출고 출고 · 발주마감 15:00'},
+    /* ── 가공·간편식 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR17', itemId:'i8', supplier:'한성수산', src:'ref', unit:8300, moq:5,
+     tiers:[{min:5,type:'flat',value:4000}],
+     jeju:3000, cUnit:8300, cShip:'sep', cFee:4000, exp:'normal', sample:true,
+     note:'참고 시세 · 국내가공 · 5팩부터'},
+    /* ── 가공·간편식 · 실단가 · 공급사 A 품목단가표 1215 (2026-12-17 확인) ── */
+    {id:'q20', itemId:'i13', supplier:'공급사 A', src:'jy', unit:4500, moq:1,
+     tiers:[{min:1,type:'flat',value:3500}, {min:16,type:'flat',value:4500}],
+     jeju:0, jejuUnknown:true, cUnit:4500, cShip:'sep', cFee:3500, expDate:'2027-04-16', real:true,
+     note:'과세(부가세 포함) · 러시아산 국내가공 · 상온보관 · CJ대한통운 · 직출고 출고'},
+    /* ── 가공·간편식 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR18', itemId:'i13', supplier:'부산건어물', src:'ref', unit:5200, moq:1,
+     tiers:[{min:1,type:'flat',value:3500}],
+     jeju:0, cUnit:5200, cShip:'sep', cFee:3500, exp:'normal', sample:true,
+     note:'참고 시세 · 국내가공 · 3종 세트'},
+    /* ── 가공·간편식 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP15', itemId:'i52', supplier:'공급사 C', src:'prop', unit:3500, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:3500, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 냉동 · 최대 5팩/박스'},
+    /* ── 가공·간편식 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR19', itemId:'i52', supplier:'금강식품', src:'ref', unit:3300, moq:10,
+     tiers:[{min:10,type:'flat',value:4000}],
+     jeju:0, cUnit:3300, cShip:'sep', cFee:4000, exp:'clear', sample:true,
+     note:'참고 시세 · 10팩부터 · 소비기한 임박 특가'},
+    /* ── 가공·간편식 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP16', itemId:'i53', supplier:'공급사 C', src:'prop', unit:1050, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:1050, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 냉동 · 최대 10팩/박스'},
+    {id:'qP17', itemId:'i54', supplier:'공급사 C', src:'prop', unit:2700, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:2700, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 부산 어묵 · 재고 확인 필요'},
+    {id:'qP18', itemId:'i55', supplier:'공급사 C', src:'prop', unit:6500, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:6500, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 한우 사골 · 최대 4팩/박스 · 재고 확인 필요'},
+    {id:'qP19', itemId:'i56', supplier:'공급사 C', src:'prop', unit:3800, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:3800, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 부산 어묵 · 가쓰오소스 포함'},
+    /* ── 가공·간편식 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR20', itemId:'i57', supplier:'CJ유통', src:'ref', unit:26800, moq:1,
+     tiers:[{min:1,type:'free',value:0}],
+     jeju:0, cUnit:26800, cShip:'incl', cFee:0, exp:'normal', sample:true,
+     note:'참고 시세 · 24입 박스 · 무료배송'},
+    /* ── 김치 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP20', itemId:'i58', supplier:'공급사 C', src:'prop', unit:5200, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:5200, cShip:'sep', cFee:4000, exp:'short',
+     note:'제안가 · 여수 갓김치 · 임시품절 · 대체 출고 확인'},
+    /* ── 김치 · 참고 시세 · 시장 참고치 (샘플) ── */
+    {id:'qR21', itemId:'i58', supplier:'여수김치', src:'ref', unit:5600, moq:5,
+     tiers:[{min:5,type:'flat',value:3500}],
+     jeju:0, cUnit:5600, cShip:'sep', cFee:3500, exp:'normal', sample:true,
+     note:'참고 시세 · 5팩부터 · 냉장 택배'},
+    /* ── 김치 · 제안가 · 공급제안서(공급사 C) 접수 단가 · 발주 전 확인 필요 ── */
+    {id:'qP21', itemId:'i59', supplier:'공급사 C', src:'prop', unit:6300, moq:1,
+     tiers:[{min:1,type:'flat',value:4000}],
+     jeju:0, cUnit:6300, cShip:'sep', cFee:4000, exp:'normal',
+     note:'제안가 · 최대 8팩/박스'},
   ];
 
   /* ───────── helpers ───────── */
@@ -924,7 +1356,7 @@
   /* ───────── state ───────── */
   var state = {
     items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer',
-    search:'', temp:'전체', cat:'전체', pm:'buy'
+    search:'', temp:'전체', cat:'전체', exp:'전체', pm:'buy'
   };
 
   function loadState(){
@@ -978,6 +1410,88 @@
     return {origin:s.origin||'', cut:s.cut||'', size:s.size||'', temp:s.temp||'상온', shelf:s.shelf||''};
   }
   function tempOf(item){ return specOf(item).temp; }
+
+  /* ───────── 소비기한 ─────────
+     실단가 견적은 expDate(실제 소비기한 날짜)를 넣어 두고 오늘 날짜로 상태를 계산한다.
+     정상(6개월+) / short(3개월 이내) / clear(임박 특가 · 1개월 이내) / unknown(미확인)
+  */
+  var MS_DAY = 86400000;
+  function dayStart(){
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function parseYMD(s){
+    var p = String(s || '').split('-');
+    if(p.length !== 3) return null;
+    var d = new Date(parseInt(p[0],10), parseInt(p[1],10) - 1, parseInt(p[2],10));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function fmtYMD(d){
+    return d.getFullYear() + '.' + ('0' + (d.getMonth()+1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+  }
+  function expOf(q){
+    if(q.expDate){
+      var d = parseYMD(q.expDate);
+      if(d){
+        var days = Math.round((d - dayStart()) / MS_DAY);
+        var key = (days <= 30) ? 'clear' : ((days <= 90) ? 'short' : 'normal');
+        return {key:key, days:days, date:fmtYMD(d)};
+      }
+    }
+    if(q.exp === 'clear') return {key:'clear', days:null, date:''};
+    if(q.exp === 'short') return {key:'short', days:null, date:''};
+    if(q.exp === 'normal') return {key:'normal', days:null, date:''};
+    return {key:'unknown', days:null, date:''};
+  }
+  function expKey(q){ return expOf(q).key; }
+  function expName(k){
+    if(k === 'clear') return '임박 특가';
+    if(k === 'short') return '3개월 이내';
+    if(k === 'normal') return '정상';
+    return '미확인';
+  }
+  function expChip(q){
+    var e = expOf(q);
+    if(e.key === 'clear') return '<span class="exp clear">임박 특가</span>';
+    if(e.key === 'short') return '<span class="exp short">3개월 이내</span>';
+    if(e.key === 'unknown') return '<span class="chip">소비기한 미확인</span>';
+    return '';
+  }
+  function expLine(q){
+    var e = expOf(q);
+    if(e.date){
+      var dd = (e.days === null) ? '' : (e.days >= 0 ? 'D-' + e.days : 'D+' + Math.abs(e.days));
+      return '<div class="q-exp">소비기한 <b>' + esc(e.date) + '</b>' +
+        (dd ? ' · <span class="dday">' + dd + '</span>' : '') +
+        (e.key === 'clear' ? ' · 임박 특가 · 반품·교환 조건 확인' : '') + '</div>';
+    }
+    if(e.key === 'clear') return '<div class="q-exp"><span class="dday">소비기한 임박 특가</span> · 출고 가능일·수량 확인 필요</div>';
+    if(e.key === 'short') return '<div class="q-exp">소비기한 <b>3개월 이내</b> · 입고 로트 확인 필요</div>';
+    if(e.key === 'normal') return '<div class="q-exp">소비기한 정상 (6개월 이상)</div>';
+    return '<div class="q-exp">소비기한 <b>미확인</b> · 출고 로트 확인 필요</div>';
+  }
+  /* 단가 출처 배지 */
+  function srcOf(q){
+    if(q.src) return q.src;
+    if(q.real) return 'jy';
+    if(q.mine) return 'user';
+    return 'ref';
+  }
+  function srcBadge(q){
+    var s = srcOf(q);
+    var cls = {jy:'jy', prop:'prop', ref:'ref', user:'user'}[s] || 'ref';
+    var title = {jy:'공급사 단가표에서 확인된 가격', prop:'제안서로 받은 가격 · 발주 전 확인 필요',
+                 ref:'시장 참고치(샘플) · 발주 전 확인 필요', user:'직접 등록한 견적'}[s] || '';
+    return '<span class="src ' + cls + '" title="' + esc(title) + '">' + srcName(s) + '</span>';
+  }
+  function srcName(s){
+    return {jy:'실단가', prop:'제안가', ref:'참고 시세', user:'등록 견적'}[s] || '참고 시세';
+  }
+  function visibleQuotes(item){
+    return quotesFor(item.id).filter(function(q){
+      return state.exp === '전체' || expKey(q) === state.exp;
+    });
+  }
 
   function minMoq(item){
     var qs = quotesFor(item.id);
@@ -1104,6 +1618,7 @@
     return state.items.filter(function(it){
       if(state.cat !== '전체' && it.cat !== state.cat) return false;
       if(state.temp !== '전체' && tempOf(it) !== state.temp) return false;
+      if(state.exp !== '전체' && !visibleQuotes(it).length) return false;
       if(!s) return true;
       var sp = specOf(it);
       var hay = [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase();
@@ -1126,7 +1641,7 @@
 
   /* 상단 3칸 요약 띠 */
   function stripHTML(item){
-    var qs = quotesFor(item.id);
+    var qs = visibleQuotes(item);
     var qty = itemQty(item);
     var unit = item.unit || '개';
     var best = null, bestQ = null;
@@ -1144,8 +1659,9 @@
     });
 
     if(!qs.length){
+      var why = quotesFor(item.id).length ? '소비기한 조건 견적 없음' : '견적 없음';
       return '<div class="strip">' +
-        '<div class="s key"><span>최저 개당 최종가</span><b>—</b><em>견적 없음</em></div>' +
+        '<div class="s key"><span>최저 개당 최종가</span><b>—</b><em>' + why + '</em></div>' +
         '<div class="s"><span>총 결제액</span><b>—</b><em>—</em></div>' +
         '<div class="s"><span>택배비</span><b>—</b><em>—</em></div>' +
       '</div>';
@@ -1199,11 +1715,15 @@
   }
 
   function quotesHTML(item){
-    var qs = quotesFor(item.id);
+    var full = quotesFor(item.id);
+    var qs = visibleQuotes(item);
     var qty = itemQty(item);
     var unit = item.unit || '개';
-    if(!qs.length){
+    if(!full.length){
       return '<div class="qempty">아직 올라온 견적이 없어요.<br>납품처가 견적을 등록하면 여기에서 바로 비교할 수 있습니다.</div>';
+    }
+    if(!qs.length){
+      return '<div class="qempty">소비기한 <b>' + esc(expName(state.exp)) + '</b> 조건에 맞는 견적이 없어요.<br>위에서 <b>소비기한 전체</b>를 눌러 보세요.</div>';
     }
 
     var bestId = null, bestPer = Infinity, eligible = 0;
@@ -1216,15 +1736,18 @@
     var multi = eligible > 1;
 
     return qs.map(function(q, i){
+      var qi = full.indexOf(q);
       var isLow = (q.id === bestId && multi);
       var b = calcBuy(q, qty);
       var c = calcConsign(q);
       var below = (state.pm === 'buy' && b.ok && b.belowMoq);
-      var cls = 'quote' + (isLow ? ' low' : '') + (below ? ' below' : '');
+      var expK = expKey(q);
+      var cls = 'quote' + (isLow ? ' low' : '') + (below ? ' below' : '') + (expK === 'clear' ? ' clearance' : '');
       var moq = Math.max(1, q.moq || 1);
 
       var badges = '';
       if(isLow) badges += '<span class="badge">최저가</span>';
+      badges += srcBadge(q) + expChip(q);
       if(state.pm === 'buy'){
         if(!b.ok) badges += '<span class="chip warn">묶음 사입 견적 없음</span>';
         else if(b.belowMoq) badges += '<span class="chip warn">최소 ' + moq + esc(unit) + '부터 주문</span>';
@@ -1270,7 +1793,7 @@
 
       return '<div class="' + cls + '">' +
         '<div class="q-head">' +
-          '<span class="q-sup">' + supplierLabel(i) + '</span>' +
+          '<span class="q-sup">' + supplierLabel(qi) + '</span>' +
           '<span class="q-anon">(업체명 비공개)</span>' +
           badges +
           '<button type="button" class="order" data-order="' + q.id + '" data-item="' + item.id + '">발주</button>' +
@@ -1279,6 +1802,7 @@
         (sub ? '<div class="q-sub">' + sub + '</div>' : '') +
         (tierline ? '<div class="q-tierline">' + tierline + '</div>' : '') +
         (alt ? '<div class="q-alt">' + alt + '</div>' : '') +
+        expLine(q) +
       '</div>';
     }).join('');
   }
@@ -1286,7 +1810,8 @@
     var qty = itemQty(item);
     var unit = item.unit || '개';
     var s = specOf(item);
-    var qs = quotesFor(item.id);
+    var qs = visibleQuotes(item);
+    var allQ = quotesFor(item.id);
     var mm = minMoq(item);
     var presets = qtyPresets(item).map(function(p){
       return '<button type="button" data-preset="' + p + '" data-item="' + item.id + '" aria-pressed="' +
@@ -1317,7 +1842,9 @@
             '<span class="cat">' + esc(item.cat || '기타') + '</span>' +
             '<span class="temp ' + tempClass(s.temp) + '">' + esc(s.temp) + '</span>' +
             (s.size ? '<span class="mono" style="font-size:10px;color:var(--ink3)">' + esc(s.size) + '</span>' : '') +
-            '<span class="qcount">' + (qs.length ? '비교 ' + qs.length + '곳' : '견적 대기') + '</span>' +
+            '<span class="qcount">' + (allQ.length
+              ? (qs.length === allQ.length ? '비교 ' + qs.length + '곳' : qs.length + ' / 전체 ' + allQ.length + '곳')
+              : '견적 대기') + '</span>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -1336,8 +1863,11 @@
     }else{
       list.innerHTML = items.map(function(it, i){ return itemHTML(it, i); }).join('');
     }
-    document.getElementById('stItems').textContent = state.items.length;
-    document.getElementById('stQuotes').textContent = state.quotes.length;
+    document.getElementById('stItems').textContent = items.length;
+    var visQ = state.quotes.filter(function(q){ return state.exp === '전체' || expKey(q) === state.exp; });
+    document.getElementById('stQuotes').textContent = visQ.length;
+    document.getElementById('stReal').textContent = visQ.filter(function(q){ return srcOf(q) === 'jy'; }).length;
+    document.getElementById('stClear').textContent = visQ.filter(function(q){ return expKey(q) === 'clear'; }).length;
     document.getElementById('stBasis').textContent = (state.pm === 'buy')
       ? '묶음 사입 기준 (상품가 + 수량별 택배비)'
       : '1개 직배송 기준 (택배비 포함 도착가)';
@@ -1373,8 +1903,11 @@
       var qs = quotesFor(it.id);
       var s = specOf(it);
       var rows = qs.map(function(q, i){
-        var tags = '<span class="chip">' + supplierLabel(i) + '</span>';
-        if(q.sample) tags += '<span class="chip warn">예시</span>';
+        var e = expOf(q);
+        var tags = '<span class="chip">' + supplierLabel(i) + '</span>' + srcBadge(q);
+        if(e.key === 'clear') tags += '<span class="exp clear">임박 특가</span>';
+        else if(e.key === 'short') tags += '<span class="exp short">3개월 이내</span>';
+        else if(e.key === 'unknown') tags += '<span class="chip">소비기한 미확인</span>';
         if(q.mine) tags += '<span class="chip">직접 등록</span>';
         if(q.jejuUnknown) tags += '<span class="chip warn">제주 추가운임 미확인</span>';
         var buyTxt = (q.unit && (q.tiers||[]).length)
@@ -1388,7 +1921,8 @@
             '<div class="arow-name">' + esc(q.supplier) + ' ' + tags + '</div>' +
             '<div class="arow-detail">' +
               buyTxt + '<br>' + conTxt + '<br>' +
-              tierRanges(q) +
+              tierRanges(q) + '<br>' +
+              '소비기한 ' + esc(e.date || expName(e.key)) + (e.days !== null ? ' (D-' + e.days + ')' : '') +
               (q.note ? '<br>' + esc(q.note) : '') +
             '</div>' +
           '</div>' +
@@ -1426,8 +1960,12 @@
     if(mode === 'consign' && !c.ok) mode = 'buy';
 
     var lines = '';
+    var e = expOf(q);
     lines += '<div class="sline"><span>품목</span><span>' + esc(item.name) + '</span></div>';
     lines += '<div class="sline"><span>공급사</span><span>' + supplierLabel(idx) + ' (업체명 비공개)</span></div>';
+    lines += '<div class="sline"><span>소비기한</span><span>' + esc(e.date || expName(e.key)) +
+      (e.days !== null ? ' · D-' + e.days : '') + '</span></div>';
+    lines += '<div class="sline"><span>단가 구분</span><span>' + esc(srcName(srcOf(q))) + '</span></div>';
     if(mode === 'buy' && b.ok){
       lines += '<div class="sline"><span>거래 방식</span><span>묶음 사입 · ' + qty + esc(unit) + '</span></div>';
       lines += '<div class="sline"><span>상품가</span><span class="mono">' + won(b.goods) + '</span></div>';
@@ -1448,7 +1986,8 @@
 
     writeJSON(PRE + 'inquiry:last', {
       itemId: item.id, itemName: item.name, category: item.cat || '',
-      supplier: q.supplier, supplierLabel: supplierLabel(idx),
+      supplier: q.supplier, supplierLabel: supplierLabel(idx), src: srcOf(q), srcName: srcName(srcOf(q)),
+      expiry: {key: e.key, date: e.date, days: e.days},
       mode: mode, qty: (mode === 'buy' ? qty : 1), unit: unit,
       buy: b.ok ? {unit:q.unit, moq:q.moq, goods:b.goods, ship:b.ship, jejuFee:b.jejuFee, total:b.total, perUnit:Math.round(b.per)} : null,
       consign: c.ok ? {unit:c.unit, fee:c.fee, total:c.total, perUnit:Math.round(c.per)} : null,
@@ -1610,6 +2149,8 @@
     var moq = parseInt(document.getElementById('fMoq').value, 10) || 1;
     var jeju = parseInt(document.getElementById('fJeju').value, 10) || 0;
     var note = document.getElementById('fNote').value.trim();
+    var expSel = document.getElementById('fExp').value;
+    var expDateVal = document.getElementById('fExpDate').value;
     var tiers = collectTiers();
     var cUnit = parseInt(document.getElementById('fCUnit').value, 10) || 0;
     var cShip = document.getElementById('fCShip').value;
@@ -1641,7 +2182,7 @@
 
     var qid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var quote = {
-      id:qid, itemId:itemId, supplier:supplier,
+      id:qid, itemId:itemId, supplier:supplier, src:'user',
       unit: hasBuy ? unit : 0,
       moq: Math.max(1, moq),
       tiers: hasBuy ? tiers : [],
@@ -1649,8 +2190,10 @@
       cUnit: hasCon ? cUnit : 0,
       cShip: cShip,
       cFee: (cShip === 'sep') ? Math.max(0, cFee) : 0,
+      exp: expSel,
       note: note, added: todayStr, mine: true
     };
+    if(expDateVal) quote.expDate = expDateVal;
 
     try{
       if(newItem) LS.setItem(PRE + 'item:' + newItem.id, JSON.stringify(newItem));
@@ -1668,9 +2211,11 @@
     document.getElementById('formMsg').className = 'msg ok';
     document.getElementById('formMsg').textContent = '등록했습니다. 단가 비교 화면에 바로 반영됩니다.';
 
-    ['fSup','fUnit','fCUnit','fNote','fNewName','fNewOrigin','fNewCut','fNewSize','fNewShelf'].forEach(function(id){
+    ['fSup','fUnit','fCUnit','fNote','fNewName','fNewOrigin','fNewCut','fNewSize','fNewShelf','fExpDate'].forEach(function(id){
       document.getElementById(id).value = '';
     });
+    document.getElementById('fExp').value = 'normal';
+    document.getElementById('fExpDateWrap').hidden = true;
     document.getElementById('fUnit').value = '';
     document.getElementById('tierRows').innerHTML = '';
     addTierRow(1, 'flat', 4000);
@@ -1768,6 +2313,20 @@
         x.setAttribute('aria-pressed', String(x.getAttribute('data-temp') === state.temp));
       });
       renderBuyer();
+    });
+
+    document.getElementById('expFilter').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-exp]');
+      if(!b) return;
+      state.exp = b.getAttribute('data-exp');
+      document.querySelectorAll('#expFilter button').forEach(function(x){
+        x.setAttribute('aria-pressed', String(x.getAttribute('data-exp') === state.exp));
+      });
+      renderBuyer();
+    });
+
+    document.getElementById('fExp').addEventListener('change', function(){
+      document.getElementById('fExpDateWrap').hidden = (this.value !== 'clear');
     });
 
     document.getElementById('list').addEventListener('click', function(e){
@@ -1879,11 +2438,11 @@
   addTierRow(1, 'flat', 4000);
   addTierRow(50, 'free', 0);
   bind();
-  document.getElementById('adminBtn').style.display = /[?&]admin=1(&|$)/.test(location.search) ? '' : 'none'; /* 배포용: ?admin=1일 때만 '전체 관리' 버튼 표시 */
   renderBuyer();
   renderAdmin();
   updatePreview();
   setView(state.view);
+  document.getElementById('adminBtn').style.display = /[?&]admin=1(&|$)/.test(location.search) ? '' : 'none'; /* 배포용: ?admin=1일 때만 '전체 관리' 버튼 표시 */
 })();
 </script>
 </body>
