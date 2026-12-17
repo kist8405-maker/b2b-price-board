@@ -1597,6 +1597,15 @@
   function supplierLabel(index){
     return '공급사 ' + String.fromCharCode(65 + (index % 26));
   }
+  /* 상호가 이미 익명 라벨(배포본)이면 그 라벨을 그대로 쓰고, 아니면 목록 순서로 붙인다 */
+  function labelFor(q, index){
+    var m = /^공급사\s*([A-Z])$/.exec(q && q.supplier ? q.supplier : '');
+    if(m) return '공급사 ' + m[1];
+    return supplierLabel(index);
+  }
+  function isAnonName(q){
+    return /^공급사\s*[A-Z]$/.test(q && q.supplier ? q.supplier : '');
+  }
   function tempClass(t){
     if(t === '냉동') return 'frozen';
     if(t === '냉장') return 'cold';
@@ -1793,7 +1802,7 @@
 
       return '<div class="' + cls + '">' +
         '<div class="q-head">' +
-          '<span class="q-sup">' + supplierLabel(qi) + '</span>' +
+          '<span class="q-sup">' + labelFor(q, qi) + '</span>' +
           '<span class="q-anon">(업체명 비공개)</span>' +
           badges +
           '<button type="button" class="order" data-order="' + q.id + '" data-item="' + item.id + '">발주</button>' +
@@ -1904,7 +1913,7 @@
       var s = specOf(it);
       var rows = qs.map(function(q, i){
         var e = expOf(q);
-        var tags = '<span class="chip">' + supplierLabel(i) + '</span>' + srcBadge(q);
+        var tags = (isAnonName(q) ? '' : '<span class="chip">' + labelFor(q, i) + '</span>') + srcBadge(q);
         if(e.key === 'clear') tags += '<span class="exp clear">임박 특가</span>';
         else if(e.key === 'short') tags += '<span class="exp short">3개월 이내</span>';
         else if(e.key === 'unknown') tags += '<span class="chip">소비기한 미확인</span>';
@@ -1962,7 +1971,7 @@
     var lines = '';
     var e = expOf(q);
     lines += '<div class="sline"><span>품목</span><span>' + esc(item.name) + '</span></div>';
-    lines += '<div class="sline"><span>공급사</span><span>' + supplierLabel(idx) + ' (업체명 비공개)</span></div>';
+    lines += '<div class="sline"><span>공급사</span><span>' + labelFor(q, idx) + ' (업체명 비공개)</span></div>';
     lines += '<div class="sline"><span>소비기한</span><span>' + esc(e.date || expName(e.key)) +
       (e.days !== null ? ' · D-' + e.days : '') + '</span></div>';
     lines += '<div class="sline"><span>단가 구분</span><span>' + esc(srcName(srcOf(q))) + '</span></div>';
@@ -1986,7 +1995,7 @@
 
     writeJSON(PRE + 'inquiry:last', {
       itemId: item.id, itemName: item.name, category: item.cat || '',
-      supplier: q.supplier, supplierLabel: supplierLabel(idx), src: srcOf(q), srcName: srcName(srcOf(q)),
+      supplier: q.supplier, supplierLabel: labelFor(q, idx), src: srcOf(q), srcName: srcName(srcOf(q)),
       expiry: {key: e.key, date: e.date, days: e.days},
       mode: mode, qty: (mode === 'buy' ? qty : 1), unit: unit,
       buy: b.ok ? {unit:q.unit, moq:q.moq, goods:b.goods, ship:b.ship, jejuFee:b.jejuFee, total:b.total, perUnit:Math.round(b.per)} : null,
