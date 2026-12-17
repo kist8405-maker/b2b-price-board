@@ -537,7 +537,7 @@
     color:var(--ink3);font-size:12px;font-family:var(--sans);font-weight:600;padding:6px;cursor:pointer;
   }
   /* ── 구매평 · 신뢰 지표 / 출고 소요일 / 사입 기준 ── */
-  .q-trust{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:9.5px;color:var(--ink3);line-height:1.4}
+  .q-trust{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:9.5px;color:var(--ink3);line-height:1.4;cursor:pointer}
   .q-trust.warn{background:linear-gradient(90deg,rgba(176,58,46,.07),transparent 62%);border-radius:6px;padding:1px 4px 1px 0}
   .tr-star{font-family:var(--mono);font-weight:800;font-size:10px;color:var(--ink)}
   .tr-star.off{color:var(--ink3);opacity:.85}
@@ -4116,7 +4116,7 @@
         '<span class="tr-ot">정시출고 ' + t.onTimeRate + '%</span>' +
         (t.warn ? '<span class="cs-warn">CS 주의</span>' : '<span class="tr-cs">CS 낮음</span>');
     }
-    return '<div class="q-trust' + (t.warn ? ' warn' : '') + '">' + body +
+    return '<div class="q-trust' + (t.warn ? ' warn' : '') + '" data-review="' + esc(q.supplier) + '" data-quote="' + q.id + '" title="누르면 구매평·신뢰 지표를 봅니다">' + body +
       '<span class="lead d' + lead.days + '" title="공급사 출고 기본값 · 발주 시 확인">' + leadText(lead.days) + '</span>' +
       '<button type="button" class="tr-btn" data-review="' + esc(q.supplier) + '" data-quote="' + q.id + '">구매평</button>' +
     '</div>';
