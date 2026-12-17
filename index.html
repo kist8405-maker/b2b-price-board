@@ -98,6 +98,41 @@
   .modes button span{display:block;font-size:9.5px;font-weight:500;opacity:.68;margin-top:2px}
   .modes button[aria-selected="true"]{background:#fff;color:var(--navy1);border-color:#fff}
   .modes button[aria-selected="true"] span{opacity:.55}
+  .modes.solo{grid-template-columns:1fr}
+  /* ── 역할 배지 ── */
+  .rolebar{display:flex;justify-content:flex-end;margin-top:7px}
+  .rolebadge{
+    display:inline-flex;align-items:center;gap:5px;cursor:pointer;line-height:1.2;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;
+    border-radius:20px;padding:4px 9px 4px 8px;font-family:var(--sans);
+    font-size:10.5px;font-weight:700;letter-spacing:-.01em;
+  }
+  .rolebadge .rb-ic{font-size:11px;line-height:1}
+  .rolebadge .rb-sw{
+    font-size:9px;font-weight:700;color:rgba(255,255,255,.6);
+    border-left:1px solid rgba(255,255,255,.22);padding-left:6px;margin-left:1px;
+  }
+  .rolebadge[data-role="supplier"]{background:rgba(65,214,157,.16);border-color:rgba(65,214,157,.42)}
+  .rolebadge[data-role="supplier"] .rb-sw{color:rgba(255,255,255,.72)}
+  .rolebadge:active{transform:scale(.98)}
+  /* ── 입장 선택 ── */
+  .roleopt{
+    display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface2);border-radius:14px;
+    padding:13px;margin-bottom:9px;font-family:var(--sans);color:var(--ink);
+  }
+  .roleopt:active{transform:scale(.995)}
+  .roleopt .ro-ic{font-size:22px;line-height:1;flex:none;margin-top:1px}
+  .roleopt .ro-tx{display:block;min-width:0}
+  .roleopt b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .roleopt em{display:block;font-style:normal;font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.45}
+  .roleopt[aria-pressed="true"]{border-color:var(--emerald);background:var(--emerald-bg)}
+  .roleopt[aria-pressed="true"] b{color:var(--emerald-ink)}
+  .roleopt[aria-pressed="true"] em{color:var(--ink2)}
+  .roleopt .ro-now{
+    flex:none;align-self:center;font-size:9px;font-weight:800;color:var(--emerald-ink);
+    border:1px solid var(--emerald);border-radius:6px;padding:2px 5px;
+  }
   /* ── layout ── */
   main{
     max-width:1100px; margin:0 auto;
@@ -762,9 +797,16 @@
         </svg>
       </button>
     </div>
-    <nav class="modes" id="modes">
-      <button type="button" data-view="buyer" aria-selected="true"><b>단가 비교</b><span>구매처 · 살 때</span></button>
-      <button type="button" data-view="supplier" aria-selected="false"><b>견적 등록</b><span>납품처 · 팔 때</span></button>
+    <div class="rolebar">
+      <button type="button" class="rolebadge" id="roleBadge" data-role="buyer" aria-haspopup="dialog" title="역할 바꾸기 · 구매처 / 납품처">
+        <span class="rb-ic" id="roleBadgeIc" aria-hidden="true">🛒</span>
+        <span id="roleBadgeTx">구매처 모드</span>
+        <span class="rb-sw">전환</span>
+      </button>
+    </div>
+    <nav class="modes" id="modes" data-role="buyer">
+      <button type="button" id="tabBuyer" data-view="buyer" aria-selected="true"><b>단가 비교</b><span>구매처 · 살 때</span></button>
+      <button type="button" id="tabSupplier" data-view="supplier" aria-selected="false"><b>견적 등록</b><span>납품처 · 팔 때</span></button>
     </nav>
   </div>
 </header>
@@ -791,7 +833,7 @@
         견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
         <b>📄 상세페이지 제공</b>은 위탁·공구 판매자에게 상세페이지 이미지·자료를 넘겨줄 수 있는 견적, <b>미제공</b>은 자료가 없는 견적, <b>확인 필요</b>는 아직 확인하지 못한 견적이에요(발주 전 확인).<br>
         여러 견적을 한 번에 비교하려면 견적마다 <b>[담기]</b>를 눌러 <b>🛒 장바구니</b>에 모으세요. 상품가·배송비 합계와 <b>공급사별 묶음</b>을 계산해 <b>카톡 발주서</b>로 바로 복사할 수 있어요. 단골 품목은 <b>☆</b>로 찜해 두면 <b>⭐ 내 찜</b>에서만 모아 봅니다.<br>
-        단가표가 여러 장이면 <b>견적 등록</b> 탭의 <b>표준 CSV 양식</b>으로 한 번에 올릴 수 있어요.
+        단가표가 여러 장이면 <span id="guideSupOnly"><b>견적 등록</b> 탭의 <b>표준 CSV 양식</b>으로 한 번에 올릴 수 있어요.</span>
       </div>
     </div>
 
@@ -1181,6 +1223,27 @@
       <p class="rv-hint">실거래 구매평만 쌓습니다. 평균 별점이 <b>3.5 미만</b>이거나 CS·출고 문제 신고가 <b>30% 이상</b>이면 카드에 <b>CS 주의</b> 배지가 자동으로 붙어요. 저장한 구매평·출고일은 이 기기에 남습니다.</p>
     </div>
     <button type="button" class="btn-ghost" data-close="1">닫기</button>
+  </div>
+</div>
+
+<!-- ───────── 입장 선택 · 역할 전환 ───────── -->
+<div class="sheet-wrap" id="roleWrap" hidden>
+  <div class="sheet-back" id="roleBack"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+    <div class="grab"></div>
+    <h3 id="roleTitle">어떤 용도로 오셨나요?</h3>
+    <p class="shint">고르신 대로 화면이 열립니다. <b>언제든 위쪽 역할 배지</b>를 눌러 바꿀 수 있어요.</p>
+    <button type="button" class="roleopt" id="rolePickBuyer" data-role="buyer" aria-pressed="false">
+      <span class="ro-ic" aria-hidden="true">🛒</span>
+      <span class="ro-tx"><b>구매처 · 식당 · 공구마켓 · 셀러</b><em>단가 비교만 봐요. 동일 스펙 공급사 최저가·택배비·사입 기준을 비교해 발주합니다.</em></span>
+      <span class="ro-now" id="roleNowBuyer" hidden>지금</span>
+    </button>
+    <button type="button" class="roleopt" id="rolePickSupplier" data-role="supplier" aria-pressed="false">
+      <span class="ro-ic" aria-hidden="true">🏭</span>
+      <span class="ro-tx"><b>납품처 · 제조사 · 유통사</b><em>단가 비교 + 견적 등록. 단가표를 CSV로 한 번에 올리고 구매처에 보이는 모습까지 확인해요.</em></span>
+      <span class="ro-now" id="roleNowSupplier" hidden>지금</span>
+    </button>
+    <button type="button" class="btn-ghost" id="roleClose">닫기</button>
   </div>
 </div>
 
@@ -4079,9 +4142,20 @@
     return out;
   }
 
+  /* ───────── 역할(회원 유형): 구매처 / 납품처 ───────── */
+  var ROLE_KEY = PRE + 'role';
+  function urlParam(name){
+    try{
+      var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search || '');
+      return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+    }catch(e){ return ''; }
+  }
+  function normRole(v){ return v === 'supplier' ? 'supplier' : (v === 'buyer' ? 'buyer' : ''); }
+  function readRole(){ try{ return normRole(LS.getItem(ROLE_KEY)); }catch(e){ return ''; } }
+
   /* ───────── state ───────── */
   var state = {
-    items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer',
+    items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
     dp:'all', fav:false
   };
@@ -6163,8 +6237,63 @@
     applyGuide();
   }
 
+  /* ───────── 역할(회원 유형) 적용 · 입장 선택 ─────────
+     구매처: '단가 비교' 탭만 / 납품처: '단가 비교' + '견적 등록' */
+  function applyRole(role, remember){
+    role = normRole(role) || 'buyer';
+    state.role = role;
+    var isSup = (role === 'supplier');
+    document.getElementById('tabSupplier').hidden = !isSup;
+    var modes = document.getElementById('modes');
+    modes.className = isSup ? 'modes' : 'modes solo';
+    modes.setAttribute('data-role', role);
+    var badge = document.getElementById('roleBadge');
+    badge.setAttribute('data-role', role);
+    badge.setAttribute('aria-label', (isSup ? '납품처' : '구매처') + ' 모드 · 눌러서 역할 전환');
+    document.getElementById('roleBadgeIc').textContent = isSup ? '🏭' : '🛒';
+    document.getElementById('roleBadgeTx').textContent = isSup ? '납품처 모드' : '구매처 모드';
+    document.getElementById('rolePickBuyer').setAttribute('aria-pressed', String(!isSup));
+    document.getElementById('rolePickSupplier').setAttribute('aria-pressed', String(isSup));
+    document.getElementById('roleNowBuyer').hidden = isSup;
+    document.getElementById('roleNowSupplier').hidden = !isSup;
+    var gs = document.getElementById('guideSupOnly');
+    if(gs) gs.hidden = !isSup;
+    /* 구매처 모드에서는 견적 등록 화면에 머물 수 없음 */
+    if(!isSup){
+      if(state.view === 'supplier') state.view = 'buyer';
+      if(state.lastTab === 'supplier') state.lastTab = 'buyer';
+    }
+    if(remember !== false){ try{ LS.setItem(ROLE_KEY, role); }catch(e){} }
+    setView(state.view);
+  }
+
+  function openRoleSheet(first){
+    closeRoleSheet();
+    document.getElementById('roleWrap').hidden = false;
+    document.getElementById('roleTitle').textContent = first ? '어떤 용도로 오셨나요?' : '역할 바꾸기';
+    document.getElementById('roleClose').textContent = first ? '나중에 · 구매처로 보기' : '닫기';
+    if(first){
+      document.getElementById('rolePickBuyer').setAttribute('aria-pressed', 'false');
+      document.getElementById('rolePickSupplier').setAttribute('aria-pressed', 'false');
+      document.getElementById('roleNowBuyer').hidden = true;
+      document.getElementById('roleNowSupplier').hidden = true;
+    }
+  }
+  function closeRoleSheet(){ document.getElementById('roleWrap').hidden = true; }
+
+  function pickRole(role){
+    role = normRole(role) || 'buyer';
+    closeRoleSheet();
+    applyRole(role, true);
+    toast(role === 'supplier'
+      ? '납품처 모드로 바뀌었습니다 · 견적 등록 탭이 열렸어요'
+      : '구매처 모드로 바뀌었습니다 · 단가 비교만 보여요');
+  }
+
   /* ───────── 이벤트 ───────── */
   function setView(v){
+    /* 구매처 모드에서는 '견적 등록' 화면으로 넘어가지 않음 */
+    if(v === 'supplier' && state.role === 'buyer') v = 'buyer';
     state.view = v;
     if(v === 'buyer' || v === 'supplier') state.lastTab = v;
     ['buyer', 'supplier', 'admin'].forEach(function(name){
@@ -6185,6 +6314,19 @@
     document.getElementById('modes').addEventListener('click', function(e){
       var b = e.target.closest('button[data-view]');
       if(b) setView(b.getAttribute('data-view'));
+    });
+
+    /* 역할 배지 · 입장 선택 */
+    document.getElementById('roleBadge').addEventListener('click', function(){ openRoleSheet(false); });
+    document.getElementById('rolePickBuyer').addEventListener('click', function(){ pickRole('buyer'); });
+    document.getElementById('rolePickSupplier').addEventListener('click', function(){ pickRole('supplier'); });
+    document.getElementById('roleBack').addEventListener('click', function(){
+      /* 첫 입장에서는 고르기 전에 닫지 않음(배경 탭으로 빠지지 않게) */
+      if(readRole()) closeRoleSheet();
+    });
+    document.getElementById('roleClose').addEventListener('click', function(){
+      closeRoleSheet();
+      if(!readRole()) applyRole('buyer', true);  /* 나중에 = 구매처로 보기 */
     });
 
     document.getElementById('adminBtn').addEventListener('click', function(){
@@ -6520,6 +6662,13 @@
   addTierRow(1, 'flat', 4000);
   addTierRow(50, 'free', 0);
   bind();
+
+  /* 역할 결정 순서: URL ?role= → 이 기기에 저장된 역할 → (둘 다 없다면) 입장 선택 */
+  var urlR = normRole(urlParam('role'));
+  var startRole = urlR || readRole();
+  applyRole(startRole || 'buyer', !!startRole);
+  if(startRole){ closeRoleSheet(); } else { openRoleSheet(true); }
+
   renderBuyer();
   renderAdmin();
   updatePreview();  setView(state.view);
