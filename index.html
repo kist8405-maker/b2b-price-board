@@ -899,6 +899,28 @@
   @media (min-width:1040px){
     #list{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
+  /* 모바일: 한 화면에 품목 카드 5~7개가 보이도록 상단을 더 좁힌다 */
+  @media (max-width:520px){
+    .t2{display:none}
+    .top-in{padding:8px 12px}
+    .rolebar{margin-top:4px}
+    .modes{margin-top:6px}
+    .modes button{padding:6px 6px}
+    .search{height:36px}
+    .pmtabs{margin:5px 0 6px;gap:5px}
+    .pmtabs button{padding:6px 9px}
+    .pmtabs button span{display:none}
+    .tchips{margin-bottom:4px}
+    .pmnote{margin:-1px 2px 5px;font-size:9px}
+    .toolrow{margin-bottom:4px}
+    .statline{white-space:nowrap;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;
+      margin:3px 2px 6px;line-height:1.3;-webkit-overflow-scrolling:touch}
+    .statline::-webkit-scrollbar{display:none}
+    .statline > span{flex:none}
+    .ccard{padding:7px 10px 8px;margin-bottom:6px}
+    .cc-foot{margin-top:4px}
+    .cc-top .favbtn{top:5px;right:6px;width:28px;height:28px}
+  }
 </style>
 </head>
 <body>
@@ -987,7 +1009,7 @@
       <button type="button" data-pm="buy" aria-pressed="true"><b>묶음 사입</b><span>여러 개 한 번에 · 사입 기준 충족 시 도매가</span></button>
       <button type="button" data-pm="consign" aria-pressed="false"><b>1개 직배송 (위탁)</b><span>한 개만 바로 받기</span></button>
     </div>
-    <p class="pmnote" id="pmNote">사입 기준: 각 견적에 적힌 <b>최소 주문 수량</b>(예: 3~10박스 이상·일괄 입고)을 채우면 적용되는 <b>도매 사입가</b>입니다. 견적 카드마다 사입 기준 수량을 함께 보여 줍니다.</p>
+    <p class="pmnote" id="pmNote">사입 기준: 각 견적에 적힌 <b>최소 주문 수량</b>을 채우면 적용되는 <b>도매 사입가</b>입니다. 견적 카드마다 사입 기준을 보여 줍니다.</p>
 
     <div class="tchips cat catwrap" id="catFilter">
       <button type="button" class="tchip" data-cat="전체" aria-pressed="true">전체</button>
