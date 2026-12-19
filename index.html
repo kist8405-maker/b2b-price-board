@@ -1011,9 +1011,33 @@
   }
   @media (max-width:380px){ .leng{display:none} }
   /* ── 브랜드·제품 셀프 등록 · 관리자 승인 (2026-12-19) ── */
-  .selfreg-btn{display:inline-flex;align-items:center;gap:3px;min-height:30px;padding:4px 12px;border:1px solid #047857;border-radius:999px;background:#047857;color:#fff;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(4,120,87,.22)}
+  .selfreg-btn{display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:5px 13px;border:1px solid #047857;border-radius:999px;background:#047857;color:#fff;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(4,120,87,.22)}
   .selfreg-btn:hover{background:#065F46;border-color:#065F46}
   .selfreg-btn:active{transform:scale(.98)}
+  /* ── 견적 등록 1단계: 품목 검색 + ‘찾는 제품이 없나요?’ 셀프 등록 진입 (2026-12-20) ── */
+  .isbox{position:relative}
+  .isbox input{padding-right:38px}
+  .isclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:50%;background:var(--line2);color:var(--ink2);font-size:14px;line-height:1;cursor:pointer}
+  .islist{margin-top:7px;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:8px 8px 7px}
+  .is-head{font-size:10.5px;font-weight:800;color:var(--ink3);margin:1px 2px 6px;line-height:1.45;word-break:break-all}
+  .is-row{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);margin-bottom:6px}
+  .is-pick{flex:none;min-height:30px;padding:4px 9px;border-radius:8px;border:1px solid #047857;background:#047857;color:#fff;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .is-pick:active{transform:scale(.98)}
+  .is-none{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:2px;padding:8px 9px;border:1px dashed #A7F3D0;border-radius:10px;background:#ECFDF5;font-size:11.5px;font-weight:700;color:#334155}
+  .is-newbtn,.ishelp-btn{border:1px solid #047857;background:var(--surface);color:#047857;border-radius:999px;padding:5px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .is-newbtn:active,.ishelp-btn:active{transform:scale(.98)}
+  .is-empty{padding:12px 10px 11px;border:1px solid #A7F3D0;border-radius:11px;background:#ECFDF5;text-align:center}
+  .is-empty b{display:block;font-size:12.5px;font-weight:800;color:#065F46;line-height:1.45;word-break:break-all}
+  .is-empty em{display:block;font-style:normal;font-size:11px;font-weight:600;color:#334155;line-height:1.5;margin:4px 0 10px}
+  .ishelp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--ink3)}
+  @media (prefers-color-scheme:dark){
+    .is-none,.is-empty{background:#0f2a22;border-color:#1f6b52}
+    .is-none{color:#c7d2e0}
+    .is-empty b{color:#6ee7b7}
+    .is-empty em{color:#c7d2e0}
+    .is-newbtn,.ishelp-btn{background:#0f2a22;border-color:#10b981;color:#8ff0c8}
+    .is-row{background:var(--surface)}
+  }
   .apv-note{margin:0 0 10px;padding:9px 11px;border-radius:10px;border:1px solid #FCD34D;background:#FFFBEB;color:#92400E;font-size:11.5px;font-weight:600;line-height:1.5}
   .apv-note b{color:#78350F}
   .q-brand{display:inline-block;padding:1px 7px;border-radius:6px;background:#F1F5F9;border:1px solid #CBD5E1;color:#334155;font-size:10px;font-weight:700;white-space:nowrap}
@@ -1117,7 +1141,6 @@
       </button>
     </div>
     <div class="rolebar">
-      <button type="button" class="selfreg-btn" id="selfRegBtn" title="제조사·브랜드 신규 제품을 단가판에 등록 신청합니다">＋ 브랜드·제품 셀프 등록</button>
       <button type="button" class="acct-btn" id="acctBtn" data-on="0" aria-haspopup="dialog" title="로그인 · 회원가입"><span id="acctIc" aria-hidden="true">👤</span><span id="acctTx">로그인</span></button>
       <button type="button" class="rolebadge" id="roleBadge" data-role="buyer" aria-haspopup="dialog" title="역할 바꾸기 · 구매처 / 납품처">
         <span class="rb-ic" id="roleBadgeIc" aria-hidden="true">🛒</span>
@@ -1276,7 +1299,7 @@
       <div class="step">
         <div class="step-h"><span class="step-n">1</span><div>
           <b>어떤 상품인가요?</b>
-          <em>목록에서 고르세요. 없는 상품이면 맨 아래 ‘＋ 새 상품 추가’를 선택하면 됩니다.</em>
+          <em>기존 제품을 검색해서 고르면 2단계 가격만 입력하면 됩니다. 찾는 제품이 없으면 ‘＋ 새 브랜드·제품 셀프 등록’으로 새로 올려 주세요.</em>
         </div></div>
 
         <div class="field">
@@ -1290,8 +1313,14 @@
         </div>
 
         <div class="field">
-          <label for="fItem">품목 <span class="sub">브랜드·제품명·용량이 같은 기존 품목이 있으면 그 품목을 고르세요</span></label>
-          <select id="fItem"></select>
+          <label for="fItemSearch">품목 찾기 <span class="sub">제품명 · 브랜드 · 용량으로 검색해서 고르세요</span></label>
+          <div class="isbox">
+            <input type="text" id="fItemSearch" placeholder="예: 삼겹살 500g · 고춧가루 · 새우소금" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="isclr" id="fItemSearchClear" aria-label="검색어 지우기" hidden>×</button>
+          </div>
+          <div class="islist" id="fItemResults" hidden></div>
+          <div class="ishelp" id="itemSearchHelp"><span>찾는 제품이 없나요?</span><button type="button" class="ishelp-btn" data-isnew="1">＋ 새 브랜드·제품 셀프 등록</button></div>
+          <select id="fItem" hidden aria-hidden="true" tabindex="-1"></select>
         </div>
 
         <div class="specview" id="specView"></div>
@@ -7871,24 +7900,117 @@
       : '구매처 모드로 바뀌었습니다 · 단가 비교만 보여요');
   }
 
-  /* ── 브랜드·제품 셀프 등록: 납품처 역할 전환 + 견적 등록 폼으로 이동 (비로그인 시 회원가입 안내) ── */
-  function goSelfRegister(){
-    if(dbOn() && DB.client && !DB.user){
-      openAuth('signup');
-      var sel = document.getElementById('suRole');
-      if(sel) sel.value = 'supplier';
-      var lead = document.getElementById('authLead');
-      if(lead) lead.textContent = '브랜드·제품 셀프 등록은 납품처(제조사·유통사) 회원가입 후 할 수 있어요. 가입하면 견적 등록 폼으로 안내합니다.';
+  /* ── 견적 등록 1단계: 기존 제품 검색(선택 → 가격 입력) + 검색 결과 맨 아래 ‘＋ 새 브랜드·제품 셀프 등록’ ──
+     기본 흐름은 기존 제품을 검색해 고르는 것이고, 찾는 제품이 없으면(0건 포함) 같은 검색어를 새 제품명에 채워
+     브랜드명·제품명·용량·규격 분리 입력(관리자 승인 후 공개)으로 이어진다. */
+  function supplierItemHits(q){
+    var term = simNorm(q || '').trim();
+    if(!term) return [];
+    var toks = term.split(/\s+/).filter(function(t){ return !!t; });
+    var out = [];
+    simProfiles().forEach(function(c){
+      var hay = simNorm(c.it.name + ' ' + c.cat + ' ' + (c.origin || '') + ' ' + c.size + ' ' + c.brand + ' ' + c.temp).replace(/\s+/g, '');
+      var cvols = simVolumes(c.it.name).concat(simVolumes(c.size));
+      for(var ti = 0; ti < toks.length; ti++){
+        var tk = toks[ti].replace(/\s+/g, '');
+        if(hay.indexOf(tk) >= 0) continue;
+        var tv = simVolumes(tk);   /* 0.5kg ↔ 500g · 1L ↔ 1000ml 같은 용량 검색어 */
+        var allIn = tv.length > 0;
+        for(var vi = 0; vi < tv.length; vi++) if(cvols.indexOf(tv[vi]) < 0) allIn = false;
+        if(allIn) continue;
+        return;
+      }
+      out.push(c);
+    });
+    out.sort(function(a, b){ return (b.n - a.n) || String(a.it.name).localeCompare(String(b.it.name), 'ko'); });
+    return out;
+  }
+  function renderItemSearch(){
+    var input = document.getElementById('fItemSearch');
+    var host = document.getElementById('fItemResults');
+    if(!input || !host) return;
+    var q = input.value.trim();
+    var clr = document.getElementById('fItemSearchClear');
+    if(clr) clr.hidden = !q;
+    var help = document.getElementById('itemSearchHelp');
+    if(!q){
+      host.hidden = true; host.innerHTML = '';
+      if(help) help.hidden = false;
       return;
     }
+    if(help) help.hidden = true;
+    var hits = supplierItemHits(q);
+    var shown = hits.slice(0, 30);
+    var html = '';
+    if(shown.length){
+      html += '<div class="is-head">‘' + esc(q) + '’ 검색 결과 · ' + hits.length + '개' + (hits.length > shown.length ? ' (상위 ' + shown.length + '개 표시)' : '') + '</div>' +
+        shown.map(function(c){
+          var cs = specOf(c.it), brm = c.brand || '미표기';
+          return '<div class="is-row">' +
+            '<div class="sim-main">' +
+              '<div class="sim-name"><b>' + esc(c.it.name) + '</b> <span class="chip">' + esc(c.cat || '기타') + '</span></div>' +
+              '<div class="sim-meta">브랜드 ' + esc(brm) + ' · 용량 ' + esc(cs.size || '미표기') + ' · ' + esc(cs.origin || '원산지 미표기') + ' · ' + esc(cs.temp || '') + ' · 공개 견적 ' + c.n + '건</div>' +
+            '</div>' +
+            '<button type="button" class="is-pick" data-ispick="' + esc(c.it.id) + '">이 품목 선택</button>' +
+          '</div>';
+        }).join('') +
+        '<div class="is-none"><span>찾는 제품이 없나요?</span><button type="button" class="is-newbtn" data-isnew="1">＋ 새 브랜드·제품 셀프 등록</button></div>';
+    } else {
+      html = '<div class="is-empty">' +
+        '<b>‘' + esc(q) + '’에 맞는 기존 제품이 없습니다.</b>' +
+        '<em>찾는 제품이 없나요? 새 브랜드·제품으로 등록해 주세요. 방금 검색한 단어를 제품명에 채워 드립니다.</em>' +
+        '<button type="button" class="selfreg-btn" data-isnew="1">＋ 새 브랜드·제품 셀프 등록</button>' +
+      '</div>';
+    }
+    host.innerHTML = html;
+    host.hidden = false;
+  }
+  function syncItemSearchPick(id){
+    var it = itemById(id);
+    var input = document.getElementById('fItemSearch');
+    if(input && it) input.value = it.name;
+    var clr = document.getElementById('fItemSearchClear'); if(clr) clr.hidden = !(input && input.value.trim());
+    var host = document.getElementById('fItemResults'); if(host){ host.hidden = true; host.innerHTML = ''; }
+    var help = document.getElementById('itemSearchHelp'); if(help) help.hidden = true;
+  }
+  function openNewItemMode(prefillName){
+    /* 1단계 품목을 ‘＋ 새 상품 추가’로 바꿔 브랜드명·제품명·용량·규격 분리 입력 칸을 연다 */
+    var itemSel = document.getElementById('fItem');
+    if(itemSel){
+      if(!itemSel.querySelector('option[value="__new"]')){
+        var op = document.createElement('option'); op.value = '__new'; op.textContent = '＋ 새 상품 추가 (목록에 없을 때)'; itemSel.appendChild(op);
+      }
+      itemSel.value = '__new';
+    }
+    document.getElementById('newItemBox').hidden = false;
+    renderSpecView();
+    var mu = document.getElementById('moqUnit'); if(mu) mu.textContent = '개';
+    var nn = document.getElementById('fNewName');
+    var filled = false;
+    if(nn && prefillName){ nn.value = prefillName; filled = true; }
+    var host = document.getElementById('fItemResults'); if(host){ host.hidden = true; host.innerHTML = ''; }
+    var help = document.getElementById('itemSearchHelp'); if(help) help.hidden = true;
+    updateSimSuggestions();
+    var tgt = document.getElementById('fBrand') || document.getElementById('newItemBox');
+    try{ if(tgt && tgt.scrollIntoView) tgt.scrollIntoView({block:'center'}); }catch(e){}
+    try{ if(tgt && tgt.focus) tgt.focus({preventScroll:true}); }catch(e){}
+    var msg = document.getElementById('formMsg');
+    if(msg && msg.className.indexOf('err') >= 0){ msg.className = 'msg'; msg.textContent = ''; }
+    if(dbOn() && DB.client && !DB.user){
+      toast(filled ? '검색어를 제품명에 채웠어요 · 등록 저장은 납품처 회원가입 후 가능해요'
+                   : '새 브랜드·제품 등록 · 등록 저장은 납품처 회원가입 후 가능해요');
+    } else if(dbOn() && DB.client && DB.user && DB.profile && DB.profile.role === 'buyer'){
+      toast('새 브랜드·제품 등록은 납품처 계정으로 로그인해야 저장돼요');
+    } else {
+      toast(filled ? '검색어를 제품명에 채웠어요 · 브랜드명·용량·규격을 이어서 입력해 주세요'
+                   : '새 브랜드·제품 등록 · 브랜드명·제품명·용량을 나눠 입력해 주세요');
+    }
+  }
+  /* ── 브랜드·제품 셀프 등록: 견적 등록 1단계 새 상품 입력 칸을 연다.(로그인·저장 안내는 제출 때 확인) ── */
+  function goSelfRegister(prefillName){
     applyRole('supplier', true);
     setView('supplier');
-    try{ var tgt = document.getElementById('fBrand') || document.getElementById('view-supplier'); if(tgt && tgt.scrollIntoView) tgt.scrollIntoView({block:'center'}); }catch(e){}
-    if(dbOn() && DB.client && DB.user && DB.profile && DB.profile.role === 'buyer'){
-      toast('브랜드·제품 등록은 납품처 계정으로 로그인해야 저장돼요');
-    } else {
-      toast('견적 등록 폼 · 등록한 브랜드·제품은 관리자 승인 후 공개 단가판에 노출됩니다');
-    }
+    openNewItemMode((prefillName == null ? '' : String(prefillName)).trim());
   }
 
   /* ───────── 거래 방식 · 정렬 : 목록과 비교 모달에 함께 반영 ───────── */
@@ -7963,8 +8085,32 @@
       setView(state.lastTab);
     });
 
-    var srBtn = document.getElementById('selfRegBtn');
-    if(srBtn) srBtn.addEventListener('click', goSelfRegister);
+    /* 견적 등록 1단계: 품목 검색 · 결과 선택 · ‘찾는 제품이 없나요? → 새 브랜드·제품 셀프 등록’ */
+    var isInput = document.getElementById('fItemSearch');
+    if(isInput){
+      isInput.addEventListener('input', renderItemSearch);
+      isInput.addEventListener('focus', function(){ if(isInput.value.trim()) renderItemSearch(); });
+      isInput.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); if(isInput.value.trim()) renderItemSearch(); }
+      });
+    }
+    var isClr = document.getElementById('fItemSearchClear');
+    if(isClr) isClr.addEventListener('click', function(){
+      if(!isInput) return;
+      isInput.value = ''; isInput.focus(); renderItemSearch();
+    });
+    var isHost = document.getElementById('fItemResults');
+    if(isHost) isHost.addEventListener('click', function(e){
+      var pk = e.target && e.target.closest ? e.target.closest('[data-ispick]') : null;
+      if(pk){ var pid = pk.getAttribute('data-ispick'); simPickItem(pid); syncItemSearchPick(pid); return; }
+      var nw = e.target && e.target.closest ? e.target.closest('[data-isnew]') : null;
+      if(nw) goSelfRegister(isInput ? isInput.value : '');
+    });
+    var isHelp = document.getElementById('itemSearchHelp');
+    if(isHelp) isHelp.addEventListener('click', function(e){
+      var nw = e.target && e.target.closest ? e.target.closest('[data-isnew]') : null;
+      if(nw) goSelfRegister('');
+    });
 
     document.getElementById('guideClose').addEventListener('click', closeGuide);
     document.getElementById('guideOpen').addEventListener('click', openGuide);
@@ -8273,7 +8419,7 @@
     var simBoxEl = document.getElementById('simBox');
     if(simBoxEl) simBoxEl.addEventListener('click', function(e){
       var b = e.target && e.target.closest ? e.target.closest('[data-simpick]') : null;
-      if(b) simPickItem(b.getAttribute('data-simpick'));
+      if(b){ var spid = b.getAttribute('data-simpick'); simPickItem(spid); syncItemSearchPick(spid); }
     });
 
     ['fUnit','fMoq','fJeju','fCUnit','fCFee','fCShip'].forEach(function(id){
