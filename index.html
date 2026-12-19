@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>쌀수록 | B2B 식자재 단가 비교</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root{
     --bg:#eceff4; --surface:#ffffff; --surface2:#f4f6f9; --line:#dce2ea; --line2:#edf0f5;
@@ -958,12 +961,13 @@
   .aord-act button{min-height:34px;padding:5px 12px;border-radius:9px;border:1px solid var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
   .aord-act button.danger{border-color:var(--line);background:var(--surface2);color:var(--ink2)}
 
-  /* ── 쌀수록 워드마크 헤더 (라이트 · 신뢰 에메랄드 시안 1) ── */
+  /* ── 쌀수록 확정 로고 헤더 (1안: 네이비 '쌀수록.' + 에메랄드 점 · 라이트) ── */
   .top{background:#fff;color:#0F172A;border-bottom:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.06)}
   .top::after{display:none}
   .brandblock{flex:1;min-width:0}
   .lrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .wm{display:block;height:26px;width:auto;flex:none}
+  .wm{display:block;height:27px;width:auto;flex:none}
+  .leng{flex:none;font-size:9px;font-weight:700;letter-spacing:.32em;color:#64748B;line-height:1;margin:1px -.32em 0 1px;white-space:nowrap}
   .lpill{display:inline-block;padding:2px 8px;border-radius:999px;background:#ECFDF5;border:1px solid #10B981;color:#047857;font-size:10px;font-weight:800;letter-spacing:-.01em;line-height:1.35;white-space:nowrap}
   .lsub{display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0}
   .lline{flex:none;width:22px;height:2px;border-radius:2px;background:#0F172A}
@@ -987,9 +991,11 @@
   @media (max-width:520px){
     .t2{display:inline}
     .lsub .t2{display:inline;font-size:9.5px}
-    .wm{height:22px}
+    .wm{height:23px}
+    .leng{font-size:8px;letter-spacing:.26em;margin:1px -.26em 0 0}
     .lpill{font-size:9px;padding:1px 6px}
   }
+  @media (max-width:380px){ .leng{display:none} }
 </style>
 </head>
 <body>
@@ -999,7 +1005,8 @@
     <div class="brandrow">
       <div class="brandblock">
         <div class="lrow">
-          <svg class="wm" viewBox="0 0 2760 990" role="img" aria-label="쌀수록" xmlns="http://www.w3.org/2000/svg"><path fill="#059669" d="M651 27L813 27L813 499L651 499Z M717 189L896 189L896 320L717 320Z M149 532L813 532L813 801L310 801L310 875L150 875L150 688L653 688L653 654L149 654Z M150 837L842 837L842 961L150 961Z M387 59L496 59L496 83Q496 143 490 204Q484 265 468 320.5Q452 376 421 421Q390 466 340 496L270 380Q307 353 330 319.5Q353 286 365.5 247Q378 208 382.5 166.5Q387 125 387 83Z M426 59L538 59L538 83Q538 142 548.5 197.5Q559 253 587.5 298Q616 343 668 373L585 485Q520 449 485.5 387.5Q451 326 438.5 247.5Q426 169 426 83Z M1295 50L1436 50L1436 90Q1436 144 1421.5 195.5Q1407 247 1376.5 292.5Q1346 338 1299.5 375Q1253 412 1189 437.5Q1125 463 1043 475L981 346Q1053 337 1105.5 317Q1158 297 1194.5 270.5Q1231 244 1253 213Q1275 182 1285 150.5Q1295 119 1295 90Z M1326 50L1467 50L1467 90Q1467 119 1477 150.5Q1487 182 1509 213Q1531 244 1567.5 270.5Q1604 297 1656.5 317Q1709 337 1781 346L1719 475Q1637 463 1573 437.5Q1509 412 1462.5 375Q1416 338 1385.5 292.5Q1355 247 1340.5 195.5Q1326 144 1326 90Z M1296 628L1457 628L1457 965L1296 965Z M956 526L1805 526L1805 656L956 656Z M1876 522L2725 522L2725 649L1876 649Z M1978 41L2625 41L2625 310L2138 310L2138 398L1979 398L1979 198L2466 198L2466 162L1978 162Z M1979 351L2642 351L2642 472L1979 472Z M2220 409L2381 409L2381 593L2220 593Z M1969 691L2631 691L2631 965L2470 965L2470 818L1969 818Z"/><path fill="#0F172A" d="M142 59L254 59L254 83Q254 148 247.5 208.5Q241 269 223.5 322Q206 375 175 416.5Q144 458 94 485L12 373Q51 350 76.5 319Q102 288 116.5 250Q131 212 136.5 170Q142 128 142 83Z M185 59L293 59L293 83Q293 125 297.5 166.5Q302 208 314.5 247Q327 286 350.5 319.5Q374 353 411 380L340 496Q291 466 260 421Q229 376 213 320.5Q197 265 191 204Q185 143 185 83Z"/></svg>
+          <svg class="wm" viewBox="337 116.5 529 159" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="쌀수록"><path fill="#0F172A" d="M446.55 118.38V197.51H469.06V165.93H484.86V147.62H469.06V118.38ZM362.05 255.47V272.94H474.1V255.47H384.06V245.56H469.06V203.39H361.71V220.53H446.89V229.6H362.05ZM402.7 124.26V130.48C402.7 143.58 400.69 158.03 392.62 169.29C384.39 157.86 382.38 143.25 382.38 130.48V124.26H361.38V130.48C361.38 148.62 356.34 167.94 338.86 178.02L350.29 193.65C361.04 187.77 367.76 178.19 371.79 166.94C375.49 178.7 381.7 188.94 392.46 195.33C403.04 188.94 409.42 178.86 413.12 167.27C417.15 178.53 423.7 187.94 434.46 193.65L446.05 178.02C428.58 168.28 423.7 149.3 423.7 130.48V124.26ZM563.52 122.75V130.14C563.52 148.29 545.71 168.62 510.1 173.49L518.83 191.46C545.88 187.26 565.37 174.66 575.45 158.03C585.36 174.66 604.85 187.26 631.9 191.46L640.63 173.49C605.02 168.62 587.21 148.12 587.21 130.14V122.75ZM504.89 202.72V220.86H563.52V273.95H585.86V220.86H645.67V202.72ZM683.34 228.09V245.9H770.2V273.45H792.54V228.09ZM685.36 173.66V190.62H727.19V201.71H667.89V219.35H808.67V201.71H749.37V190.62H794.56V173.66H707.37V163.41H791.54V121.24H685.19V138.21H769.53V147.62H685.36Z"/><circle cx="848" cy="257" r="16" fill="#10B981"/></svg>
+          <span class="leng" aria-hidden="true">SSALSUROK</span>
           <span class="lpill">B2B 도매</span>
         </div>
         <div class="lsub"><span class="lline" aria-hidden="true"></span><span class="t2">B2B 식자재 최저가 비교 · 직거래 안심 발주</span></div>
