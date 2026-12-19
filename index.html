@@ -6641,7 +6641,7 @@
      - 표기 차이 통일: 띄어쓰기·괄호·기호 제거, 국내산↔국산, 고추가루↔고춧가루, 삼겹살↔삼겹, 0.5kg↔500g, 1L↔1000ml
      - 점수 근거를 배지로 표시: 브랜드 일치 / 제품명 일치·유사 / 용량 일치
      - 세 항목이 모두 맞는 기존 품목이 있으면 '동일 품목' 경고를 띄운다. */
-  var SIM_SYN = [[/국내산/g, '국산'], [/고추가루/g, '고춧가루'], [/삼겹살/g, '삼겹'], [/쇠고기/g, '소고기'], [/계란/g, '달걀']];
+  var SIM_SYN = [[/국내산/g, '국산'], [/고춧가루/g, '고추가루'], [/고추가루/g, '고추가루'], [/삼겹살/g, '삼겹'], [/쇠고기/g, '소고기'], [/계란/g, '달걀']];
   function simNorm(s){
     var t = String(s == null ? '' : s);
     try{ if(t.normalize) t = t.normalize('NFKC'); }catch(e){}
@@ -6879,25 +6879,39 @@
     var srcIt = state.items.filter(function(x){ return x.id === q.itemId; })[0];
     var srcS = srcIt ? specOf(srcIt) : {};
     var input = {brand:(srcIt ? simItemBrand(srcIt, quotesFor(srcIt.id)) : ''), name:(srcIt ? srcIt.name : ''), size:srcS.size || '', origin:srcS.origin || '', temp:srcS.temp || ''};
-    var term = simNorm(mergeCtx.search || '').replace(/\s+/g, '');
+    var term = simNorm(mergeCtx.search || '').trim();
+    var toks = term ? term.split(/\s+/).filter(function(t){ return !!t; }) : [];
     var out = [];
     simProfiles().forEach(function(c){
       if(c.it.id === q.itemId) return;
       var r = srcIt ? simCompare(input, c) : {score:0, badges:[], sameCombo:false, nameScore:0};
-      if(term){
+      if(toks.length){
         var hay = simNorm(c.it.name + ' ' + c.cat + ' ' + c.origin + ' ' + c.size + ' ' + c.brand).replace(/\s+/g, '');
-        if(hay.indexOf(term) < 0) return;
+        var cvols = simVolumes(c.it.name).concat(simVolumes(c.size));
+        var okAll = true;
+        for(var ti = 0; ti < toks.length; ti++){
+          var tk = toks[ti].replace(/\s+/g, '');
+          if(hay.indexOf(tk) >= 0) continue;
+          var tv = simVolumes(tk);   /* 0.5kg · 1L 처럼 정규화해야 보이는 용량 검색어 */
+          if(tv.length){
+            var allIn = true;
+            for(var vi = 0; vi < tv.length; vi++) if(cvols.indexOf(tv[vi]) < 0) allIn = false;
+            if(allIn) continue;
+          }
+          okAll = false; break;
+        }
+        if(!okAll) return;
       }
       out.push({c:c, r:r});
     });
     out.sort(function(a, b){ return (b.r.score - a.r.score) || (b.c.n - a.c.n) || String(a.c.it.name).localeCompare(String(b.c.it.name), 'ko'); });
-    if(!term){
+    if(!toks.length){
       /* 제품명이 비슷한 후보를 먼저 보여 주고, 부족하면 용량만 같은 후보로 채운다 */
       var strong = out.filter(function(x){ return x.r.nameScore >= 0.22 && x.r.score >= 20; });
       var weak = out.filter(function(x){ return !(x.r.nameScore >= 0.22 && x.r.score >= 20) && x.r.score >= 20; });
       out = strong.concat(weak);
     }
-    return out.slice(0, term ? 40 : 12);
+    return out.slice(0, toks.length ? 40 : 12);
   }
   function paintMerge(){
     var host = document.getElementById('mergeBody');
