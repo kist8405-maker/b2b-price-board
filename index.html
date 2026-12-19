@@ -5788,6 +5788,7 @@
   function filteredItems(){
     var s = (state.search || '').trim().toLowerCase();
     var arr = state.items.filter(function(it){
+      if(!quotesFor(it.id).length) return false;   /* 승인된 공개 견적이 없는 품목(승인 대기 신규 브랜드·제품)은 구매처 화면에 보이지 않는다 */
       if(state.cat !== '전체' && it.cat !== state.cat) return false;
       if(state.temp !== '전체' && tempOf(it) !== state.temp) return false;
       if(quoteFilterOn() && !visibleQuotes(it).length) return false;
