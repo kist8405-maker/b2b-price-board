@@ -5172,6 +5172,23 @@
     return {origin:s.origin||'', cut:s.cut||'', size:s.size||'', temp:s.temp||'상온', shelf:s.shelf||''};
   }
   function tempOf(item){ return specOf(item).temp; }
+  /* 품목 표시 이름 — name 에 용량·중량 숫자+단위(g·kg·ml·L 등)가 없을 때만 specs.size 의 핵심 용량을 옆에 붙인다.
+     예) '한입삼겹' + '500g/팩' → '한입삼겹 500g' · '떠이닌 새우소금 110g' → 그대로(중복 없음) */
+  function itemSizeCore(size){
+    var vols = simVolumes(size || '');
+    if(!vols.length) return '';
+    var pick = '';
+    for(var i = 0; i < vols.length; i++){ if(/^[mv]:/.test(vols[i])){ pick = vols[i]; break; } }
+    return simVolLabel(pick || vols[0]);
+  }
+  function dispName(it){
+    if(!it) return '';
+    var nm = String(it.name || '');
+    var size = specOf(it).size;
+    if(!size || simVolumes(nm).length) return nm;   /* 이름에 이미 용량·개수 숫자+단위가 있으면 붙이지 않는다 */
+    var core = itemSizeCore(size);
+    return core ? (nm + ' ' + core) : nm;
+  }
 
   /* ───────── 소비기한 ─────────
      실단가 견적은 expDate(실제 소비기한 날짜)를 넣어 두고 오늘 날짜로 상태를 계산한다.
@@ -5842,7 +5859,7 @@
         var sp = specOf(l.item);
         var unit = l.item.unit || '개';
         html += '<div class="cl">' +
-          '<div class="cl-top"><b>' + esc(l.item.name) + '</b>' +
+          '<div class="cl-top"><b>' + esc(dispName(l.item)) + '</b>' +
             '<button type="button" class="cl-x" data-cdel="' + esc(l.key) + '" aria-label="장바구니에서 비우기">✕</button></div>' +
           '<div class="cl-spec">' + esc(sp.size || l.item.cat || '') + ' · ' +
             (l.mode === 'buy' ? '묶음 사입' : '1개 직배송') + ' · ' + esc(PAYS[l.pay].tag) + ' · ' + esc(srcName(srcOf(l.q))) + '</div>' +
@@ -6040,13 +6057,14 @@
       ? '<span class="cc-price"><em>최저가</em><b class="cc-none">—</b></span>'
       : '<span class="cc-price"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b><i>~</i><small>/' + esc(unit) + '</small></span>';
 
-    return '<article class="item ccard" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(item.name) + ' · 공급사별 비교 열기">' +
+    var dname = dispName(item);
+    return '<article class="item ccard" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(dname) + ' · 공급사별 비교 열기">' +
       '<div class="cc-top">' +
         '<span class="cat">' + esc(item.cat || '기타') + '</span>' +
         '<span class="temp ' + tempClass(s.temp) + '">' + esc(s.temp) + '</span>' +
         '<button type="button" class="favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' + (fav ? '단골 찜 해제' : '단골 품목으로 찜하기') + '">' + (fav ? '⭐' : '☆') + '</button>' +
       '</div>' +
-      '<div class="cc-name">' + esc(item.name) + '</div>' +
+      '<div class="cc-name">' + esc(dname) + '</div>' +
       (bits.length ? '<div class="cc-spec">' + esc(bits.join(' · ')) + '</div>' : '') +
       '<div class="cc-foot">' +
         priceHtml +
@@ -6274,7 +6292,7 @@
     var head = '<div class="cmp-head">' +
       '<div class="cmp-title">' +
         '<div class="meta"><span class="cat">' + esc(item.cat || '기타') + '</span><span class="temp ' + tempClass(s.temp) + '">' + esc(s.temp) + '</span></div>' +
-        '<h3 id="cmpTitle">' + esc(item.name) + '</h3>' +
+        '<h3 id="cmpTitle">' + esc(dispName(item)) + '</h3>' +
         (bits.length ? '<div class="cmp-spec">' + esc(bits.join(' · ')) + '</div>' : '') +
       '</div>' +
       '<button type="button" class="cmp-fav favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' + (fav ? '단골 찜 해제' : '단골 품목으로 찜하기') + '">' + (fav ? '⭐' : '☆') + '</button>' +
@@ -6365,7 +6383,7 @@
         '</div>';
       }).join('');
       return '<div class="acard">' +
-        '<div class="acard-head"><b>' + esc(it.name) + '</b>' +
+        '<div class="acard-head"><b>' + esc(dispName(it)) + '</b>' +
           '<span class="cat">' + esc(it.cat||'기타') + '</span>' +
           '<span class="n">' + esc(s.temp) + ' · ' + qs.length + '곳</span></div>' +
         rows +
@@ -6400,7 +6418,7 @@
     }
     function rowHTML(q, rejected){
       var it = state.items.filter(function(x){ return x.id === q.itemId; })[0];
-      var nm = it ? it.name : q.itemId;
+      var nm = it ? dispName(it) : q.itemId;
       var cat = it ? (it.cat || '기타') : '';
       var buyTxt = (q.unit && (q.tiers||[]).length) ? ('사입 ' + won(q.unit) + ' · 최소 ' + (q.moq||1) + '개') : '사입 없음';
       var conTxt = q.cUnit ? ('위탁 ' + won(q.cUnit)) : '위탁 없음';
@@ -6471,7 +6489,7 @@
 
     var lines = '';
     var e = expOf(q);
-    lines += '<div class="sline"><span>품목</span><span>' + esc(item.name) + '</span></div>';
+    lines += '<div class="sline"><span>품목</span><span>' + esc(dispName(item)) + '</span></div>';
     lines += '<div class="sline"><span>공급사</span><span>' + labelFor(q, idx) + ' (업체명 비공개)</span></div>';
     lines += '<div class="sline"><span>소비기한</span><span>' + esc(e.date || expName(e.key)) +
       (e.days !== null ? ' · D-' + e.days : '') + '</span></div>';
@@ -6829,10 +6847,11 @@
   function simPickItem(pid){
     var it = state.items.filter(function(x){ return x.id === pid; })[0];
     if(!it) return;
+    var dn = dispName(it);
     var sel = document.getElementById('fItem');
     if(sel){
       if(!sel.querySelector('option[value="' + pid + '"]')){
-        var op = document.createElement('option'); op.value = pid; op.textContent = it.name; sel.appendChild(op);
+        var op = document.createElement('option'); op.value = pid; op.textContent = dn; sel.appendChild(op);
       }
       sel.value = pid;
     }
@@ -6841,8 +6860,8 @@
     renderSpecView();
     var mu = document.getElementById('moqUnit'); if(mu) mu.textContent = it.unit || '개';
     var msg = document.getElementById('formMsg');
-    if(msg){ msg.className = 'msg ok'; msg.textContent = "기존 품목 '" + it.name + "'에 견적을 추가합니다. 아래 2단계 가격만 입력하세요."; }
-    toast("기존 품목 '" + it.name + "' 선택 — 새 품목을 만들지 않고 이 품목에 견적이 추가됩니다");
+    if(msg){ msg.className = 'msg ok'; msg.textContent = "기존 품목 '" + dn + "'에 견적을 추가합니다. 아래 2단계 가격만 입력하세요."; }
+    toast("기존 품목 '" + dn + "' 선택 — 새 품목을 만들지 않고 이 품목에 견적이 추가됩니다");
   }
   function updateSimSuggestions(){
     var box = document.getElementById('simBox');
@@ -6869,14 +6888,14 @@
     var dup = null;
     hits.forEach(function(h){ if(!dup && h.r.sameCombo) dup = h; });
     var html = '<div class="sim-title">혹시 이 상품과 같은 품목인가요?</div>';
-    if(dup) html += '<div class="sim-dup">⚠ 이미 등록된 동일 품목이 있습니다 — 기존 품목에 견적 추가 권장: <b>' + esc(dup.c.it.name) + '</b></div>';
+    if(dup) html += '<div class="sim-dup">⚠ 이미 등록된 동일 품목이 있습니다 — 기존 품목에 견적 추가 권장: <b>' + esc(dispName(dup.c.it)) + '</b></div>';
     html += hits.map(function(h){
       var c = h.c, s = specOf(c.it);
       var volTxt = c.p.vols.length ? c.p.vols.map(simVolLabel).join(' · ') : (c.size || '미표기');
       var brm = c.brand || '미표기';
       return '<div class="sim-row' + (h.r.sameCombo ? ' dup' : '') + '">' +
         '<div class="sim-main">' +
-          '<div class="sim-name"><b>' + esc(c.it.name) + '</b></div>' +
+          '<div class="sim-name"><b>' + esc(dispName(c.it)) + '</b></div>' +
           '<div class="sim-meta">브랜드 ' + esc(brm) + ' · 용량 ' + esc(volTxt) + ' · ' + esc(c.cat || '기타') + ' · ' + esc(s.origin || '원산지 미표기') + ' · ' + esc(s.temp || '') + ' · 견적 ' + c.n + '건</div>' +
           '<div class="sim-badges">' + simBadgeOf(h.r, 'brand', '브랜드 미표기') + simBadgeOf(h.r, 'name', '제품명 다름') + simBadgeOf(h.r, 'vol', '용량 미표기') + '</div>' +
         '</div>' +
@@ -6953,7 +6972,7 @@
     var rows = mergeCandRows();
     var head = '<div class="mg-src">' +
       '<div class="mg-src-t">옮길 견적 · ' + esc(q.id) + ' <span class="chip">' + esc(q.status === 'pending' ? '승인 대기' : (q.status === 'rejected' ? '반려' : '승인')) + '</span></div>' +
-      '<div class="mg-src-n">' + esc(it ? it.name : q.itemId) + ' <span class="mg-arrow">→</span> <b>아래에서 대상 품목 선택</b></div>' +
+      '<div class="mg-src-n">' + esc(it ? dispName(it) : q.itemId) + ' <span class="mg-arrow">→</span> <b>아래에서 대상 품목 선택</b></div>' +
       '<div class="mg-src-m">공급사 ' + esc(q.supplier || '-') + (q.supplierAnon ? ' (' + esc(q.supplierAnon) + ')' : '') + ' · ' + esc(price) + ' · 브랜드 ' + esc(q.brand || '미표기') + ' · 용량 ' + esc(s.size || '미표기') + '</div>' +
       '</div>' +
       '<div class="mg-search"><input type="text" id="mergeSearch" placeholder="대상 품목 검색 — 제품명 · 브랜드 · 용량 (예: 한입삼겹, 고춧가루 600g)" value="' + esc(mergeCtx.search || '') + '" autocomplete="off"></div>' +
@@ -6965,7 +6984,7 @@
       var picked = (mergeCtx.pick === c.it.id);
       return '<div class="mg-row' + (picked ? ' picked' : '') + '">' +
         '<div class="sim-main">' +
-          '<div class="sim-name"><b>' + esc(c.it.name) + '</b> <span class="chip">' + esc(c.cat || '기타') + '</span></div>' +
+          '<div class="sim-name"><b>' + esc(dispName(c.it)) + '</b> <span class="chip">' + esc(c.cat || '기타') + '</span></div>' +
           '<div class="sim-meta">브랜드 ' + esc(brm) + ' · 용량 ' + esc(cs.size || '미표기') + ' · ' + esc(cs.origin || '원산지 미표기') + ' · ' + esc(cs.temp || '') + ' · 공개 견적 ' + c.n + '건</div>' +
           badges +
         '</div>' +
@@ -6976,7 +6995,7 @@
     if(mergeCtx.pick){
       var pc = simProfiles().filter(function(x){ return x.it.id === mergeCtx.pick; })[0];
       if(pc) confirm = '<div class="mg-confirm">' +
-        '<div>이 견적을 <b>' + esc(pc.it.name) + '</b> (' + esc(pc.cat || '기타') + ' · 용량 ' + esc(pc.size || '미표기') + ') 품목으로 옮깁니다.<br><span>가격·택배비·공급사·상태·비고는 그대로 유지됩니다.</span></div>' +
+        '<div>이 견적을 <b>' + esc(dispName(pc.it)) + '</b> (' + esc(pc.cat || '기타') + ' · 용량 ' + esc(pc.size || '미표기') + ') 품목으로 옮깁니다.<br><span>가격·택배비·공급사·상태·비고는 그대로 유지됩니다.</span></div>' +
         '<button type="button" class="mg-go" id="mergeGo">⇄ 이 품목으로 병합 확정</button>' +
       '</div>';
     }
@@ -7008,7 +7027,7 @@
       .then(function(d){
         var tgt = state.items.filter(function(x){ return x.id === pid; })[0];
         var extra = (d && d.source_auto_hidden === true) ? ' 원래 품목에 남은 공개 견적이 없어 공개 화면에서 자동 숨김됩니다.' : '';
-        toast('병합 완료 · 견적 ' + qid + ' → ' + (tgt ? tgt.name : pid) + '. 가격·택배비·공급사 정보는 그대로입니다.' + extra);
+        toast('병합 완료 · 견적 ' + qid + ' → ' + (tgt ? dispName(tgt) : pid) + '. 가격·택배비·공급사 정보는 그대로입니다.' + extra);
         closeMerge();
       })
       .catch(function(err){
@@ -7164,7 +7183,7 @@
     var cur = sel.value;
     sel.innerHTML = state.items.map(function(it){
       var b = simItemBrand(it, quotesFor(it.id));
-      return '<option value="' + esc(it.id) + '">' + (b ? '[' + esc(b) + '] ' : '') + esc(it.name) + ' · ' + esc(it.cat || '기타') + '</option>';
+      return '<option value="' + esc(it.id) + '">' + (b ? '[' + esc(b) + '] ' : '') + esc(dispName(it)) + ' · ' + esc(it.cat || '기타') + '</option>';
     }).join('') + '<option value="__new">＋ 새 상품 추가 (목록에 없을 때)</option>';
     if(cur && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;   /* 새로고침 후 고른 품목 유지 */
     renderSpecView();
@@ -7948,7 +7967,7 @@
           var cs = specOf(c.it), brm = c.brand || '미표기';
           return '<div class="is-row">' +
             '<div class="sim-main">' +
-              '<div class="sim-name"><b>' + esc(c.it.name) + '</b> <span class="chip">' + esc(c.cat || '기타') + '</span></div>' +
+              '<div class="sim-name"><b>' + esc(dispName(c.it)) + '</b> <span class="chip">' + esc(c.cat || '기타') + '</span></div>' +
               '<div class="sim-meta">브랜드 ' + esc(brm) + ' · 용량 ' + esc(cs.size || '미표기') + ' · ' + esc(cs.origin || '원산지 미표기') + ' · ' + esc(cs.temp || '') + ' · 공개 견적 ' + c.n + '건</div>' +
             '</div>' +
             '<button type="button" class="is-pick" data-ispick="' + esc(c.it.id) + '">이 품목 선택</button>' +
@@ -7968,7 +7987,7 @@
   function syncItemSearchPick(id){
     var it = itemById(id);
     var input = document.getElementById('fItemSearch');
-    if(input && it) input.value = it.name;
+    if(input && it) input.value = dispName(it);
     var clr = document.getElementById('fItemSearchClear'); if(clr) clr.hidden = !(input && input.value.trim());
     var host = document.getElementById('fItemResults'); if(host){ host.hidden = true; host.innerHTML = ''; }
     var help = document.getElementById('itemSearchHelp'); if(help) help.hidden = true;
