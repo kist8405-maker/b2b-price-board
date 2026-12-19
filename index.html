@@ -1032,6 +1032,62 @@
     .apv-note b{color:#fde9c4}
     .q-brand{background:#1e2c3f;border-color:#33465f;color:#c7d2e0}
   }
+  /* ── 품목 정규화 추천(브랜드·제품명·용량) · 관리자 품목 병합 (2026-12-19) ── */
+  .btrio-h{margin:0 0 8px;font-size:12px;font-weight:800;color:var(--ink)}
+  .btrio-h em{font-style:normal;font-weight:600;font-size:11px;color:var(--ink3);margin-left:4px}
+  .simbox{margin:8px 0 4px;padding:10px 11px;border:1px solid #A7F3D0;border-radius:12px;background:#ECFDF5}
+  .sim-hint{font-size:11.5px;color:var(--ink2);line-height:1.5}
+  .sim-title{font-size:12px;font-weight:800;color:#065F46;margin-bottom:6px}
+  .sim-dup{margin:0 0 7px;padding:7px 9px;border-radius:9px;border:1px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;font-size:11.5px;font-weight:700;line-height:1.45}
+  .sim-row{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border:1px solid #BBF7D0;border-radius:10px;background:var(--surface);margin-bottom:6px}
+  .sim-row.dup{border-color:#F87171;background:#FFF7F7}
+  .sim-main{flex:1;min-width:0}
+  .sim-name{font-size:12.5px;font-weight:700;line-height:1.4;word-break:break-all}
+  .sim-meta{font-size:10.5px;color:var(--ink3);margin-top:2px;line-height:1.5;word-break:break-all}
+  .sim-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .sim-b{display:inline-block;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:800;border:1px solid var(--line);white-space:nowrap}
+  .sim-b.ok{background:#D1FAE5;border-color:#34D399;color:#065F46}
+  .sim-b.no{background:#FEF3C7;border-color:#FBBF24;color:#92400E}
+  .sim-b.off{background:var(--surface2);color:var(--ink3)}
+  .sim-pick,.mg-pick{flex:none;min-height:30px;padding:4px 9px;border-radius:8px;border:1px solid #047857;background:#047857;color:#fff;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .sim-pick:active,.mg-pick:active{transform:scale(.98)}
+  .spec-trio{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+  .spec-trio span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);font-size:11px}
+  .spec-trio em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink3);letter-spacing:.02em}
+  .spec-trio b{font-weight:700;color:var(--ink)}
+  .spec-sub{font-size:11px;color:var(--ink2);line-height:1.5}
+  .arow-btns{display:flex;flex-direction:column;gap:5px;flex:none}
+  .mg-btn{min-height:28px;padding:3px 8px;border-radius:8px;border:1px solid #0B4A8F;background:#EFF6FF;color:#0B4A8F;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .apv-btns .apv-mg{border:1px solid #0B4A8F;background:#EFF6FF;color:#0B4A8F}
+  .sheet.mg{max-height:88vh;overflow:auto}
+  .mg-src{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--surface2);margin-bottom:8px}
+  .mg-src-t{font-size:11px;font-weight:800;color:var(--ink2)}
+  .mg-src-n{font-size:13px;font-weight:800;margin-top:3px;line-height:1.4;word-break:break-all}
+  .mg-arrow{color:#059669}
+  .mg-src-m{font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.5;word-break:break-all}
+  .mg-search input{width:100%;box-sizing:border-box;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:12px;background:var(--surface);color:var(--ink)}
+  .mg-listtitle{font-size:10.5px;font-weight:800;color:var(--ink3);margin:8px 0 4px}
+  .mg-list{max-height:38vh;overflow:auto;margin-bottom:8px}
+  .mg-row{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:6px}
+  .mg-row.picked{border-color:#047857;background:#ECFDF5}
+  .mg-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1px solid #FBBF24;border-radius:12px;background:#FFFBEB;color:#78350F;font-size:11.5px;font-weight:600;line-height:1.5;margin-bottom:8px}
+  .mg-confirm span{font-weight:500;color:#92400E}
+  .mg-go{margin-left:auto;min-height:34px;padding:5px 12px;border-radius:9px;border:1px solid #047857;background:#047857;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .mg-go:disabled{opacity:.5;cursor:default}
+  @media (prefers-color-scheme:dark){
+    .simbox{background:#0f2a22;border-color:#1f6b52}
+    .sim-title{color:#6ee7b7}
+    .sim-dup{background:#3a1616;border-color:#7f1d1d;color:#fecaca}
+    .sim-row{background:var(--surface);border-color:#1f6b52}
+    .sim-row.dup{background:#2a1414;border-color:#b91c1c}
+    .sim-b.ok{background:#0f3a2c;border-color:#10b981;color:#a7f3d0}
+    .sim-b.no{background:#3a2c0f;border-color:#d97706;color:#fde68a}
+    .sim-pick,.mg-pick{background:#047857;border-color:#10b981}
+    .mg-btn,.apv-btns .apv-mg{background:#10233d;border-color:#3b82f6;color:#93c5fd}
+    .mg-confirm{background:#2b2110;border-color:#5b4a22;color:#fde9c4}
+    .mg-confirm span{color:#f3d9a4}
+    .mg-row.picked{background:#0f2a22;border-color:#10b981}
+  }
 </style>
 </head>
 <body>
@@ -1228,22 +1284,30 @@
         </div>
 
         <div class="field">
-          <label for="fBrand">브랜드명 / 제조사명 <span class="sub">선택 · 승인 후 구매처 화면에 브랜드로 표시</span></label>
-          <input type="text" id="fBrand" placeholder="예: ○○식품 · ○○브랜드">
+          <label for="fBrand">브랜드명 / 제조사명 <span class="sub">선택 · 브랜드·제품명·용량으로 기존 품목과 중복을 비교합니다</span></label>
+          <input type="text" id="fBrand" placeholder="예: 미남밥상 · ○○식품" autocomplete="off">
         </div>
 
         <div class="field">
-          <label for="fItem">품목</label>
+          <label for="fItem">품목 <span class="sub">브랜드·제품명·용량이 같은 기존 품목이 있으면 그 품목을 고르세요</span></label>
           <select id="fItem"></select>
         </div>
 
         <div class="specview" id="specView"></div>
 
         <div class="newitem" id="newItemBox" hidden>
-          <div class="field">
-            <label for="fNewName">새 상품 이름</label>
-            <input type="text" id="fNewName" placeholder="예: 제주 손질갈치 300g">
+          <div class="btrio-h">새 품목 정보 <em>브랜드(위) · 제품명 · 용량을 나눠 입력하면 기존 품목과 자동으로 맞춰 봅니다</em></div>
+          <div class="grid2">
+            <div class="field">
+              <label for="fNewName">제품명</label>
+              <input type="text" id="fNewName" placeholder="예: 국산 고춧가루 · 삼겹살" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="fNewSize">용량 · 규격</label>
+              <input type="text" id="fNewSize" placeholder="예: 500g · 1kg · 300ml" autocomplete="off">
+            </div>
           </div>
+          <div class="simbox" id="simBox" hidden></div>
           <div class="grid2">
             <div class="field">
               <label for="fNewCat">카테고리</label>
@@ -1277,10 +1341,6 @@
           </div>
           <div class="grid2">
             <div class="field">
-              <label for="fNewSize">크기·규격</label>
-              <input type="text" id="fNewSize" placeholder="예: 300g/팩 · 3지">
-            </div>
-            <div class="field">
               <label for="fNewTemp">보관온도</label>
               <select id="fNewTemp">
                 <option value="냉동">냉동</option>
@@ -1288,10 +1348,10 @@
                 <option value="상온">상온</option>
               </select>
             </div>
-          </div>
-          <div class="field">
-            <label for="fNewShelf">소비기한</label>
-            <input type="text" id="fNewShelf" placeholder="예: 제조일로부터 12개월">
+            <div class="field">
+              <label for="fNewShelf">소비기한</label>
+              <input type="text" id="fNewShelf" placeholder="예: 제조일로부터 12개월">
+            </div>
           </div>
         </div>
       </div>
@@ -1561,6 +1621,18 @@
     <p class="shint" id="authLead">구매처는 발주 접수·구매평을, 납품처는 견적 등록을 DB에 올릴 수 있어요.</p>
     <div id="authBody"></div>
     <button type="button" class="btn-ghost" data-aclose="1">닫기</button>
+  </div>
+</div>
+
+<!-- ───────── 관리자: 품목 병합(견적 pid 이동) ───────── -->
+<div class="sheet-wrap" id="mergeWrap" hidden>
+  <div class="sheet-back" data-mclose="1"></div>
+  <div class="sheet mg" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+    <div class="grab"></div>
+    <h3 id="mergeTitle">⇄ 다른 품목에 병합</h3>
+    <p class="shint">이 견적의 <b>품목(pid)만</b> 선택한 품목으로 옮깁니다. 가격·택배비·공급사·상태·비고는 그대로 유지되고, 원래 품목에 공개 견적이 없으면 공개 화면에서 자동으로 숨겨집니다.</p>
+    <div id="mergeBody"></div>
+    <button type="button" class="btn-ghost" data-mclose="1">닫기</button>
   </div>
 </div>
 
@@ -4939,6 +5011,28 @@
     if(ao) ao.addEventListener('click', onAdminOrderClick);
     var ar = document.getElementById('adminOrdersRefresh');
     if(ar) ar.addEventListener('click', function(){ refreshFromDb().then(function(){ toast('발주 목록을 새로고침했습니다'); }); });
+    /* 관리자 품목 병합: 각 견적 행의 '⇄ 다른 품목에 병합' → 대상 품목 선택 → RPC merge_quote_product */
+    var mw = document.getElementById('mergeWrap');
+    if(mw) mw.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('[data-mclose]')) closeMerge();
+    });
+    var mb = document.getElementById('mergeBody');
+    if(mb) mb.addEventListener('click', function(e){
+      var p = e.target && e.target.closest ? e.target.closest('[data-mpick]') : null;
+      if(p && mergeCtx){ mergeCtx.pick = p.getAttribute('data-mpick'); paintMerge(); return; }
+      var g = e.target && e.target.closest ? e.target.closest('#mergeGo') : null;
+      if(g) doMerge();
+    });
+    var apl = document.getElementById('adminPendingList');
+    if(apl) apl.addEventListener('click', function(e){
+      var m = e.target && e.target.closest ? e.target.closest('[data-merge]') : null;
+      if(m) openMerge(m.getAttribute('data-merge'));
+    });
+    var alst = document.getElementById('adminList');
+    if(alst) alst.addEventListener('click', function(e){
+      var m = e.target && e.target.closest ? e.target.closest('[data-merge]') : null;
+      if(m) openMerge(m.getAttribute('data-merge'));
+    });
     document.addEventListener('visibilitychange', function(){ if(!document.hidden && dbOn()) refreshFromDb(); });
   }
 
@@ -6234,7 +6328,10 @@
               (q.note ? '<br>' + esc(q.note) : '') +
             '</div>' +
           '</div>' +
-          '<button type="button" class="del" data-del="' + q.id + '">삭제</button>' +
+          '<div class="arow-btns">' +
+            '<button type="button" class="mg-btn" data-merge="' + esc(q.id) + '">⇄ 다른 품목에 병합</button>' +
+            '<button type="button" class="del" data-del="' + esc(q.id) + '">삭제</button>' +
+          '</div>' +
         '</div>';
       }).join('');
       return '<div class="acard">' +
@@ -6281,6 +6378,7 @@
         ? '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">↩ 다시 승인 공개</button>'
         : '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">✓ 승인 공개</button>' +
           '<button type="button" class="apv-no" data-rej="' + esc(q.id) + '">✕ 반려</button>';
+      btns += '<button type="button" class="apv-mg" data-merge="' + esc(q.id) + '">⇄ 다른 품목에 병합</button>';
       return '<div class="apv-row"' + (rejected ? ' data-rej-row="1"' : '') + '>' +
         '<div class="apv-main">' +
           '<div class="apv-name">' + esc(nm) + ' <span class="chip">' + esc(cat) + '</span>' +
@@ -6538,6 +6636,346 @@
     if(cmpCtx) paintCompare();
   }
 
+  /* ───────── 품목 정규화 · 유사 품목 추천 (브랜드 · 제품명 · 용량, 2026-12-19) ─────────
+     등록 폼에서 입력한 브랜드·제품명·용량/규격을 기존 products 와 비교해 같은 품목 후보를 찾는다.
+     - 표기 차이 통일: 띄어쓰기·괄호·기호 제거, 국내산↔국산, 고추가루↔고춧가루, 삼겹살↔삼겹, 0.5kg↔500g, 1L↔1000ml
+     - 점수 근거를 배지로 표시: 브랜드 일치 / 제품명 일치·유사 / 용량 일치
+     - 세 항목이 모두 맞는 기존 품목이 있으면 '동일 품목' 경고를 띄운다. */
+  var SIM_SYN = [[/국내산/g, '국산'], [/고추가루/g, '고춧가루'], [/삼겹살/g, '삼겹'], [/쇠고기/g, '소고기'], [/계란/g, '달걀']];
+  function simNorm(s){
+    var t = String(s == null ? '' : s);
+    try{ if(t.normalize) t = t.normalize('NFKC'); }catch(e){}
+    t = t.toLowerCase().replace(/,/g, '');
+    for(var i = 0; i < SIM_SYN.length; i++) t = t.replace(SIM_SYN[i][0], SIM_SYN[i][1]);
+    return t.trim();
+  }
+  function simVolumes(s){
+    var t = simNorm(s), out = [], m;
+    var re = /(\d+(?:\.\d+)?)\s*(kg|g|ml|l|리터|마리|두름|미|매|봉|개|구|입|팩|쪽)(?![a-z])/g;
+    while((m = re.exec(t))){
+      var v = parseFloat(m[1]), u = m[2], key = '';
+      if(u === 'kg') key = 'm:' + Math.round(v * 1000);
+      else if(u === 'g') key = 'm:' + Math.round(v);
+      else if(u === 'l' || u === '리터') key = 'v:' + Math.round(v * 1000);
+      else if(u === 'ml') key = 'v:' + Math.round(v);
+      else key = 'c:' + (Math.round(v * 100) / 100) + u;
+      if(key && out.indexOf(key) < 0) out.push(key);
+    }
+    return out;
+  }
+  function simVolLabel(v){
+    var p = String(v || '').split(':'), n = parseInt(p[1], 10) || 0;
+    if(p[0] === 'm') return n >= 1000 ? (Math.round(n / 100) / 10) + 'kg' : n + 'g';
+    if(p[0] === 'v') return n >= 1000 ? (Math.round(n / 100) / 10) + 'L' : n + 'ml';
+    if(p[0] === 'c') return String(p[1] || '');
+    return n + 'ml';
+  }
+  function simVolState(a, b){
+    /* 질량·부피·개수 종류별로 같은 종류끼리 비교: 하나라도 다르면 diff, 같은 것만 있으면 eq */
+    var ka = {}, kb = {}, k, shared = false, diff = false;
+    a.forEach(function(v){ ka[v.split(':')[0]] = v; });
+    b.forEach(function(v){ kb[v.split(':')[0]] = v; });
+    for(k in ka) if(kb[k]){ if(ka[k] === kb[k]) shared = true; else diff = true; }
+    return diff ? 'diff' : (shared ? 'eq' : 'none');
+  }
+  function simBigrams(s){
+    var t = String(s || '').replace(/\s+/g, ''), set = {}, n = 0;
+    if(t.length < 2){ if(t){ set[t] = 1; n = 1; } return {set:set, n:n}; }
+    for(var i = 0; i < t.length - 1; i++){ var g = t.substr(i, 2); if(!set[g]){ set[g] = 1; n++; } }
+    return {set:set, n:n};
+  }
+  function simDice(a, b){
+    var A = simBigrams(a), B = simBigrams(b);
+    if(!A.n || !B.n) return 0;
+    var inter = 0;
+    for(var k in A.set) if(B.set[k]) inter++;
+    return (2 * inter) / (A.n + B.n);
+  }
+  function simParse(name, size, brand){
+    var raw = simNorm(name), quals = [];
+    raw.replace(/\(([^)]*)\)/g, function(_, q){ var v = simNorm(q).replace(/\s+/g, ''); if(v) quals.push(v); return ''; });
+    var base = raw.replace(/\([^)]*\)/g, ' ');
+    var vols = simVolumes(base);
+    if(!vols.length) vols = simVolumes(size);
+    var core = base.replace(/\d+(?:\.\d+)?\s*(?:kg|g|ml|l|리터|마리|두름|미|매|봉|개|구|입|팩|쪽)(?![a-z])/g, ' ');
+    core = core.replace(/[^0-9a-z가-힣]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return {core:core, quals:quals, vols:vols, brand:simNorm(brand || '').replace(/\s+/g, '')};
+  }
+  function simItemBrand(it, qs){
+    var b = '';
+    (qs || []).forEach(function(q){ if(!b && q.brand && String(q.brand).trim()) b = String(q.brand).trim(); });
+    if(!b && DB.adminQuotes){
+      for(var i = 0; i < DB.adminQuotes.length; i++){ var a = DB.adminQuotes[i]; if(a.itemId === it.id && a.brand && String(a.brand).trim()){ b = String(a.brand).trim(); break; } }
+    }
+    return b;
+  }
+  var simCache = {key:'', rows:[]};
+  function simProfiles(){
+    var key = state.items.length + ':' + state.quotes.length + ':' + (DB.adminQuotes ? DB.adminQuotes.length : 0);
+    if(simCache.key === key && simCache.rows.length === state.items.length) return simCache.rows;
+    var rows = state.items.map(function(it){
+      var qs = quotesFor(it.id);
+      var s = specOf(it);
+      var brand = simItemBrand(it, qs);
+      return {it:it, brand:brand, p:simParse(it.name, s.size, brand), n:qs.length,
+              temp:s.temp || '', origin:s.origin || '', size:s.size || '', cat:it.cat || ''};
+    });
+    simCache = {key:key, rows:rows};
+    return rows;
+  }
+  function simCompare(input, cand){
+    /* input: {brand, name, size, origin, temp} · cand: simProfiles() 행 */
+    var inp = simParse(input.name, input.size, input.brand), c = cand.p, badges = [], score = 0, i;
+    /* 1) 용량 — 0.5kg = 500g, 1L = 1000ml 로 통일해 비교 */
+    var volState = 'none';
+    if(inp.vols.length && c.vols.length){
+      volState = simVolState(inp.vols, c.vols);
+      if(volState === 'eq'){ score += 26; badges.push({k:'vol', ok:true, t:'용량 일치'}); }
+      else if(volState === 'diff'){ score -= 14; badges.push({k:'vol', ok:false, t:'용량 다름'}); }
+    }
+    /* 2) 제품명 */
+    var nameScore = 0, nameState = 'none';
+    var a = inp.core.replace(/\s+/g, ''), b = c.core.replace(/\s+/g, '');
+    if(a && b){
+      if(a === b){ nameScore = 1; nameState = 'eq'; }
+      else if(a.indexOf(b) >= 0 || b.indexOf(a) >= 0){
+        var ratio = Math.min(a.length, b.length) / Math.max(a.length, b.length);
+        if(ratio >= 0.55){ nameScore = 0.9; nameState = 'similar'; }
+        else { nameScore = Math.max(simDice(inp.core, c.core), 0.35 + 0.4 * ratio); if(nameScore >= 0.62) nameState = 'similar'; }
+      }
+      else { nameScore = simDice(inp.core, c.core); if(nameScore >= 0.62) nameState = 'similar'; }
+      score += Math.round(nameScore * 60);
+      if(nameState === 'eq') badges.push({k:'name', ok:true, t:'제품명 일치'});
+      else if(nameState === 'similar') badges.push({k:'name', ok:true, t:'제품명 유사 ' + Math.round(nameScore * 100) + '%'});
+      else if(nameScore >= 0.3) badges.push({k:'name', ok:false, t:'제품명 일부 ' + Math.round(nameScore * 100) + '%'});
+    }
+    /* 3) 브랜드 */
+    var brandState = 'none';
+    if(inp.brand && c.brand){
+      if(inp.brand === c.brand){ brandState = 'eq'; score += 22; badges.push({k:'brand', ok:true, t:'브랜드 일치'}); }
+      else { brandState = 'diff'; score -= 26; badges.push({k:'brand', ok:false, t:'브랜드 다름'}); }
+    } else if(inp.brand || c.brand){
+      var only = inp.brand || c.brand, nm = inp.brand ? b : a;
+      if(only && nm && nm.indexOf(only) >= 0){ brandState = 'eq'; score += 14; badges.push({k:'brand', ok:true, t:'브랜드 품목명 포함'}); }
+      else badges.push({k:'brand', ok:false, t:'브랜드 미표기'});
+    }
+    /* 4) 괄호 태그(맛·품종·산지 구분) */
+    var qualState = 'none';
+    if(inp.quals.length || c.quals.length){
+      var shared = false;
+      for(i = 0; i < inp.quals.length; i++) if(c.quals.indexOf(inp.quals[i]) >= 0) shared = true;
+      if(shared){ qualState = 'same'; score += 8; }
+      else if(inp.quals.length && c.quals.length){ qualState = 'diff'; score -= 14; badges.push({k:'qual', ok:false, t:'맛·품종 다름'}); }
+      else { qualState = 'one'; score -= 4; badges.push({k:'qual', ok:false, t:'괄호 표기 확인'}); }
+    }
+    /* 5) 원산지 · 보관온도 */
+    var io = simNorm(input.origin || ''), co = simNorm(c.origin || '');
+    if(io && co){
+      if(io === co) score += 6;
+      else if((io.indexOf('국산') >= 0 && co.indexOf('국산') >= 0) || (io.indexOf('국산') < 0 && co.indexOf('국산') < 0)) score += 2;
+      else score -= 4;
+    }
+    if(input.temp && c.temp && input.temp === c.temp) score += 3;
+    if(cand.n > 0) score += 4;   /* 공개 견적이 있는 기존 품목 우선 */
+    var sameCombo = ((nameState === 'eq' || (nameState === 'similar' && nameScore >= 0.9)) && (volState === 'eq' || (volState === 'none' && !inp.vols.length && !c.vols.length)) && brandState !== 'diff' && qualState !== 'diff' && qualState !== 'one');
+    return {score:score, nameScore:nameScore, badges:badges, sameCombo:sameCombo, volState:volState};
+  }
+  function simSuggest(input, excludeId, limit){
+    var out = [];
+    simProfiles().forEach(function(c){
+      if(excludeId && c.it.id === excludeId) return;
+      var r = simCompare(input, c);
+      if(r.score >= 30 && r.nameScore >= 0.28) out.push({c:c, r:r});
+    });
+    out.sort(function(x, y){ return (y.r.score - x.r.score) || (y.c.n - x.c.n); });
+    return out.slice(0, limit || 5);
+  }
+  function simBadgeOf(r, k, noneTxt){
+    var hit = null;
+    (r.badges || []).forEach(function(x){ if(x.k === k) hit = x; });
+    if(!hit) return '<span class="sim-b off">' + esc(noneTxt) + '</span>';
+    return '<span class="sim-b ' + (hit.ok ? 'ok' : 'no') + '">' + esc(hit.t) + '</span>';
+  }
+  function simPickItem(pid){
+    var it = state.items.filter(function(x){ return x.id === pid; })[0];
+    if(!it) return;
+    var sel = document.getElementById('fItem');
+    if(sel){
+      if(!sel.querySelector('option[value="' + pid + '"]')){
+        var op = document.createElement('option'); op.value = pid; op.textContent = it.name; sel.appendChild(op);
+      }
+      sel.value = pid;
+    }
+    document.getElementById('newItemBox').hidden = true;
+    var box = document.getElementById('simBox'); if(box){ box.hidden = true; box.innerHTML = ''; }
+    renderSpecView();
+    var mu = document.getElementById('moqUnit'); if(mu) mu.textContent = it.unit || '개';
+    var msg = document.getElementById('formMsg');
+    if(msg){ msg.className = 'msg ok'; msg.textContent = "기존 품목 '" + it.name + "'에 견적을 추가합니다. 아래 2단계 가격만 입력하세요."; }
+    toast("기존 품목 '" + it.name + "' 선택 — 새 품목을 만들지 않고 이 품목에 견적이 추가됩니다");
+  }
+  function updateSimSuggestions(){
+    var box = document.getElementById('simBox');
+    if(!box) return;
+    var sel = document.getElementById('fItem') ? document.getElementById('fItem').value : '';
+    if(sel !== '__new'){ box.hidden = true; box.innerHTML = ''; return; }
+    var input = {
+      brand: ((document.getElementById('fBrand') || {}).value || '').trim(),
+      name: (document.getElementById('fNewName') ? document.getElementById('fNewName').value : '').trim(),
+      size: (document.getElementById('fNewSize') ? document.getElementById('fNewSize').value : '').trim(),
+      origin: (document.getElementById('fNewOrigin') ? document.getElementById('fNewOrigin').value : '').trim(),
+      temp: (document.getElementById('fNewTemp') ? document.getElementById('fNewTemp').value : '')
+    };
+    box.hidden = false;
+    if(!input.name && !input.size){
+      box.innerHTML = '<div class="sim-hint">브랜드 · 제품명 · 용량을 입력하면 기존 품목 중 같은 상품이 있는지 바로 찾아 드립니다. (예: 브랜드 미남밥상 · 제품명 간장깐새우장 · 용량 400g)</div>';
+      return;
+    }
+    var hits = simSuggest(input, '', 5);
+    if(!hits.length){
+      box.innerHTML = '<div class="sim-hint">비슷한 기존 품목이 없습니다. 새 품목으로 등록하면 관리자 승인 후 공개 단가판에 노출됩니다.</div>';
+      return;
+    }
+    var dup = null;
+    hits.forEach(function(h){ if(!dup && h.r.sameCombo) dup = h; });
+    var html = '<div class="sim-title">혹시 이 상품과 같은 품목인가요?</div>';
+    if(dup) html += '<div class="sim-dup">⚠ 이미 등록된 동일 품목이 있습니다 — 기존 품목에 견적 추가 권장: <b>' + esc(dup.c.it.name) + '</b></div>';
+    html += hits.map(function(h){
+      var c = h.c, s = specOf(c.it);
+      var volTxt = c.p.vols.length ? c.p.vols.map(simVolLabel).join(' · ') : (c.size || '미표기');
+      var brm = c.brand || '미표기';
+      return '<div class="sim-row' + (h.r.sameCombo ? ' dup' : '') + '">' +
+        '<div class="sim-main">' +
+          '<div class="sim-name"><b>' + esc(c.it.name) + '</b></div>' +
+          '<div class="sim-meta">브랜드 ' + esc(brm) + ' · 용량 ' + esc(volTxt) + ' · ' + esc(c.cat || '기타') + ' · ' + esc(s.origin || '원산지 미표기') + ' · ' + esc(s.temp || '') + ' · 견적 ' + c.n + '건</div>' +
+          '<div class="sim-badges">' + simBadgeOf(h.r, 'brand', '브랜드 미표기') + simBadgeOf(h.r, 'name', '제품명 다름') + simBadgeOf(h.r, 'vol', '용량 미표기') + '</div>' +
+        '</div>' +
+        '<button type="button" class="sim-pick" data-simpick="' + esc(c.it.id) + '">' + (h.r.sameCombo ? '이 품목에 추가' : '이 품목 선택') + '</button>' +
+      '</div>';
+    }).join('');
+    box.innerHTML = html;
+  }
+
+  /* ───────── 관리자: 품목 병합(견적 pid 이동) ───────── */
+  var mergeCtx = null;   /* {qid, pick, search} */
+  function mergeSourceQuote(){
+    if(!mergeCtx || !DB.adminQuotes) return null;
+    return DB.adminQuotes.filter(function(x){ return x.id === mergeCtx.qid; })[0] || null;
+  }
+  function openMerge(qid){
+    if(!dbIsAdmin() || !DB.adminQuotes){ toast('관리자 로그인이 필요합니다'); return; }
+    var q = DB.adminQuotes.filter(function(x){ return x.id === qid; })[0];
+    if(!q){ toast('견적을 찾을 수 없습니다'); return; }
+    mergeCtx = {qid:qid, pick:'', search:''};
+    paintMerge();
+    var w = document.getElementById('mergeWrap'); if(w) w.hidden = false;
+  }
+  function closeMerge(){
+    var w = document.getElementById('mergeWrap'); if(w) w.hidden = true;
+    mergeCtx = null;
+  }
+  function mergeCandRows(){
+    var q = mergeSourceQuote(); if(!q) return [];
+    var srcIt = state.items.filter(function(x){ return x.id === q.itemId; })[0];
+    var srcS = srcIt ? specOf(srcIt) : {};
+    var input = {brand:(srcIt ? simItemBrand(srcIt, quotesFor(srcIt.id)) : ''), name:(srcIt ? srcIt.name : ''), size:srcS.size || '', origin:srcS.origin || '', temp:srcS.temp || ''};
+    var term = simNorm(mergeCtx.search || '').replace(/\s+/g, '');
+    var out = [];
+    simProfiles().forEach(function(c){
+      if(c.it.id === q.itemId) return;
+      var r = srcIt ? simCompare(input, c) : {score:0, badges:[], sameCombo:false, nameScore:0};
+      if(term){
+        var hay = simNorm(c.it.name + ' ' + c.cat + ' ' + c.origin + ' ' + c.size + ' ' + c.brand).replace(/\s+/g, '');
+        if(hay.indexOf(term) < 0) return;
+      }
+      out.push({c:c, r:r});
+    });
+    out.sort(function(a, b){ return (b.r.score - a.r.score) || (b.c.n - a.c.n) || String(a.c.it.name).localeCompare(String(b.c.it.name), 'ko'); });
+    if(!term){
+      /* 제품명이 비슷한 후보를 먼저 보여 주고, 부족하면 용량만 같은 후보로 채운다 */
+      var strong = out.filter(function(x){ return x.r.nameScore >= 0.22 && x.r.score >= 20; });
+      var weak = out.filter(function(x){ return !(x.r.nameScore >= 0.22 && x.r.score >= 20) && x.r.score >= 20; });
+      out = strong.concat(weak);
+    }
+    return out.slice(0, term ? 40 : 12);
+  }
+  function paintMerge(){
+    var host = document.getElementById('mergeBody');
+    if(!host || !mergeCtx) return;
+    var q = mergeSourceQuote(); if(!q) return;
+    var it = state.items.filter(function(x){ return x.id === q.itemId; })[0];
+    var s = it ? specOf(it) : {};
+    var price = q.unit ? ('사입 ' + won(q.unit)) : (q.cUnit ? ('위탁 ' + won(q.cUnit)) : '가격 미입력');
+    var rows = mergeCandRows();
+    var head = '<div class="mg-src">' +
+      '<div class="mg-src-t">옮길 견적 · ' + esc(q.id) + ' <span class="chip">' + esc(q.status === 'pending' ? '승인 대기' : (q.status === 'rejected' ? '반려' : '승인')) + '</span></div>' +
+      '<div class="mg-src-n">' + esc(it ? it.name : q.itemId) + ' <span class="mg-arrow">→</span> <b>아래에서 대상 품목 선택</b></div>' +
+      '<div class="mg-src-m">공급사 ' + esc(q.supplier || '-') + (q.supplierAnon ? ' (' + esc(q.supplierAnon) + ')' : '') + ' · ' + esc(price) + ' · 브랜드 ' + esc(q.brand || '미표기') + ' · 용량 ' + esc(s.size || '미표기') + '</div>' +
+      '</div>' +
+      '<div class="mg-search"><input type="text" id="mergeSearch" placeholder="대상 품목 검색 — 제품명 · 브랜드 · 용량 (예: 한입삼겹, 고춧가루 600g)" value="' + esc(mergeCtx.search || '') + '" autocomplete="off"></div>' +
+      '<div class="mg-listtitle">' + (mergeCtx.search ? '검색 결과' : '유사 후보 (브랜드·제품명·용량 비교)') + ' · ' + rows.length + '개</div>';
+    var list = rows.length ? rows.map(function(x){
+      var c = x.c, cs = specOf(c.it);
+      var brm = c.brand || '미표기';
+      var badges = (x.r && x.r.badges && x.r.badges.length) ? '<div class="sim-badges">' + x.r.badges.map(function(b){ return '<span class="sim-b ' + (b.ok ? 'ok' : 'no') + '">' + esc(b.t) + '</span>'; }).join('') + '</div>' : '';
+      var picked = (mergeCtx.pick === c.it.id);
+      return '<div class="mg-row' + (picked ? ' picked' : '') + '">' +
+        '<div class="sim-main">' +
+          '<div class="sim-name"><b>' + esc(c.it.name) + '</b> <span class="chip">' + esc(c.cat || '기타') + '</span></div>' +
+          '<div class="sim-meta">브랜드 ' + esc(brm) + ' · 용량 ' + esc(cs.size || '미표기') + ' · ' + esc(cs.origin || '원산지 미표기') + ' · ' + esc(cs.temp || '') + ' · 공개 견적 ' + c.n + '건</div>' +
+          badges +
+        '</div>' +
+        '<button type="button" class="mg-pick" data-mpick="' + esc(c.it.id) + '">' + (picked ? '✓ 선택됨' : '이 품목 선택') + '</button>' +
+      '</div>';
+    }).join('') : '<div class="empty">검색 결과가 없습니다. 다른 검색어(제품명·용량)로 찾아 보세요.</div>';
+    var confirm = '';
+    if(mergeCtx.pick){
+      var pc = simProfiles().filter(function(x){ return x.it.id === mergeCtx.pick; })[0];
+      if(pc) confirm = '<div class="mg-confirm">' +
+        '<div>이 견적을 <b>' + esc(pc.it.name) + '</b> (' + esc(pc.cat || '기타') + ' · 용량 ' + esc(pc.size || '미표기') + ') 품목으로 옮깁니다.<br><span>가격·택배비·공급사·상태·비고는 그대로 유지됩니다.</span></div>' +
+        '<button type="button" class="mg-go" id="mergeGo">⇄ 이 품목으로 병합 확정</button>' +
+      '</div>';
+    }
+    host.innerHTML = head + '<div class="mg-list">' + list + '</div>' + confirm + '<div class="msg" id="mergeMsg"></div>';
+    var si = document.getElementById('mergeSearch');
+    if(si){
+      si.addEventListener('input', function(){
+        var pos = si.selectionStart;
+        mergeCtx.search = si.value;
+        paintMerge();
+        var si2 = document.getElementById('mergeSearch');
+        if(si2){ try{ si2.focus(); si2.setSelectionRange(pos, pos); }catch(e){} }
+      });
+    }
+  }
+  function doMerge(){
+    if(!mergeCtx || !mergeCtx.pick) return;
+    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    var qid = mergeCtx.qid, pid = mergeCtx.pick;
+    var go = document.getElementById('mergeGo');
+    if(go) go.disabled = true;
+    DB.client.rpc('merge_quote_product', {p_quote_id:qid, p_target_pid:pid})
+      .then(function(res){
+        if(res && res.error) throw res.error;
+        var d = (res && res.data) || {};
+        dbSignal();
+        return refreshFromDb().then(function(){ return d; });
+      })
+      .then(function(d){
+        var tgt = state.items.filter(function(x){ return x.id === pid; })[0];
+        var extra = (d && d.source_auto_hidden === true) ? ' 원래 품목에 남은 공개 견적이 없어 공개 화면에서 자동 숨김됩니다.' : '';
+        toast('병합 완료 · 견적 ' + qid + ' → ' + (tgt ? tgt.name : pid) + '. 가격·택배비·공급사 정보는 그대로입니다.' + extra);
+        closeMerge();
+      })
+      .catch(function(err){
+        var em = (err && err.message ? err.message : String(err));
+        if(/could not find the function|schema cache|does not exist/i.test(em)) em += ' — 병합 SQL(20261219_product_merge.sql) 적용 여부를 확인해 주세요.';
+        var m = document.getElementById('mergeMsg');
+        if(m){ m.className = 'msg err'; m.textContent = '병합 실패: ' + em; }
+        if(go) go.disabled = false;
+      });
+  }
+
   /* ───────── 견적 등록 폼 ───────── */
   function addTierRow(min, type, value, box){
     var host = document.getElementById('tierRows');
@@ -6679,10 +7117,14 @@
 
   function fillItemSelect(){
     var sel = document.getElementById('fItem');
+    var cur = sel.value;
     sel.innerHTML = state.items.map(function(it){
-      return '<option value="' + esc(it.id) + '">' + esc(it.name) + ' · ' + esc(it.cat || '기타') + '</option>';
+      var b = simItemBrand(it, quotesFor(it.id));
+      return '<option value="' + esc(it.id) + '">' + (b ? '[' + esc(b) + '] ' : '') + esc(it.name) + ' · ' + esc(it.cat || '기타') + '</option>';
     }).join('') + '<option value="__new">＋ 새 상품 추가 (목록에 없을 때)</option>';
+    if(cur && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;   /* 새로고침 후 고른 품목 유지 */
     renderSpecView();
+    updateSimSuggestions();
   }
 
   function renderSpecView(){
@@ -6692,10 +7134,14 @@
     var it = state.items.filter(function(x){ return x.id === sel; })[0];
     if(!it){ host.hidden = true; return; }
     var s = specOf(it);
+    var b = simItemBrand(it, quotesFor(it.id)) || '미표기';
     host.hidden = false;
-    host.innerHTML = '<b>' + esc(it.name) + '</b> · ' + esc(it.cat || '기타') + '<br>' +
-      '원산지 ' + esc(s.origin || '-') + ' · ' + esc(s.cut || '-') + '<br>' +
-      '규격 ' + esc(s.size || '-') + ' · ' + esc(s.temp) + (s.shelf ? ' · ' + esc(s.shelf) : '');
+    host.innerHTML = '<div class="spec-trio">' +
+        '<span><em>브랜드</em><b>' + esc(b) + '</b></span>' +
+        '<span><em>제품명</em><b>' + esc(it.name) + '</b></span>' +
+        '<span><em>용량·규격</em><b>' + esc(s.size || '미표기') + '</b></span>' +
+      '</div>' +
+      '<div class="spec-sub">' + esc(it.cat || '기타') + ' · 원산지 ' + esc(s.origin || '-') + ' · ' + esc(s.cut || '-') + ' · ' + esc(s.temp) + (s.shelf ? ' · ' + esc(s.shelf) : '') + '</div>';
   }
 
   function submitQuote(){
@@ -6805,6 +7251,7 @@
           addTierRow(1, 'flat', 4000);
           addTierRow(50, 'free', 0);
           updatePreview();
+          updateSimSuggestions();
         })
         .catch(function(e){ var em = (e && e.message ? e.message : String(e)); if(/column|schema cache|status|brand/i.test(em)) em += ' — 관리자 승인 스키마 반영 전입니다. 잠시 후 다시 시도해 주세요.'; msg.className = 'msg err'; msg.textContent = '견적 등록 실패: ' + em; });
       return;
@@ -6840,6 +7287,7 @@
     addTierRow(1, 'flat', 4000);
     addTierRow(50, 'free', 0);
     updatePreview();
+    updateSimSuggestions();
   }
 
   /* ───────── 일괄 등록 : 표준 CSV · 엑셀 붙여넣기 ─────────
@@ -7796,6 +8244,21 @@
       renderSpecView();
       var it = state.items.filter(function(x){ return x.id === document.getElementById('fItem').value; })[0];
       document.getElementById('moqUnit').textContent = it ? (it.unit || '개') : '개';
+      updateSimSuggestions();
+    });
+
+    /* 브랜드 · 제품명 · 용량 입력 → 유사 품목 후보 실시간 추천 */
+    ['fBrand','fNewName','fNewSize','fNewOrigin','fNewTemp','fNewCat'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){
+        el.addEventListener('input', updateSimSuggestions);
+        el.addEventListener('change', updateSimSuggestions);
+      }
+    });
+    var simBoxEl = document.getElementById('simBox');
+    if(simBoxEl) simBoxEl.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('[data-simpick]') : null;
+      if(b) simPickItem(b.getAttribute('data-simpick'));
     });
 
     ['fUnit','fMoq','fJeju','fCUnit','fCFee','fCShip'].forEach(function(id){
