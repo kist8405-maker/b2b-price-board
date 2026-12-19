@@ -217,6 +217,8 @@
     font-family:var(--sans); letter-spacing:-.01em;
   }
   .tchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  .tchip .catn{font-family:var(--mono);font-weight:700;font-size:10px;opacity:.62;margin-left:1px}
+  .apv-sub{margin:10px 0 6px;font-size:11px;font-weight:800;color:var(--amber)}
   .statline{
     display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;
     font-size:10.5px;color:var(--ink3);margin:5px 2px 9px;line-height:1.4;
@@ -1418,6 +1420,7 @@
       <span><b id="stAItems">0</b> 품목</span>
       <span><b id="stAQuotes">0</b> 견적</span>
       <span><b id="stAMine">0</b> 직접 등록</span>
+      <span><b id="stAHidden">0</b> 숨김 샘플</span>
     </div>
     <div class="panel" id="adminPendingPanel" style="margin-bottom:10px">
       <h2 style="font-size:14px">승인 대기 · 신규 브랜드/제품 <span id="adminPendingStat" style="font-weight:600;font-size:11px;color:var(--ink3)"></span></h2>
@@ -1429,6 +1432,11 @@
       <h2 style="font-size:14px">접수된 발주 <span id="adminOrdersStat" style="font-weight:600;font-size:11px;color:var(--ink3)"></span></h2>
       <div id="adminOrders"></div>
       <button type="button" class="btn-ghost" id="adminOrdersRefresh" style="margin-top:6px">↻ 새로고침</button>
+    </div>
+    <div class="tchips" id="adminFilter" style="margin:4px 0 8px">
+      <button type="button" class="tchip" data-af="all" aria-pressed="true">전체 승인 견적</button>
+      <button type="button" class="tchip" data-af="real" aria-pressed="false">공개(실단가)만</button>
+      <button type="button" class="tchip" data-af="sample" aria-pressed="false">숨김 샘플만</button>
     </div>
     <div id="adminList"></div>
   </section>
@@ -4571,7 +4579,7 @@
       exp:q.exp || null, exp_date:q.expDate || null, lead_days:q.leadDays || 3,
       detail_page:q.detailPage || '확인 필요', pay:q.pay || ['pre','card'], note:q.note || '',
       brand:(q.brand || '').trim(), status:q.status || 'pending',
-      sample:false, real:false, active:true
+      sample:false, real:true, active:true
     };
   }
 
@@ -4593,7 +4601,8 @@
         return false;
       }
       DB.items = (pRes.data || []).map(function(it){ return {id:it.id, cat:it.cat || '', name:it.name, unit:it.unit || '개', specs:it.specs || {}}; });
-      DB.quotes = (qRes.data || []).map(dbQuoteFromRow);
+      /* 공개 API(quotes_public)는 active · approved · real=true 만 반환한다. 이중 안전장치로 한 번 더 거른다. */
+      DB.quotes = (qRes.data || []).filter(function(r){ return r.real === true && r.active !== false; }).map(dbQuoteFromRow);
       var revMap = {};
       ((rRes && rRes.data) || []).forEach(function(r){
         var k = r.supplier_label || '';
@@ -4977,7 +4986,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false
+    dp:'all', fav:false, adminFilter:'all'
   };
 
   function loadState(){
@@ -4998,7 +5007,7 @@
       if(!items.some(function(x){ return x.id === it.id; })) items.push(it);
     });
 
-    var quotes = SEED_QUOTES.filter(function(q){ return !removed[q.id]; }).map(function(q){ return Object.assign({}, q); });
+    var quotes = SEED_QUOTES.filter(function(q){ return !removed[q.id] && q.real === true; }).map(function(q){ return Object.assign({}, q); });
     Object.keys(users).forEach(function(id){
       var q = users[id];
       if(!removed[id]) quotes.push(Object.assign({}, q, {mine:true}));
@@ -5925,7 +5934,42 @@
     '</article>';
   }
 
+  /* 카테고리 칩: 공개 품목(실단가 견적이 있는 품목) 수를 표시하고, 0개인 카테고리는 숨긴다 */
+  function publicCatCounts(){
+    var cnt = {};
+    state.items.forEach(function(it){
+      if(!quotesFor(it.id).length) return;
+      var c = it.cat || '기타';
+      cnt[c] = (cnt[c] || 0) + 1;
+    });
+    return cnt;
+  }
+  function paintCatChips(){
+    var wrap = document.getElementById('catFilter');
+    if(!wrap) return;
+    var cnt = publicCatCounts();
+    var btns = wrap.querySelectorAll('button[data-cat]');
+    var total = 0;
+    Object.keys(cnt).forEach(function(k){ total += cnt[k]; });
+    Array.prototype.forEach.call(btns, function(b){
+      var c = b.getAttribute('data-cat');
+      if(c === '전체'){
+        b.style.display = '';
+        b.innerHTML = '전체 <b class="catn">' + total + '</b>';
+        return;
+      }
+      var n = cnt[c] || 0;
+      b.style.display = n ? '' : 'none';
+      b.innerHTML = esc(c) + ' <b class="catn">' + n + '</b>';
+    });
+    if(state.cat !== '전체' && !cnt[state.cat]){
+      state.cat = '전체';
+      Array.prototype.forEach.call(btns, function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === '전체')); });
+    }
+  }
+
   function renderBuyer(){
+    paintCatChips();
     var list = document.getElementById('list');
     var items = filteredItems();
     if(!items.length){
@@ -5937,7 +5981,7 @@
     document.getElementById('pmNote').hidden = (state.pm !== 'buy');
     var visQ = state.quotes.filter(quoteMatchesFilters);
     document.getElementById('stQuotes').textContent = visQ.length;
-    document.getElementById('stReal').textContent = visQ.filter(function(q){ return srcOf(q) === 'jy'; }).length;
+    document.getElementById('stReal').textContent = visQ.filter(function(q){ return q.real === true; }).length;
     document.getElementById('stClear').textContent = visQ.filter(function(q){ return expKey(q) === 'clear'; }).length;
     document.getElementById('stDp').textContent = visQ.filter(function(q){ return dpOf(q) === '제공'; }).length;
     paintFavCount();
@@ -6144,7 +6188,16 @@
   function renderAdmin(){
     var host = document.getElementById('adminList');
     var useAdmin = !!(dbIsAdmin() && DB.adminQuotes && DB.adminQuotes.length);
-    var qsrc = useAdmin ? DB.adminQuotes.filter(function(q){ return (q.status || 'approved') === 'approved'; }) : state.quotes;
+    /* 관리자: 승인된 견적 전체(공개 실단가 + 숨김 샘플)를 구분해 본다. 비관리자·로컬 모드에서는 공개 실단가만 */
+    var allApr = useAdmin
+      ? DB.adminQuotes.filter(function(q){ return (q.status || 'approved') === 'approved'; })
+      : state.quotes.filter(function(q){ return q.real === true; });
+    var af = state.adminFilter || 'all';
+    var qsrc = allApr.filter(function(q){
+      if(af === 'real') return q.real === true;
+      if(af === 'sample') return q.real !== true;
+      return true;
+    });
     function qFor(id){ return qsrc.filter(function(q){ return q.itemId === id; }); }
     var used = state.items.filter(function(it){ return qFor(it.id).length; });
     var html = used.map(function(it){
@@ -6154,6 +6207,7 @@
         var e = expOf(q);
         var lab = q.supplierAnon || labelFor(q, i);
         var tags = (isAnonName(q) ? '' : '<span class="chip">' + esc(lab) + '</span>') + srcBadge(q);
+        tags += (q.real === true) ? '<span class="chip">공개 중</span>' : '<span class="chip warn">숨김 · 샘플</span>';
         if(e.key === 'clear') tags += '<span class="exp clear">임박 특가</span>';
         else if(e.key === 'short') tags += '<span class="exp short">3개월 이내</span>';
         else if(e.key === 'unknown') tags += '<span class="chip">소비기한 미확인</span>';
@@ -6189,8 +6243,10 @@
     }).join('');
     host.innerHTML = html || '<div class="empty">등록된 견적이 없습니다.</div>';
     document.getElementById('stAItems').textContent = used.length;
-    document.getElementById('stAQuotes').textContent = qsrc.length;
-    document.getElementById('stAMine').textContent = qsrc.filter(function(q){ return q.mine; }).length;
+    document.getElementById('stAQuotes').textContent = allApr.length;
+    document.getElementById('stAMine').textContent = allApr.filter(function(q){ return q.mine; }).length;
+    var hidEl = document.getElementById('stAHidden');
+    if(hidEl) hidEl.textContent = allApr.filter(function(q){ return q.real !== true; }).length;
     paintAdminOrders();
     paintAdminPending();
   }
@@ -6208,30 +6264,40 @@
       host.innerHTML = '<div class="empty">관리자로 로그인하면 셀프 등록된 신규 브랜드·제품을 승인/반려할 수 있습니다.</div>';
       return;
     }
-    if(!pend.length){
+    if(!pend.length && !rej.length){
       host.innerHTML = '<div class="empty">승인 대기 중인 신규 브랜드·제품이 없습니다.</div>';
       return;
     }
-    host.innerHTML = pend.map(function(q){
+    function rowHTML(q, rejected){
       var it = state.items.filter(function(x){ return x.id === q.itemId; })[0];
       var nm = it ? it.name : q.itemId;
       var cat = it ? (it.cat || '기타') : '';
       var buyTxt = (q.unit && (q.tiers||[]).length) ? ('사입 ' + won(q.unit) + ' · 최소 ' + (q.moq||1) + '개') : '사입 없음';
       var conTxt = q.cUnit ? ('위탁 ' + won(q.cUnit)) : '위탁 없음';
-      return '<div class="apv-row">' +
+      var btns = rejected
+        ? '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">↩ 다시 승인 공개</button>'
+        : '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">✓ 승인 공개</button>' +
+          '<button type="button" class="apv-no" data-rej="' + esc(q.id) + '">✕ 반려</button>';
+      return '<div class="apv-row"' + (rejected ? ' data-rej-row="1"' : '') + '>' +
         '<div class="apv-main">' +
           '<div class="apv-name">' + esc(nm) + ' <span class="chip">' + esc(cat) + '</span>' +
-            (q.brand ? ' <span class="q-brand">브랜드 · ' + esc(q.brand) + '</span>' : '') + '</div>' +
+            (q.brand ? ' <span class="q-brand">브랜드 · ' + esc(q.brand) + '</span>' : '') +
+            (rejected ? ' <span class="chip warn">반려됨</span>' : '') + '</div>' +
           '<div class="apv-detail">공급사(실명) ' + esc(q.supplier || '-') + (q.supplierAnon ? ' (' + esc(q.supplierAnon) + ')' : '') + '<br>' +
             buyTxt + ' · ' + conTxt + '<br>' +
             '결제 ' + esc(paySummary(payOf(q))) + (q.note ? ' · ' + esc(q.note) : '') + '</div>' +
         '</div>' +
-        '<div class="apv-btns">' +
-          '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">✓ 승인 공개</button>' +
-          '<button type="button" class="apv-no" data-rej="' + esc(q.id) + '">✕ 반려</button>' +
-        '</div>' +
+        '<div class="apv-btns">' + btns + '</div>' +
       '</div>';
-    }).join('');
+    }
+    var html = pend.length
+      ? pend.map(function(q){ return rowHTML(q, false); }).join('')
+      : '<div class="empty">승인 대기 중인 신규 브랜드·제품이 없습니다.</div>';
+    if(rej.length){
+      html += '<div class="apv-sub">반려된 견적 ' + rej.length + '건 — 구매처 화면에는 노출되지 않습니다. 다시 승인하면 즉시 공개됩니다.</div>' +
+        rej.map(function(q){ return rowHTML(q, true); }).join('');
+    }
+    host.innerHTML = html;
   }
 
   /* ───────── 발주 문의 시트 (발주서 · 결제 방식 선택) ───────── */
@@ -7682,14 +7748,25 @@
       var qid = btn.getAttribute(a ? 'data-apv' : 'data-rej');
       if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
       var st = a ? 'approved' : 'rejected';
+      var patch = a ? {status: st, real: true, active: true} : {status: st};
       btn.disabled = true;
-      DB.client.from('quotes').update({status: st}).eq('id', qid)
+      DB.client.from('quotes').update(patch).eq('id', qid)
         .then(function(res){ if(res.error) throw res.error; dbSignal(); return refreshFromDb(); })
         .then(function(){ toast(a ? '승인 공개했습니다 · 공개 단가판에 노출됩니다' : '반려했습니다 · 구매처 화면에 노출되지 않습니다'); })
         .catch(function(err){ btn.disabled = false; toast('처리 실패: ' + (err && err.message ? err.message : err)); });
     });
     var apvRef = document.getElementById('adminPendingRefresh');
     if(apvRef) apvRef.addEventListener('click', function(){ refreshFromDb().then(function(ok){ toast(ok ? '새로고침했습니다' : '새로고침에 실패했습니다'); }); });
+    var afHost = document.getElementById('adminFilter');
+    if(afHost) afHost.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-af]');
+      if(!b) return;
+      state.adminFilter = b.getAttribute('data-af');
+      Array.prototype.forEach.call(afHost.querySelectorAll('button[data-af]'), function(x){
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      renderAdmin();
+    });
 
     document.getElementById('adminList').addEventListener('click', function(e){
       var b = e.target.closest('[data-del]');
