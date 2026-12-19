@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="naver-site-verification" content="bda258303e7790b2d3978f9eb73fb805383b06df" />
 <title>쌀수록 | B2B 식자재 단가 비교</title>
-<meta name="description" content="가격의 마침표, 쌀수록. B2B 식자재·공구마켓·위탁 셀러를 위한 단가 비교 플랫폼 — 품목별 묶음 사입가·1개 위탁가, 수량별 택배비, 소비기한, 결제조건을 한눈에 비교하고 거래 연결을 요청하세요.">
+<meta name="description" content="가격의 마침표, 쌀수록. B2B 식자재·공구마켓·위탁 셀러를 위한 단가 비교 플랫폼 — 품목별 묶음 사입가·위탁가, 개수별 택배비, 박스 입수·파렛트 적재, 소비기한, 결제조건을 한눈에 비교하고 거래 연결을 요청하세요.">
 <link rel="canonical" href="https://ssalsurok.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="쌀수록">
@@ -893,6 +893,9 @@
   .pc.below{border-color:#e8d4a8;background:var(--amber-bg)}
   .qc-row{font-size:10.5px;color:var(--ink2);margin-top:5px;line-height:1.5}
   .qc-row b{font-family:var(--mono);color:var(--ink)}
+  .qc-logi{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .qc-logi .logi{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--emerald-ink);background:var(--emerald-bg);border:1px solid #bfe6d6;border-radius:6px;padding:2px 6px;line-height:1.4}
+  .priceblock .payhint{margin:2px 0 8px}
   .qcmp .q-trust{margin-top:7px}
   .qcmp .q-pay{margin-top:5px}
   .qcmp .q-exp{margin-top:4px}
@@ -1166,7 +1169,7 @@
       <ol class="gsteps">
         <li><span class="n">1</span><div><b>카테고리 · 검색 · 상세 필터로 먼저 좁히기</b> — 임박 특가는 싸지만 빨리 써야 해요</div></li>
         <li><span class="n">2</span><div><b>목록에서 품목을 누르면 공급사별 비교 창이 열림</b> — 목록에는 최저가·공급사 수만 컴팩트하게 보여요</div></li>
-        <li><span class="n">3</span><div><b>비교 창에서 묶음 사입 · 1개 위탁을 나란히 비교</b> — 수량을 맞추면 택배비 포함 개당 최종가 자동 계산</div></li>
+        <li><span class="n">3</span><div><b>비교 창에서 묶음 사입 · 직배송(위탁)을 나란히 비교</b> — 수량을 맞추면 택배비 포함 개당 최종가 자동 계산</div></li>
         <li><span class="n">4</span><div><b>정렬을 바꿔 고르기</b> — 최저가순 · 빠른 도착순 · 구매평순, 견적마다 <b>출고 소요일</b>과 <b>구매평·CS 지표</b>가 함께 보여요</div></li>
         <li><span class="n">5</span><div><b>비교 창에서 [담기] → 🛒 장바구니 [카톡 발주서(거래 연결) 복사]</b>, 또는 [연결 요청] — 담당자가 확인 후 공급사와 연결해 드려요</div></li>
       </ol>
@@ -1198,7 +1201,7 @@
 
     <div class="pmtabs" id="priceMode">
       <button type="button" data-pm="buy" aria-pressed="true"><b>묶음 사입</b><span>여러 개 한 번에 · 사입 기준 충족 시 도매가</span></button>
-      <button type="button" data-pm="consign" aria-pressed="false"><b>1개 직배송 (위탁)</b><span>한 개만 바로 받기</span></button>
+      <button type="button" data-pm="consign" aria-pressed="false"><b>직배송(위탁)</b><span>택배로 바로 받기 · 개수별 택배비</span></button>
     </div>
     <p class="pmnote" id="pmNote">사입 기준: 각 견적에 적힌 <b>최소 주문 수량</b>을 채우면 적용되는 <b>도매 사입가</b>입니다.</p>
 
@@ -1283,9 +1286,9 @@
           <button type="button" class="bulk-btn" id="bulkFileBtn">📥 CSV 파일 올리기</button>
         </div>
         <input type="file" id="bulkFile" accept=".csv,.tsv,.txt" hidden>
-        <textarea class="bulk-ta" id="bulkPaste" spellcheck="false" placeholder="엑셀에서 범위를 복사(Ctrl+C)한 뒤 여기를 누르고 붙여넣기(Ctrl+V)&#10;수산물 | 제주 손질갈치 400g | 국내산(제주) | 400g/팩 | 냉동 | 2027-06-30 | 동해수산 | 20 | 5200 | 7500 | 20개이상 개당 400원; 50개이상 무료 | 선결제,카드 | 1 | 면세 | 제공"></textarea>
-        <p class="bulk-ord">칸 순서 — <b>카테고리 · 품목명 · 원산지 · 규격 · 보관 · 소비기한 · 공급사명 · 사입최소수량 · 사입단가 · 1개직배송가 · 배송비구간 · 결제조건 · 출고소요일 · 비고 · 상세페이지제공</b><br>
-          머리글 줄은 있어도 없어도 됩니다. 배송비구간은 <b>20개이상 개당 400원; 50개이상 무료</b>처럼, 1개직배송가는 <b>택배비 포함 도착가</b>로 적어 주세요. 상세페이지제공은 <b>제공 / 미제공</b>(또는 O·X)으로 적고, 비우면 <b>확인 필요</b>로 들어갑니다. CSV는 엑셀 기본 저장(CP949)도 읽습니다.</p>
+        <textarea class="bulk-ta" id="bulkPaste" spellcheck="false" placeholder="엑셀에서 범위를 복사(Ctrl+C)한 뒤 여기를 누르고 붙여넣기(Ctrl+V)&#10;수산물 | 동해수산 | 제주 손질은갈치 | 400g/팩 · 4토막 | 국내산(제주) | 냉동 | 2027-06-30 | 동해수산 | 20 | 1 | 40 | 5200 | 9800 | 1~2개 4,000원 / 3~5개 4,900원 / 6개이상 6,900원 | 5 | 선결제,카드 | 면세 | 1 | 직출고 · 발주마감 15:00"></textarea>
+        <p class="bulk-ord">칸 순서 — <b>카테고리 · 브랜드 · 제품명 · 용량(중량·규격) · 원산지 · 보관온도 · 소비기한 · 공급사명 · 박스 입수(개/박스) · 사입최소수량(MOQ·박스) · 파렛트당 박스수(선택) · 사입단가 · 1개직배송가 · 개수별 택배비 구간(위탁) · 위탁 합포장 최대입수량(선택) · 결제조건 · VAT 포함 여부 · 출고소요일 · 비고</b><br>
+          머리글 줄은 있어도 없어도 됩니다. <b>박스 입수</b>는 1박스에 몇 개(병)인지, <b>파렛트당 박스수</b>는 파렛트에 쌓이는 박스 수, <b>개수별 택배비 구간</b>은 <b>1~2개 4,000원 / 3~5개 4,900원 / 6개이상 6,900원</b> 또는 <b>20개이상 개당 400원; 50개이상 무료</b>처럼 적어 주세요. <b>1개직배송가(위탁가)</b>는 택배비 포함 도착가로 적고, 위탁가가 사입 개당 최종가보다 낮은 줄은 자동으로 걸러 냅니다. VAT 포함 여부는 비고와 함께 저장되고, 상세페이지제공 칸이 있으면 함께 읽습니다(비우면 확인 필요). CSV는 엑셀 기본 저장(CP949)도 읽습니다.</p>
         <div class="bulk-act">
           <button type="button" class="bulk-btn" id="bulkPreviewBtn">🔍 미리보기</button>
           <button type="button" class="bulk-btn" id="bulkSample">예시 채워 넣기</button>
@@ -1388,7 +1391,7 @@
 
       <div class="step">
         <div class="step-h"><span class="step-n">2</span><div>
-          <b>얼마에 공급하시나요? (묶음 사입 / 1개 직배송)</b>
+          <b>얼마에 공급하시나요? (묶음 사입 / 직배송(위탁))</b>
           <em>둘 다 있으면 둘 다 넣고, 하나만 있으면 그것만 넣어도 됩니다. 사입 최소 기준 수량을 채운 주문부터 사입가가 적용됩니다.</em>
         </div></div>
 
@@ -1403,14 +1406,22 @@
               <label for="fMoq">사입 최소 기준 수량 <span class="sub">이 수량 이상부터 사입가 적용 (단위: <span id="moqUnit">개</span>)</span></label>
               <input type="number" id="fMoq" inputmode="numeric" value="10" min="1" placeholder="예: 20">
             </div>
+            <div class="field">
+              <label for="fBoxQty">박스 입수 <span class="sub">개/박스 · 선택 · 1박스에 들어가는 수량</span></label>
+              <input type="number" id="fBoxQty" inputmode="numeric" min="1" placeholder="예: 24">
+            </div>
+            <div class="field">
+              <label for="fPalletBoxes">파렛트당 박스 수 <span class="sub">박스/파렛트 · 선택</span></label>
+              <input type="number" id="fPalletBoxes" inputmode="numeric" min="1" placeholder="예: 80">
+            </div>
           </div>
         </div>
 
         <div class="priceblock">
-          <div class="pb-title">1개 직배송 (위탁) <span>한 개만 바로 보낼 때</span></div>
+          <div class="pb-title">직배송(위탁) <span>택배로 바로 보낼 때</span></div>
           <div class="grid2">
             <div class="field">
-              <label for="fCUnit">1개 공급가 <span class="sub">원</span></label>
+              <label for="fCUnit">위탁가 <span class="sub">원 · 직배송(택배비 포함 도착가)</span></label>
               <input type="number" id="fCUnit" inputmode="numeric" placeholder="예: 6300" min="0" step="10">
             </div>
             <div class="field">
@@ -1421,10 +1432,17 @@
               </select>
             </div>
           </div>
-          <div class="field" id="cFeeWrap" hidden>
-            <label for="fCFee">별도 택배비 <span class="sub">원 / 1건</span></label>
-            <input type="number" id="fCFee" inputmode="numeric" value="3000" min="0" step="500" placeholder="예: 3000">
+          <div class="grid2">
+            <div class="field" id="cFeeWrap" hidden>
+              <label for="fCFee">별도 택배비 <span class="sub">원 / 1건</span></label>
+              <input type="number" id="fCFee" inputmode="numeric" value="3000" min="0" step="500" placeholder="예: 3000">
+            </div>
+            <div class="field">
+              <label for="fConsignMax">한 박스 최대 합포장 입수량 <span class="sub">개/박스 · 선택 · 한 박스에 합포장할 수 있는 최대 수량</span></label>
+              <input type="number" id="fConsignMax" inputmode="numeric" min="1" placeholder="예: 6">
+            </div>
           </div>
+          <p class="payhint">위탁은 택배로 여러 개를 보낼 때 <b>개수별 택배비 구간</b>이 중요합니다. 3단계 <b>택배비 구간</b>에 <b>1개 이상 → 한 번에 고정 4,000원 · 3개 이상 → 한 번에 고정 4,900원 · 6개 이상 → 한 번에 고정 6,900원</b>처럼 넣으면 구매처 화면에 <b>1~2개 → 건당 4,000원 · 3~5개 → 건당 4,900원 · 6개 이상 → 건당 6,900원</b>으로 표시됩니다.</p>
         </div>
 
         <div class="field">
@@ -4660,6 +4678,10 @@
     }
   }
 
+  function toPosInt(v){
+    var n = parseInt(v, 10);
+    return (n && n > 0) ? n : null;
+  }
   function dbQuoteFromRow(r){
     return {
       id:r.id, itemId:r.item_id, supplier:r.supplier_label || '', supplier_id:r.supplier_id || null,
@@ -4668,6 +4690,7 @@
       exp:r.exp || undefined, expDate:r.exp_date || undefined, leadDays:r.lead_days || 3,
       detailPage:r.detail_page || '확인 필요', pay:r.pay || ['pre','card'], note:r.note || '',
       brand:r.brand || '', status:r.status || 'approved',
+      boxQty:toPosInt(r.box_qty), palletBoxes:toPosInt(r.pallet_boxes), consignMaxPerBox:toPosInt(r.consign_max_per_box),
       sample:!!r.sample, real:!!r.real,
       mine:!!(DB.profile && DB.profile.role === 'supplier' && r.supplier_id === DB.supplierId)
     };
@@ -4681,6 +4704,7 @@
       exp:q.exp || null, exp_date:q.expDate || null, lead_days:q.leadDays || 3,
       detail_page:q.detailPage || '확인 필요', pay:q.pay || ['pre','card'], note:q.note || '',
       brand:(q.brand || '').trim(), status:q.status || 'pending',
+      box_qty:toPosInt(q.boxQty), pallet_boxes:toPosInt(q.palletBoxes), consign_max_per_box:toPosInt(q.consignMaxPerBox),
       sample:false, real:true, active:true
     };
   }
@@ -5750,7 +5774,7 @@
   function cartStep(key, delta){
     var arr = readCart();
     arr.forEach(function(c){
-      if(cartKey(c) !== key || c.mode !== 'buy') return;   /* 1개 직배송은 수량 1 고정 */
+      if(cartKey(c) !== key || c.mode !== 'buy') return;   /* 직배송(위탁)은 수량 1 고정 */
       c.qty = Math.max(1, (parseInt(c.qty, 10) || 1) + delta);
     });
     writeCart(arr);
@@ -5781,7 +5805,7 @@
         L.push((i + 1) + ') ' + l.item.name + (sp.size ? ' / ' + sp.size : ''));
         L.push('   ' + qtyTxt + ' · ' + won(Math.round(l.per)) + '/' + unit +
                ' · 상품가 ' + won(l.goods) + ' + 배송 ' + (l.ship ? won(l.ship) : '무료'));
-        L.push('   결제 ' + PAYS[l.pay].tag + ' · ' + (l.mode === 'buy' ? '묶음 사입' : '1개 직배송(위탁)') + ' · 합계 ' + won(l.total));
+        L.push('   결제 ' + PAYS[l.pay].tag + ' · ' + (l.mode === 'buy' ? '묶음 사입' : '직배송(위탁)') + ' · 합계 ' + won(l.total));
       });
       L.push('');
     });
@@ -5862,7 +5886,7 @@
           '<div class="cl-top"><b>' + esc(dispName(l.item)) + '</b>' +
             '<button type="button" class="cl-x" data-cdel="' + esc(l.key) + '" aria-label="장바구니에서 비우기">✕</button></div>' +
           '<div class="cl-spec">' + esc(sp.size || l.item.cat || '') + ' · ' +
-            (l.mode === 'buy' ? '묶음 사입' : '1개 직배송') + ' · ' + esc(PAYS[l.pay].tag) + ' · ' + esc(srcName(srcOf(l.q))) + '</div>' +
+            (l.mode === 'buy' ? '묶음 사입' : '직배송(위탁)') + ' · ' + esc(PAYS[l.pay].tag) + ' · ' + esc(srcName(srcOf(l.q))) + '</div>' +
           '<div class="cl-bot">' +
             (l.mode === 'buy'
               ? '<span class="stp">' +
@@ -5983,7 +6007,7 @@
     });
     if(best !== null){
       out.value = best;
-      out.label = (state.pm === 'buy') ? '최저 개당가' : '1개 도착가';
+      out.label = (state.pm === 'buy') ? '최저 개당가' : '위탁 도착가';
       return out;
     }
     var fb = null;
@@ -6000,7 +6024,7 @@
     });
     if(fb !== null){
       out.value = fb; out.fallback = true;
-      out.label = (state.pm === 'buy') ? '1개 도착가' : '최저 개당가';
+      out.label = (state.pm === 'buy') ? '위탁 도착가' : '최저 개당가';
     }
     return out;
   }
@@ -6134,7 +6158,7 @@
     paintFilterBadge();
     document.getElementById('stBasis').textContent = (state.pm === 'buy')
       ? '묶음 사입 기준 (상품가 + 수량별 택배·화물비)'
-      : '1개 직배송 기준 (택배비 포함 도착가)';
+      : '직배송(위탁) 기준 (택배비 포함 도착가)';
     document.getElementById('stDate').textContent = '기준 ' + todayStr.replace(/-/g, '.');
   }
 
@@ -6176,6 +6200,20 @@
     '</div>';
   }
 
+  /* 사입·위탁 물류 정보 (값이 있을 때만 표시) — 예: 입수 24병/박스 · 파렛트 80박스 / 최대 합포장 6개/박스 */
+  function logiParts(q, unit){
+    var out = [];
+    if(q.boxQty) out.push('입수 ' + q.boxQty + esc(unit) + '/박스');
+    if(q.palletBoxes) out.push('파렛트 ' + q.palletBoxes + '박스');
+    if(q.consignMaxPerBox) out.push('최대 합포장 ' + q.consignMaxPerBox + '개/박스');
+    return out;
+  }
+  function logiChipsHTML(q, unit){
+    var parts = logiParts(q, unit);
+    if(!parts.length) return '';
+    return '<div class="qc-logi">' + parts.map(function(t){ return '<span class="logi">' + t + '</span>'; }).join('') + '</div>';
+  }
+
   function compareQuoteHTML(item, q, qi, ctx){
     var qty = itemQty(item);
     var unit = item.unit || '개';
@@ -6199,10 +6237,10 @@
       : '<div class="pc off"><em>묶음 사입</em><b class="cc-none">—</b><span>사입 견적 없음</span></div>';
     var conCell = c.ok
       ? '<div class="pc' + (state.pm === 'consign' ? ' on' : '') + '">' +
-          '<em>1개 위탁 도착가</em><b>' + BY(c.per) + '원</b>' +
-          '<span>' + (c.fee ? ('1개 ' + won(c.unit) + ' + 택배 ' + won(c.fee) + ' 별도') : ('1개 ' + won(c.unit) + ' · 택배비 포함')) + '</span>' +
+          '<em>위탁 도착가</em><b>' + BY(c.per) + '원</b>' +
+          '<span>' + (c.fee ? ('위탁가 ' + won(c.unit) + ' + 택배 ' + won(c.fee) + ' 별도') : ('위탁가 ' + won(c.unit) + ' · 택배비 포함')) + '</span>' +
         '</div>'
-      : '<div class="pc off"><em>1개 위탁</em><b class="cc-none">—</b><span>위탁 견적 없음</span></div>';
+      : '<div class="pc off"><em>위탁</em><b class="cc-none">—</b><span>위탁 견적 없음</span></div>';
 
     var detail = '';
     if(b.ok){
@@ -6211,7 +6249,10 @@
         (state.jeju && q.jejuUnknown ? ' (제주 추가운임 미확인)' : '') + '</div>';
       detail += '<div class="qc-row">택배비 구간 · ' + esc(tierRangesHuman(q)) + '</div>';
     }else if(state.pm === 'buy' && c.ok){
-      detail += '<div class="qc-row">이 공급사는 1개 직배송(위탁) 견적만 있습니다.</div>';
+      detail += '<div class="qc-row">이 공급사는 직배송(위탁) 견적만 있습니다.</div>';
+    }
+    if(!b.ok && c.ok && (q.tiers || []).length){
+      detail += '<div class="qc-row">개수별 택배비 구간 · ' + esc(tierRangesHuman(q)) + '</div>';
     }
     if(state.pm !== 'buy' && b.ok){
       detail += '<div class="qc-row">여러 개 묶음 사입은 ' + qty + esc(unit) + ' 기준 개당 <b>' + BY(b.per) + '원</b></div>';
@@ -6225,6 +6266,7 @@
         badges +
       '</div>' +
       '<div class="qc-pair">' + buyCell + conCell + '</div>' +
+      logiChipsHTML(q, unit) +
       detail +
       trustLine(q) +
       payLine(q) +
@@ -6302,7 +6344,7 @@
     var ctrl = '<div class="cmp-ctrl">' +
       '<div class="cmp-pm" role="group" aria-label="거래 방식">' +
         '<button type="button" data-pm="buy" aria-pressed="' + (state.pm === 'buy' ? 'true' : 'false') + '">묶음 사입</button>' +
-        '<button type="button" data-pm="consign" aria-pressed="' + (state.pm === 'consign' ? 'true' : 'false') + '">1개 직배송(위탁)</button>' +
+        '<button type="button" data-pm="consign" aria-pressed="' + (state.pm === 'consign' ? 'true' : 'false') + '">직배송(위탁)</button>' +
       '</div>' + cmpSortHTML() + '</div>';
 
     var qtyBar;
@@ -6322,7 +6364,7 @@
         '<div class="presets">' + presets + '</div>' +
       '</div>';
     }else{
-      qtyBar = '<div class="cmp-qtybar alt">1개 직배송(위탁)은 한 개만 받는 도착가입니다. 여러 개를 받으시려면 위에서 <b>묶음 사입</b>을 골라 주세요.</div>';
+      qtyBar = '<div class="cmp-qtybar alt">직배송(위탁)은 공급사가 정한 위탁가·개수별 택배비 구간 기준입니다. 개수별 택배비 구간과 최대 합포장 입수량은 공급사별 표시를 확인하고, 여러 개를 묶어 받을 때는 위에서 <b>묶음 사입</b>과 비교해 보세요.</div>';
     }
 
     document.getElementById('compareBody').innerHTML =
@@ -6495,6 +6537,13 @@
       (e.days !== null ? ' · D-' + e.days : '') + '</span></div>';
     lines += '<div class="sline"><span>단가 구분</span><span>' + esc(srcName(srcOf(q))) + '</span></div>';
     lines += '<div class="sline"><span>상세페이지</span><span>' + dpBadge(q) + '</span></div>';
+    if(q.boxQty || q.palletBoxes){
+      var lp = [];
+      if(q.boxQty) lp.push('입수 ' + q.boxQty + esc(unit) + '/박스');
+      if(q.palletBoxes) lp.push('파렛트 ' + q.palletBoxes + '박스');
+      lines += '<div class="sline"><span>박스 입수</span><span>' + lp.join(' · ') + '</span></div>';
+    }
+    if(q.consignMaxPerBox) lines += '<div class="sline"><span>최대 합포장</span><span>' + q.consignMaxPerBox + '개/박스</span></div>';
     if(mode === 'buy' && b.ok){
       lines += '<div class="sline"><span>거래 방식</span><span>묶음 사입 · ' + qty + esc(unit) + '</span></div>';
       lines += '<div class="sline"><span>상품가</span><span class="mono">' + won(b.goods) + '</span></div>';
@@ -6503,12 +6552,13 @@
       lines += '<div class="sline"><span>총 결제액</span><span class="mono">' + won(b.total) + '</span></div>';
       if(b.belowMoq) lines += '<div class="snote warn">최소 주문 수량은 ' + Math.max(1, q.moq||1) + esc(unit) + '입니다. 수량을 확인해 주세요.</div>';
     }else if(c.ok){
-      lines += '<div class="sline"><span>거래 방식</span><span>1개 직배송 (위탁) · 1' + esc(unit) + '</span></div>';
-      lines += '<div class="sline"><span>1개 공급가</span><span class="mono">' + won(c.unit) + '</span></div>';
+      lines += '<div class="sline"><span>거래 방식</span><span>직배송(위탁)</span></div>';
+      lines += '<div class="sline"><span>위탁 공급가</span><span class="mono">' + won(c.unit) + '</span></div>';
       lines += '<div class="sline"><span>택배비</span><span class="mono">' + (c.fee ? won(c.fee) + ' 별도' : '포함') + '</span></div>';
-      lines += '<div class="sline big"><span>1개 도착가</span><span>' + BY(c.per) + '원 /' + esc(unit) + '</span></div>';
+      lines += '<div class="sline big"><span>위탁 도착가</span><span>' + BY(c.per) + '원 /' + esc(unit) + '</span></div>';
+      if((q.tiers || []).length) lines += '<div class="sline"><span>개수별 택배비 구간</span><span>' + esc(tierRangesHuman(q)) + '</span></div>';
     }
-    if(mode === 'buy' && c.ok) lines += '<div class="snote">참고 · 1개만 살 때는 ' + won(c.per) + '</div>';
+    if(mode === 'buy' && c.ok) lines += '<div class="snote">참고 · 위탁으로 받을 때는 ' + won(c.per) + '</div>';
     if(mode === 'consign' && b.ok) lines += '<div class="snote">참고 · ' + qty + esc(unit) + ' 묶음 사입은 개당 ' + won(b.per) + '</div>';
 
     /* 결제 방식 선택 */
@@ -6528,6 +6578,7 @@
       mode: mode, qty: (mode === 'buy' ? qty : 1), unit: unit,
       buy: b.ok ? {unit:q.unit, moq:q.moq, goods:b.goods, ship:b.ship, jejuFee:b.jejuFee, total:b.total, perUnit:Math.round(b.per)} : null,
       consign: c.ok ? {unit:c.unit, fee:c.fee, total:c.total, perUnit:Math.round(c.per)} : null,
+      logistics: {boxQty:q.boxQty || null, palletBoxes:q.palletBoxes || null, consignMaxPerBox:q.consignMaxPerBox || null},
       spec: specOf(item),
       detailPage: dpOf(q),
       at: new Date().toISOString()
@@ -7136,6 +7187,13 @@
   function updatePreview(){
     var unit = parseInt(document.getElementById('fUnit').value, 10) || 0;
     var moq = parseInt(document.getElementById('fMoq').value, 10) || 1;
+    var boxQty = parseInt(document.getElementById('fBoxQty').value, 10) || 0;
+    var palletBoxes = parseInt(document.getElementById('fPalletBoxes').value, 10) || 0;
+    var consignMax = parseInt(document.getElementById('fConsignMax').value, 10) || 0;
+    var punit = (document.getElementById('moqUnit') && document.getElementById('moqUnit').textContent) || '개';
+    var logiBuy = [];
+    if(boxQty > 0) logiBuy.push('입수 ' + boxQty + punit + '/박스');
+    if(palletBoxes > 0) logiBuy.push('파렛트 ' + palletBoxes + '박스');
     var jeju = parseInt(document.getElementById('fJeju').value, 10) || 0;
     var tiers = collectTiers();
     var cUnit = parseInt(document.getElementById('fCUnit').value, 10) || 0;
@@ -7162,16 +7220,18 @@
         (state.jeju && jeju ? '<div class="prow"><span>제주 추가운임</span><b>' + won(jeju) + '</b></div>' : '') +
         '<div class="prow big"><span>개당 최종가 (택배비 포함)</span><b>' + BY(c.per) + '원</b></div>' +
         '<div class="prow"><span>총 결제액</span><b>' + won(c.total) + '</b></div>' +
+        (logiBuy.length ? '<div class="prow"><span>박스 입수 · 파렛트</span><span>' + esc(logiBuy.join(' · ')) + '</span></div>' : '') +
         '<div class="prow"><span>결제 조건</span><span>' + esc(payTxt) + '</span></div>' +
       '</div>';
     }
     if(cUnit){
       var fee = (cShip === 'sep') ? cFee : 0;
       html += '<div class="pbox">' +
-        '<div class="ptitle">이렇게 보입니다 · 1개 직배송 (위탁)</div>' +
-        '<div class="prow"><span>1개 공급가</span><b>' + won(cUnit) + '</b></div>' +
+        '<div class="ptitle">이렇게 보입니다 · 직배송(위탁)</div>' +
+        '<div class="prow"><span>위탁 공급가</span><b>' + won(cUnit) + '</b></div>' +
         '<div class="prow"><span>택배비</span><b>' + (fee ? won(fee) + ' 별도' : '포함') + '</b></div>' +
-        '<div class="prow big"><span>1개 도착가</span><b>' + BY(cUnit + fee) + '원</b></div>' +
+        '<div class="prow big"><span>위탁 도착가</span><b>' + BY(cUnit + fee) + '원</b></div>' +
+        (consignMax > 0 ? '<div class="prow"><span>최대 합포장</span><span>최대 합포장 ' + consignMax + '개/박스</span></div>' : '') +
         '<div class="prow"><span>결제 조건</span><span>' + esc(payTxt) + '</span></div>' +
       '</div>';
     }
@@ -7217,6 +7277,9 @@
     var brand = ((document.getElementById('fBrand') || {}).value || '').trim();
     var unit = parseInt(document.getElementById('fUnit').value, 10) || 0;
     var moq = parseInt(document.getElementById('fMoq').value, 10) || 1;
+    var boxQty = parseInt((document.getElementById('fBoxQty') || {}).value, 10) || 0;
+    var palletBoxes = parseInt((document.getElementById('fPalletBoxes') || {}).value, 10) || 0;
+    var consignMax = parseInt((document.getElementById('fConsignMax') || {}).value, 10) || 0;
     var jeju = parseInt(document.getElementById('fJeju').value, 10) || 0;
     var note = document.getElementById('fNote').value.trim();
     var expSel = document.getElementById('fExp').value;
@@ -7233,7 +7296,7 @@
     var hasCon = cUnit > 0;
     if(!hasBuy && !hasCon){
       msg.className = 'msg err';
-      msg.textContent = '2단계 · 묶음 사입(개당 공급가 + 택배비 구간) 또는 1개 직배송 단가 중 하나는 넣어 주세요.';
+      msg.textContent = '2단계 · 묶음 사입(개당 공급가 + 택배비 구간) 또는 직배송(위탁) 위탁가 중 하나는 넣어 주세요.';
       return;
     }
     if(!pay.length){
@@ -7278,6 +7341,8 @@
       pay: pay,
       detailPage: (detailSel === '제공' || detailSel === '미제공') ? detailSel : '확인 필요',
       brand: brand, status: 'pending',
+      boxQty: boxQty > 0 ? boxQty : null, palletBoxes: palletBoxes > 0 ? palletBoxes : null,
+      consignMaxPerBox: consignMax > 0 ? consignMax : null,
       note: note, added: todayStr, mine: true
     };
     if(expDateVal) quote.expDate = expDateVal;
@@ -7303,7 +7368,7 @@
         .then(function(){
           document.getElementById('formMsg').className = 'msg ok';
           document.getElementById('formMsg').textContent = '등록했습니다. 관리자 승인 후 공개 단가판에 노출됩니다.';
-          ['fUnit','fCUnit','fBrand','fNote','fNewName','fNewOrigin','fNewCut','fNewSize','fNewShelf','fExpDate'].forEach(function(id){
+          ['fUnit','fCUnit','fBrand','fNote','fNewName','fNewOrigin','fNewCut','fNewSize','fNewShelf','fExpDate','fBoxQty','fPalletBoxes','fConsignMax'].forEach(function(id){
             document.getElementById(id).value = '';
           });
           document.getElementById('fExp').value = 'normal';
@@ -7336,7 +7401,7 @@
     document.getElementById('formMsg').className = 'msg ok';
     document.getElementById('formMsg').textContent = '등록했습니다. 단가 비교 화면에 바로 반영됩니다.';
 
-    ['fSup','fBrand','fUnit','fCUnit','fNote','fNewName','fNewOrigin','fNewCut','fNewSize','fNewShelf','fExpDate'].forEach(function(id){
+    ['fSup','fBrand','fUnit','fCUnit','fNote','fNewName','fNewOrigin','fNewCut','fNewSize','fNewShelf','fExpDate','fBoxQty','fPalletBoxes','fConsignMax'].forEach(function(id){
       document.getElementById(id).value = '';
     });
     document.getElementById('fExp').value = 'normal';
@@ -7354,31 +7419,39 @@
   }
 
   /* ───────── 일괄 등록 : 표준 CSV · 엑셀 붙여넣기 ─────────
-     표준 14칸 — 카테고리 · 품목명 · 원산지 · 규격 · 보관 · 소비기한 · 공급사명 ·
-     사입최소수량 · 사입단가 · 1개직배송가 · 배송비구간 · 결제조건 · 출고소요일 · 비고
+     표준 19칸 (downloads/B2B_단가판_표준양식.csv 와 같은 헤더) —
+     카테고리 · 브랜드 · 제품명 · 용량(중량·규격) · 원산지 · 보관온도 · 소비기한 · 공급사명 ·
+     박스 입수(개/박스) · 사입최소수량(MOQ·박스) · 파렛트당 박스수(선택) · 사입단가 · 1개직배송가 ·
+     개수별 택배비 구간(위탁) · 위탁 합포장 최대입수량(선택) · 결제조건 · VAT 포함 여부 · 출고소요일 · 비고
+     (상세페이지제공 칸은 머리글이 있으면 선택으로 함께 읽는다.)
      엑셀 복사(탭)와 CSV(쉼표·따옴표) 둘 다 읽고, 머리글 줄이 있으면 칸 이름으로 맞춘다. */
-  var CSV_FIELDS = ['cat','name','origin','size','temp','shelf','supplier','moq','unit','cunit','tiers','pay','lead','note','detail'];
-  var CSV_LABELS = ['카테고리','품목명','원산지','규격','보관','소비기한','공급사명','사입최소수량','사입단가','1개직배송가','배송비구간','결제조건','출고소요일','비고','상세페이지제공'];
+  var CSV_FIELDS = ['cat','brand','name','size','origin','temp','shelf','supplier','boxqty','moq','pallet','unit','cunit','tiers','maxbox','pay','vat','lead','note','detail'];
+  var CSV_LABELS = ['카테고리','브랜드','제품명','용량(중량·규격)','원산지','보관온도','소비기한','공급사명','박스 입수(개/박스)','사입최소수량(MOQ·박스)','파렛트당 박스수(선택)','사입단가','1개직배송가','개수별 택배비 구간(위탁)','위탁 합포장 최대입수량(선택)','결제조건','VAT 포함 여부','출고소요일','비고'];
   var CSV_ALIAS = {
     cat:['카테고리','분류'],
-    name:['품목명','품목','상품명','품명','제품명'],
+    brand:['브랜드','브랜드명','제조사명','브랜드·제조사명','브랜드/제조사명','브랜드·제조사'],
+    name:['제품명','품목명','품목','상품명','품명'],
+    size:['용량(중량·규격)','용량·규격','용량(중량/규격)','용량','규격','크기','중량'],
     origin:['원산지'],
-    size:['규격','크기','중량','용량'],
-    temp:['보관','보관온도','보관방법'],
+    temp:['보관온도','보관','보관방법'],
     shelf:['소비기한','유통기한'],
     supplier:['공급사명','공급사','업체명','회사명','거래처명'],
-    moq:['사입최소수량','최소수량','최소주문수량','moq'],
+    boxqty:['박스 입수(개/박스)','박스입수(개/박스)','박스 입수','박스입수','박스 입수량','입수량','입수'],
+    moq:['사입최소수량(MOQ·박스)','사입최소수량','최소수량','최소주문수량','moq','사입최소수량(moq·박스)'],
+    pallet:['파렛트당 박스수(선택)','파렛트당 박스수','파렛트당 박스 수','팔레트당 박스수','팔레트당 박스 수','파렛트 박스수','팔레트 박스수'],
     unit:['사입단가','사입가','개당공급가','도매단가'],
-    cunit:['1개직배송가','직배송가','위탁가','1개공급가','1개단가'],
-    tiers:['배송비구간','택배비구간','택배비','배송비'],
+    cunit:['1개직배송가','직배송가','위탁가','위탁단가','1개공급가','1개단가','직배송 단가'],
+    tiers:['개수별 택배비 구간(위탁)','개수별 택배비 구간','개수별택배비구간','개수별 택배비','위탁 택배비 구간','배송비구간','택배비구간','택배비 구간','배송비 구간','택배비','배송비'],
+    maxbox:['위탁 합포장 최대입수량(선택)','위탁 합포장 최대입수량','합포장 최대입수량','최대 합포장 입수량','한 박스 최대 합포장 입수량','합포장 입수량','최대입수량'],
     pay:['결제조건','결제방법','결제'],
+    vat:['VAT 포함 여부','VAT 포함여부','VAT포함여부','부가세 포함 여부','과세 여부','VAT'],
     lead:['출고소요일','출고일','배송소요일'],
     note:['비고','메모','참고'],
     detail:['상세페이지제공','상세페이지','상세페이지여부','상세페이지유무','상세페이지 자료','상세페이지자료']
   };
   var CSV_SAMPLE = [
-    ['수산물','제주 손질은갈치 400g','국내산(제주)','400g/팩 · 4토막','냉동','2027-06-30','동해수산','20','5200','7500','20개이상 개당 400원; 50개이상 무료','선결제,카드','1','면세 · 직출고 · 발주마감 15:00','제공'],
-    ['가공·간편식','한입 떡볶이 소스 2kg','국내산','2kg/팩','상온','제조일로부터 9개월','한성식품','10','6300','8900','10개이상 한 번에 3500원; 30개이상 무료','선결제,카드,주결제','2','과세 · 발주마감 14:00','미제공']
+    ['수산물','동해수산','제주 손질은갈치','400g/팩 · 4토막','국내산(제주)','냉동(-18℃ 이하)','2027-06-30','동해수산','20','1','40','5200','9800','1~2개 4,000원 / 3~5개 4,900원 / 6개이상 6,900원','5','선결제,카드','면세','1','직출고 · 발주마감 15:00'],
+    ['가공·간편식','한성식품','한입 떡볶이 소스','2kg/팩','국내산','상온','제조일로부터 9개월','한성식품','10','1','60','6300','10500','1~2개 3,500원 / 3~5개 4,500원 / 6개이상 5,500원','5','선결제,카드,주결제','과세(부가세 포함)','2','발주마감 14:00']
   ];
 
   function csvCell(v){
@@ -7492,11 +7565,25 @@
   function parseTierSeg(seg){
     var t = String(seg).trim();
     if(!t) return null;
-    var nums = (t.replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    var clean = t.replace(/,/g, '');
+    var nums = (clean.match(/\d+(?:\.\d+)?/g) || []).map(Number);
     if(!nums.length) return {err:true};
     var min = Math.round(nums[0]);
     if(!(min >= 1)) return {err:true};
     if(/무료|무배|공짜|(?:^|\D)0\s*원/.test(t)) return {min:min, type:'free', value:0};
+    /* "1~2개 4,000원 / 3~5개 4,900원" 처럼 범위로 적은 경우: 구간 시작 = 첫 숫자, 금액 = 마지막 숫자 */
+    var rangeM = /^\s*\d+\s*(?:개|병|팩|박스|봉|미|매|입|구)?\s*[~∼\-]\s*\d+/.exec(clean);
+    if(rangeM){
+      if(nums.length < 3) return {err:true};
+      var outR = {min:min, type:'flat', value:Math.round(nums[nums.length - 1])};
+      if(/개당|개\s*당|\/\s*개/.test(t)) outR.type = 'perUnit';
+      else if(/박스당|박스\s*당/.test(t)){
+        outR.type = 'perBox';
+        var mr = /(\d+)\s*개입/.exec(t);
+        outR.box = mr ? parseInt(mr[1], 10) : 1;
+      }
+      return outR;
+    }
     if(nums.length < 2) return {err:true};
     var out = {min:min, type:'flat', value:Math.round(nums[1])};
     if(/개당|개\s*당|\/\s*개/.test(t)) out.type = 'perUnit';
@@ -7510,7 +7597,7 @@
   function parseTiers(s){
     var raw = String(s == null ? '' : s).trim();
     if(!raw) return {tiers:[], empty:true, err:''};
-    var segs = raw.replace(/\s+\/\s+/g, ';').split(/[;\n|]+|,\s*(?=\d+\s*개)/);
+    var segs = raw.replace(/\s+\/\s+/g, ';').replace(/(원)\s*\/\s*(?=\d)/g, '$1;').split(/[;\n|]+|,\s*(?=\d+\s*개)/);
     var out = [], bad = [];
     segs.forEach(function(seg){
       if(!seg.trim()) return;
@@ -7604,10 +7691,19 @@
     return String(cells[idx] == null ? '' : cells[idx]).trim();
   }
 
+  function parseCount(s){
+    var t = String(s == null ? '' : s).trim();
+    if(!t) return 0;
+    var m = t.replace(/,/g, '').match(/\d+/);
+    return m ? parseInt(m[0], 10) : NaN;
+  }
+
   function planOneRow(cells, head, lineNo, nameMap, newItems, seq){
-    var p = {line:lineNo, ok:true, reasons:[], notes:[], name:'', supplier:'공급사 BK',
-             itemId:'', itemNew:false, unit:0, moq:1, tiers:[], cUnit:0, detail:'확인 필요', quote:null};
+    var p = {line:lineNo, ok:true, reasons:[], notes:[], name:'', supplier:'공급사 BK', brand:'',
+             itemId:'', itemNew:false, unit:0, moq:1, tiers:[], cUnit:0, detail:'확인 필요',
+             boxQty:0, palletBoxes:0, consignMaxPerBox:0, quote:null};
     var cat = normalizeCat(cellOf(cells, head, 'cat'));
+    var brand = cellOf(cells, head, 'brand');
     var name = cellOf(cells, head, 'name');
     var supplier = cellOf(cells, head, 'supplier');
     var origin = cellOf(cells, head, 'origin');
@@ -7615,7 +7711,9 @@
     var temp = normalizeTemp(cellOf(cells, head, 'temp'));
     var shelf = parseShelf(cellOf(cells, head, 'shelf'));
     var note = cellOf(cells, head, 'note');
-    p.name = name; p.supplier = supplier;
+    var vat = cellOf(cells, head, 'vat');
+    if(vat && note.indexOf(vat) < 0) note = note ? (vat + ' · ' + note) : vat;
+    p.name = name; p.supplier = supplier; p.brand = brand;
 
     if(!name) p.reasons.push('품목명이 비어 있습니다');
     if(!supplier) p.reasons.push('공급사명이 비어 있습니다');
@@ -7623,17 +7721,20 @@
     var unit = parseWon(cellOf(cells, head, 'unit'));
     var cUnit = parseWon(cellOf(cells, head, 'cunit'));
     if(isNaN(unit)){ p.reasons.push('사입단가를 숫자로 읽지 못했습니다'); unit = 0; }
-    if(isNaN(cUnit)){ p.reasons.push('1개직배송가를 숫자로 읽지 못했습니다'); cUnit = 0; }
-    if(!unit && !cUnit) p.reasons.push('사입단가·1개직배송가 중 하나는 넣어야 합니다');
+    if(isNaN(cUnit)){ p.reasons.push('위탁가(1개직배송가)를 숫자로 읽지 못했습니다'); cUnit = 0; }
+    if(!unit && !cUnit) p.reasons.push('사입단가·위탁가 중 하나는 넣어야 합니다');
 
     var moq = parseWon(cellOf(cells, head, 'moq'));
     if(isNaN(moq) || moq < 1) moq = 1;
+    var boxQty = parseCount(cellOf(cells, head, 'boxqty')); if(isNaN(boxQty) || boxQty < 1) boxQty = 0;
+    var palletBoxes = parseCount(cellOf(cells, head, 'pallet')); if(isNaN(palletBoxes) || palletBoxes < 1) palletBoxes = 0;
+    var consignMax = parseCount(cellOf(cells, head, 'maxbox')); if(isNaN(consignMax) || consignMax < 1) consignMax = 0;
     var tierCell = cellOf(cells, head, 'tiers');
     var tp = /^(무료|무배|공짜|무료배송)$/.test(tierCell.replace(/\s+/g, ''))
       ? {tiers:[{min:moq, type:'free', value:0}], empty:false, err:''}
       : parseTiers(tierCell);
     var tiers = tp.tiers;
-    if(unit && tp.err) p.reasons.push(tp.err);
+    if((unit || cUnit) && tp.err) p.reasons.push(tp.err);
     if(unit && tp.empty){
       tiers = [{min:moq, type:'flat', value:0}];
       p.notes.push('배송비구간 없음 → 배송비 포함(0원)');
@@ -7644,7 +7745,8 @@
         p.reasons.push('위탁가(' + won(cUnit) + ')가 사입 개당 최종가(' + won(Math.round(worst)) + ')보다 낮습니다');
       }
     }
-    p.unit = unit; p.moq = Math.max(1, moq); p.tiers = unit ? tiers : []; p.cUnit = cUnit;
+    p.unit = unit; p.moq = Math.max(1, moq); p.tiers = tiers; p.cUnit = cUnit;
+    p.boxQty = boxQty; p.palletBoxes = palletBoxes; p.consignMaxPerBox = consignMax;
 
     if(cat.note) p.notes.push(cat.note);
     if(temp.note) p.notes.push(temp.note);
@@ -7670,16 +7772,18 @@
         p.notes.push('같은 공급사·품목 견적이 이미 있음 · 새 견적으로 추가');
       }
       p.quote = {
-        id:'', itemId:p.itemId, supplier:supplier, src:'user',
+        id:'', itemId:p.itemId, supplier:supplier, src:'user', brand:brand,
         unit:unit > 0 ? unit : 0,
         moq:Math.max(1, moq),
-        tiers:unit > 0 ? tiers : [],
+        tiers:tiers,
         jeju:0,
         cUnit:cUnit > 0 ? cUnit : 0,
         cShip:'incl', cFee:0,
         exp:shelf.exp,
         pay:pay.pay,
         detailPage:p.detail,
+        boxQty:boxQty > 0 ? boxQty : null, palletBoxes:palletBoxes > 0 ? palletBoxes : null,
+        consignMaxPerBox:consignMax > 0 ? consignMax : null,
         note:note,
         added:todayStr, mine:true
       };
@@ -7719,13 +7823,17 @@
     var h = '<div class="brow ' + (p.ok ? 'ok' : 'er') + '">' +
       '<div class="brow-h"><b>' + esc(p.name || '(품목명 없음)') + '</b>' +
       (p.itemNew ? '<span class="bnew">새 품목</span>' : '') +
+      (p.brand ? '<span class="sup">' + esc(p.brand) + '</span>' : '') +
       (p.supplier ? '<span class="sup">' + esc(p.supplier) + '</span>' : '') +
       '<span class="ln">' + p.line + '행</span></div>';
     var price = [];
     if(p.unit) price.push('사입 ' + won(p.unit) + ' · 최소 ' + p.moq + '개');
+    if(p.boxQty) price.push('박스 입수 ' + p.boxQty + '개');
+    if(p.palletBoxes) price.push('파렛트 ' + p.palletBoxes + '박스');
     if(p.tiers && p.tiers.length) price.push(bulkTierLine(p.tiers));
     else if(p.unit) price.push('배송비 포함');
     if(p.cUnit) price.push('위탁 ' + won(p.cUnit));
+    if(p.consignMaxPerBox) price.push('최대 합포장 ' + p.consignMaxPerBox + '개/박스');
     if(p.detail) price.push('상세페이지 ' + p.detail);
     if(price.length) h += '<div class="brow-p">' + esc(price.join(' · ')) + '</div>';
     if(p.reasons.length) h += '<div class="brow-x bad">✕ ' + p.reasons.map(esc).join(' · ') + '</div>';
@@ -8441,9 +8549,11 @@
       if(b){ var spid = b.getAttribute('data-simpick'); simPickItem(spid); syncItemSearchPick(spid); }
     });
 
-    ['fUnit','fMoq','fJeju','fCUnit','fCFee','fCShip'].forEach(function(id){
-      document.getElementById(id).addEventListener('input', updatePreview);
-      document.getElementById(id).addEventListener('change', updatePreview);
+    ['fUnit','fMoq','fBoxQty','fPalletBoxes','fJeju','fCUnit','fCFee','fCShip','fConsignMax'].forEach(function(id){
+      var __le = document.getElementById(id);
+      if(!__le) return;
+      __le.addEventListener('input', updatePreview);
+      __le.addEventListener('change', updatePreview);
     });
 
     PAY_ORDER.forEach(function(c){
