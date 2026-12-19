@@ -5979,7 +5979,10 @@
     }
     document.getElementById('stItems').textContent = items.length;
     document.getElementById('pmNote').hidden = (state.pm !== 'buy');
-    var visQ = state.quotes.filter(quoteMatchesFilters);
+    /* 상단 견적 수·실단가 수도 지금 목록에 보이는 품목 기준으로 센다 (카테고리·검색·필터 반영) */
+    var visIds = {};
+    items.forEach(function(it){ visIds[it.id] = 1; });
+    var visQ = state.quotes.filter(function(q){ return visIds[q.itemId] && quoteMatchesFilters(q); });
     document.getElementById('stQuotes').textContent = visQ.length;
     document.getElementById('stReal').textContent = visQ.filter(function(q){ return q.real === true; }).length;
     document.getElementById('stClear').textContent = visQ.filter(function(q){ return expKey(q) === 'clear'; }).length;
