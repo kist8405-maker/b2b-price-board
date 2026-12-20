@@ -29,6 +29,7 @@
     --emerald:#0a8a5f; --emerald-bg:#e2f6ee; --emerald-ink:#04603f;
     --amber:#9c6208; --amber-bg:#fdf3e0;
     --red:#b03a2e;
+    --deal:#DC2626; --deal2:#EA580C; --deal-bg:#FEF2F2; --deal-ink:#991B1B; --deal-line:#FCA5A5;
     --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     --sans:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
   }
@@ -40,6 +41,7 @@
       --emerald:#41d69d; --emerald-bg:#0b2a20; --emerald-ink:#8ff0c8;
       --amber:#e2a94f; --amber-bg:#2b2110;
       --red:#f08a7c;
+      --deal:#f87171; --deal2:#fb923c; --deal-bg:#2c1210; --deal-ink:#fecaca; --deal-line:#7f1d1d;
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1139,6 +1141,132 @@
     .mg-confirm span{color:#f3d9a4}
     .mg-row.picked{background:#0f2a22;border-color:#10b981}
   }
+  /* ── 🔥 임박·특가 (2026-12-20) : 상단 배너 · 카테고리 칩 · 카드/비교 배지 · 등록/관리자 지정 ── */
+  .dealstrip{
+    position:relative; margin:0 0 10px; border-radius:14px; overflow:hidden;
+    background:linear-gradient(135deg,#DC2626 0%,#EA580C 100%);
+    color:#fff; box-shadow:0 8px 22px rgba(220,38,38,.22);
+    padding:10px 11px 11px;
+  }
+  .dealstrip::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle at 92% -20%,rgba(255,255,255,.30),transparent 46%),
+               radial-gradient(circle at -8% 120%,rgba(255,255,255,.16),transparent 42%);
+  }
+  .ds-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:1}
+  .ds-fire{font-size:20px;line-height:1;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
+  .ds-title{flex:1;min-width:0}
+  .ds-title b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+  .ds-title b em{font-style:normal;font-family:var(--mono);background:#fff;color:#DC2626;border-radius:6px;padding:0 6px;margin:0 1px;font-size:14px}
+  .ds-title span{display:block;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.9);margin-top:2px;letter-spacing:-.01em}
+  .ds-all{flex:none;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.16);color:#fff;border-radius:8px;padding:6px 9px;font-family:var(--sans);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .ds-all:active{transform:scale(.97)}
+  .ds-track{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;position:relative;z-index:1;-webkit-overflow-scrolling:touch}
+  .ds-track::-webkit-scrollbar{display:none}
+  .dealcard{
+    flex:none; width:178px; text-align:left; cursor:pointer;
+    display:flex; flex-direction:column; gap:3px;
+    background:#fff; color:#0b1626; border:1px solid rgba(255,255,255,.65);
+    border-radius:11px; padding:8px 9px 7px; font-family:var(--sans);
+    box-shadow:0 2px 6px rgba(80,15,5,.18);
+  }
+  .dealcard:active{transform:scale(.985)}
+  .dealcard .dc-top{display:flex;align-items:center;gap:4px}
+  .dealcard .dc-name{font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dealcard .dc-price{display:flex;align-items:baseline;gap:2px;white-space:nowrap}
+  .dealcard .dc-price em{font-style:normal;font-size:9px;font-weight:700;color:#64748b;margin-right:2px}
+  .dealcard .dc-price b{font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:-.04em;color:#DC2626}
+  .dealcard .dc-price small{font-size:9.5px;font-weight:600;color:#64748b}
+  .dealcard .dc-note{font-size:10px;font-weight:700;color:#9a3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:5px;padding:1px 5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dealcard .dc-go{font-size:9.5px;font-weight:800;color:#DC2626;margin-top:1px}
+  .dealcard.over{opacity:.72}
+  /* 0건일 때 작은 1줄 안내 (제조사 등록 유도) */
+  .dealidle{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin:0 0 10px; padding:7px 10px; border-radius:10px;
+    border:1px solid var(--deal-line); background:var(--deal-bg); color:var(--deal-ink);
+    font-size:11px; line-height:1.45;
+  }
+  .dealidle span{flex:1;min-width:0}
+  .dealidle b{font-weight:800}
+  .di-link{flex:none;border:1px solid var(--deal);background:transparent;color:var(--deal);border-radius:7px;padding:4px 8px;font-family:var(--sans);font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .di-link:active{transform:scale(.97)}
+  /* 임박·특가 배지 */
+  .dchip{
+    display:inline-flex;align-items:center;gap:2px;font-size:9px;font-weight:800;
+    padding:2px 6px;border-radius:999px;white-space:nowrap;line-height:1.25;
+    border:1px solid transparent;letter-spacing:-.01em;
+  }
+  .dchip.expiring{color:#fff;background:linear-gradient(135deg,#DC2626,#EA580C);border-color:#DC2626}
+  .dchip.overstock{color:#fff;background:linear-gradient(135deg,#B45309,#D97706);border-color:#B45309}
+  .dchip.promo{color:#fff;background:linear-gradient(135deg,#9333EA,#DB2777);border-color:#9333EA}
+  .dchip.over{background:#64748b;border-color:#64748b;color:#fff}
+  /* 카테고리 칩 맨 앞 강조 칩 */
+  .tchip.dealchip{border-color:#FCA5A5;background:#FFF5F5;color:#B91C1C;font-weight:800}
+  .tchip.dealchip .catn{opacity:.8}
+  .tchip.dealchip[aria-pressed="true"]{background:linear-gradient(135deg,#DC2626,#EA580C);border-color:#DC2626;color:#fff;box-shadow:0 2px 8px rgba(220,38,38,.28)}
+  .tchip.dealchip:not(.has){opacity:.78}
+  @media (prefers-color-scheme:dark){
+    .tchip.dealchip{background:#2c1210;border-color:#7f1d1d;color:#fca5a5}
+    .tchip.dealchip[aria-pressed="true"]{background:linear-gradient(135deg,#dc2626,#ea580c);border-color:#f87171;color:#fff}
+  }
+  /* 품목 카드 강조 · 한 줄 문구 */
+  .ccard.is-deal{border-color:#FCA5A5;box-shadow:inset 3px 0 0 #DC2626,0 1px 2px rgba(9,20,38,.045)}
+  .ccard.is-deal:hover{border-color:#DC2626}
+  .cc-deal{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin-top:3px;padding:1px 7px;border-radius:6px;background:#FFF1EC;border:1px solid #FED7AA;color:#9A3412;font-size:10.5px;font-weight:800;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+  @media (prefers-color-scheme:dark){
+    .ccard.is-deal{border-color:#7f1d1d;box-shadow:inset 3px 0 0 #f87171,0 1px 2px rgba(9,20,38,.045)}
+    .cc-deal{background:#2c1210;border-color:#7f1d1d;color:#fdba74}
+  }
+  /* 비교 카드 */
+  .qcmp.is-deal{border-color:#FCA5A5;background:linear-gradient(90deg,rgba(220,38,38,.06),var(--surface) 60%)}
+  @media (prefers-color-scheme:dark){ .qcmp.is-deal{border-color:#7f1d1d;background:linear-gradient(90deg,rgba(248,113,113,.10),var(--surface) 60%)} }
+  .q-deal{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;padding:6px 9px;border-radius:9px;background:var(--deal-bg);border:1px solid var(--deal-line);color:var(--deal-ink);font-size:10.5px;line-height:1.45}
+  .q-deal .qd-ic{font-size:12px;line-height:1}
+  .q-deal b{font-weight:800}
+  .q-deal .qd-dd{font-family:var(--mono);font-weight:800;background:var(--deal);color:#fff;border-radius:5px;padding:0 5px;font-size:10px}
+  .q-deal .qd-note{margin-left:auto;font-weight:700}
+  /* 등록 폼 · 관리자 버튼 · 지정 모달 */
+  .dealform{margin:4px 0 8px;padding:9px 11px 10px;border:1px dashed var(--deal-line);border-radius:12px;background:var(--deal-bg)}
+  .dealchk{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px;line-height:1.4}
+  .dealchk input{margin-top:2px;width:16px;height:16px;accent-color:#DC2626;flex:none}
+  .dealchk b{display:block;font-size:12.5px;font-weight:800;color:var(--deal-ink)}
+  .dealchk em{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:var(--ink2);margin-top:2px;line-height:1.45}
+  .dealform #fDealWrap{margin-top:9px}
+  .dealform .field label{font-size:11px}
+  .deal-btn{min-height:28px;padding:3px 8px;border-radius:8px;border:1px solid #DC2626;background:#FEF2F2;color:#B91C1C;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .deal-btn.on{background:linear-gradient(135deg,#DC2626,#EA580C);border-color:#DC2626;color:#fff}
+  .deal-btn:disabled{opacity:.5;cursor:default}
+  .apv-btns .deal-btn{min-height:30px;padding:4px 10px;font-size:11px}
+  @media (prefers-color-scheme:dark){
+    .dealform{background:#2c1210;border-color:#7f1d1d}
+    .dealchk b{color:#fecaca}
+    .deal-btn{background:#2c1210;border-color:#f87171;color:#fecaca}
+    .deal-btn.on{background:linear-gradient(135deg,#dc2626,#ea580c);border-color:#f87171;color:#fff}
+  }
+  .dl-field{margin-bottom:8px}
+  .dl-field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+  .dl-field label span{font-weight:600;color:var(--ink3);margin-left:4px}
+  .dl-field select,.dl-field input{width:100%;box-sizing:border-box;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:12.5px;background:var(--surface);color:var(--ink)}
+  .dl-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .dl-save{flex:1;min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid #DC2626;background:linear-gradient(135deg,#DC2626,#EA580C);color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  .dl-off{flex:none;min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  .dl-save:disabled,.dl-off:disabled{opacity:.5;cursor:default}
+  .preview .pbox.pb-deal{border-color:var(--deal-line);background:var(--deal-bg)}
+  .preview .pbox.pb-deal .ptitle{color:var(--deal-ink)}
+  .chip.deal{border-color:#FCA5A5;background:#FEF2F2;color:#B91C1C;font-weight:800}
+  .aord-cc.deal{background:#FEF2F2;color:#B91C1C}
+  @media (prefers-color-scheme:dark){
+    .chip.deal{background:#2c1210;border-color:#7f1d1d;color:#fecaca}
+    .preview .pbox.pb-deal{background:#2c1210;border-color:#7f1d1d}
+    .preview .pbox.pb-deal .ptitle{color:#fecaca}
+  }
+  @media (max-width:520px){
+    .dealstrip{padding:9px 9px 10px;margin-bottom:8px}
+    .ds-title b{font-size:13.5px}
+    .ds-title span{font-size:9.5px}
+    .dealcard{width:158px}
+  }
 </style>
 </head>
 <body>
@@ -1186,6 +1314,23 @@
   <!-- ───────── 구매처: 단가 비교 ───────── -->
   <section id="view-buyer">
 
+    <!-- 🔥 임박·특가 상단 배너 (공개 is_deal=true 견적 1건 이상일 때만 펼쳐짐 · 0건이면 1줄 안내) -->
+    <div class="dealstrip" id="dealStrip" hidden aria-label="임박·특가">
+      <div class="ds-head">
+        <span class="ds-fire" aria-hidden="true">🔥</span>
+        <div class="ds-title">
+          <b>임박·특가 진행 중 <em id="dealCount">0</em>건</b>
+          <span>소비기한 임박 · 재고 정리 · 행사 특가 — 수량 한정, 서두르세요</span>
+        </div>
+        <button type="button" class="ds-all" id="dealSeeAll">전체 보기 →</button>
+      </div>
+      <div class="ds-track" id="dealTrack"></div>
+    </div>
+    <div class="dealidle" id="dealIdle">
+      <span>🔥 <b>임박·특가</b> 상품을 준비 중이에요 — 소비기한 임박 · 재고 정리 · 행사 특가가 등록되면 이곳에 먼저 보여요.</span>
+      <button type="button" class="di-link" id="dealSupplierLink">제조사·공급사세요? 특가 등록 →</button>
+    </div>
+
     <div class="guide" id="guide">
       <button type="button" class="gx" id="guideClose" aria-label="안내 닫기">×</button>
       <div class="g-title">처음이세요? 이렇게만 하면 됩니다</div>
@@ -1230,6 +1375,7 @@
     <p class="pmnote" id="pmNote">사입 기준: 각 견적에 적힌 <b>최소 주문 수량</b>을 채우면 적용되는 <b>도매 사입가</b>입니다.</p>
 
     <div class="tchips cat catwrap" id="catFilter">
+      <button type="button" class="tchip dealchip" data-cat="__deal" aria-pressed="false">🔥 임박·특가 <b class="catn">0</b></button>
       <button type="button" class="tchip" data-cat="전체" aria-pressed="true">전체</button>
       <button type="button" class="tchip" data-cat="쌀·곡물" aria-pressed="false">쌀·곡물</button>
       <button type="button" class="tchip" data-cat="육류" aria-pressed="false">육류</button>
@@ -1502,6 +1648,33 @@
           <label for="fExpDate">소비기한 날짜 <span class="sub">선택 · 넣으면 D-day 자동 계산</span></label>
           <input type="date" id="fExpDate">
         </div>
+
+        <div class="dealform" id="fDealBox">
+          <label class="dealchk">
+            <input type="checkbox" id="fDeal">
+            <span><b>🔥 임박·특가 / 행사 상품으로 올리기</b><em>소비기한 임박 · 재고 정리 · 행사 특가 상품은 구매처 메인 상단 🔥 임박·특가 배너에 먼저 노출됩니다 (관리자 승인 후)</em></span>
+          </label>
+          <div id="fDealWrap" hidden>
+            <div class="grid2">
+              <div class="field">
+                <label for="fDealType">특가 유형</label>
+                <select id="fDealType">
+                  <option value="expiring">🔥 소비기한 임박</option>
+                  <option value="overstock">📦 재고 정리</option>
+                  <option value="promo">⚡ 행사 특가</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fDealUntil">마감 · 소비기한 날짜 <span class="sub">D-day 자동 계산</span></label>
+                <input type="date" id="fDealUntil">
+              </div>
+            </div>
+            <div class="field">
+              <label for="fDealNote">한 줄 특가 문구 <span class="sub">선택 · 배지 옆에 표시 (예: 한정 50박스 · 정상가 대비 35%↓)</span></label>
+              <input type="text" id="fDealNote" maxlength="60" placeholder="예: 한정 50박스 · 정상가 대비 35%↓">
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="step">
@@ -1583,6 +1756,7 @@
       <button type="button" class="tchip" data-af="all" aria-pressed="true">전체 승인 견적</button>
       <button type="button" class="tchip" data-af="real" aria-pressed="false">공개(실단가)만</button>
       <button type="button" class="tchip" data-af="sample" aria-pressed="false">숨김 샘플만</button>
+      <button type="button" class="tchip" data-af="deal" aria-pressed="false">🔥 임박·특가만</button>
     </div>
     <div id="adminList"></div>
   </section>
@@ -1719,6 +1893,18 @@
     <p class="shint">이 견적의 <b>품목(pid)만</b> 선택한 품목으로 옮깁니다. 가격·택배비·공급사·상태·비고는 그대로 유지되고, 원래 품목에 공개 견적이 없으면 공개 화면에서 자동으로 숨겨집니다.</p>
     <div id="mergeBody"></div>
     <button type="button" class="btn-ghost" data-mclose="1">닫기</button>
+  </div>
+</div>
+
+<!-- ───────── 관리자: 🔥 임박·특가 지정/해제 ───────── -->
+<div class="sheet-wrap" id="dealWrap" hidden>
+  <div class="sheet-back" data-dlclose="1"></div>
+  <div class="sheet mg" role="dialog" aria-modal="true" aria-labelledby="dealTitle">
+    <div class="grab"></div>
+    <h3 id="dealTitle">🔥 임박·특가 지정</h3>
+    <p class="shint">지정하면 구매처 메인 상단 <b>🔥 임박·특가</b> 배너 · 카테고리 칩 · 비교 카드에 바로 노출됩니다. 해제하면 즉시 내려갑니다.</p>
+    <div id="dealBody"></div>
+    <button type="button" class="btn-ghost" data-dlclose="1">닫기</button>
   </div>
 </div>
 
@@ -4733,6 +4919,7 @@
       brand:r.brand || '', status:r.status || 'approved',
       boxQty:toPosInt(r.box_qty), palletBoxes:toPosInt(r.pallet_boxes), consignMaxPerBox:toPosInt(r.consign_max_per_box),
       sample:!!r.sample, real:!!r.real,
+      isDeal:!!r.is_deal, dealType:r.deal_type || '', dealUntil:r.deal_until || '', dealNote:r.deal_note || '',
       mine:!!(DB.profile && DB.profile.role === 'supplier' && r.supplier_id === DB.supplierId)
     };
   }
@@ -4746,6 +4933,8 @@
       detail_page:q.detailPage || '확인 필요', pay:q.pay || ['pre','card'], note:q.note || '',
       brand:(q.brand || '').trim(), status:q.status || 'pending',
       box_qty:toPosInt(q.boxQty), pallet_boxes:toPosInt(q.palletBoxes), consign_max_per_box:toPosInt(q.consignMaxPerBox),
+      is_deal:!!q.isDeal, deal_type:(q.isDeal ? (q.dealType || 'expiring') : null),
+      deal_until:(q.isDeal && q.dealUntil ? q.dealUntil : null), deal_note:(q.isDeal && q.dealNote ? q.dealNote : null),
       sample:false, real:true, active:true
     };
   }
@@ -5144,7 +5333,21 @@
     var alst = document.getElementById('adminList');
     if(alst) alst.addEventListener('click', function(e){
       var m = e.target && e.target.closest ? e.target.closest('[data-merge]') : null;
-      if(m) openMerge(m.getAttribute('data-merge'));
+      if(m){ openMerge(m.getAttribute('data-merge')); return; }
+      var de = e.target && e.target.closest ? e.target.closest('[data-deal-edit]') : null;
+      if(de){ openDealModal(de.getAttribute('data-deal-edit')); return; }
+      var dff = e.target && e.target.closest ? e.target.closest('[data-deal-off]') : null;
+      if(dff){ quickDealOff(dff); return; }
+    });
+    /* 관리자 🔥 임박·특가 지정/해제 모달 */
+    var dw = document.getElementById('dealWrap');
+    if(dw) dw.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('[data-dlclose]')) closeDealModal();
+    });
+    var dbody = document.getElementById('dealBody');
+    if(dbody) dbody.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('#dlSave')) saveDeal(false);
+      else if(e.target && e.target.closest && e.target.closest('#dlOff')) saveDeal(true);
     });
     document.addEventListener('visibilitychange', function(){ if(!document.hidden && dbOn()) refreshFromDb(); });
   }
@@ -5331,6 +5534,111 @@
     if(e.key === 'short') return '<div class="q-exp">소비기한 <b>3개월 이내</b> · 입고 로트 확인 필요</div>';
     if(e.key === 'normal') return '<div class="q-exp">소비기한 정상 (6개월 이상)</div>';
     return '<div class="q-exp">소비기한 <b>미확인</b> · 출고 로트 확인 필요</div>';
+  }
+  /* ───────── 🔥 임박·특가 (2026-12-20) ─────────
+     quotes.is_deal=true 견적을 구매처 메인 상단 배너·카테고리 칩·카드 배지로 강조한다.
+     deal_type: expiring(소비기한 임박) / overstock(재고 정리) / promo(행사 특가)
+     deal_until: 소비기한 또는 행사 마감일 → D-day 자동 계산 · deal_note: 한 줄 특가 문구 */
+  var DEAL_TYPES = {
+    expiring:{label:'소비기한 임박', badge:'임박', icon:'🔥'},
+    overstock:{label:'재고 정리', badge:'재고정리', icon:'📦'},
+    promo:{label:'행사 특가', badge:'특가', icon:'⚡'}
+  };
+  function isDealOf(q){ return !!(q && q.isDeal === true); }
+  function dealTypeOf(q){ var t = q ? q.dealType : ''; return DEAL_TYPES[t] ? t : 'expiring'; }
+  function dealDaysFromDate(s){
+    var d = parseYMD(String(s || '').slice(0,10));
+    if(!d) return null;
+    return Math.round((d - dayStart()) / MS_DAY);
+  }
+  function dealDaysLeft(q){
+    if(!q) return null;
+    var until = q.dealUntil;
+    if(!until && dealTypeOf(q) === 'expiring') until = q.expDate;
+    return until ? dealDaysFromDate(until) : null;
+  }
+  function dealDdayText(q){
+    var n = dealDaysLeft(q);
+    if(n === null) return '';
+    return n >= 0 ? ('D-' + n) : '마감';
+  }
+  function dealSummary(q){
+    if(!isDealOf(q)) return '';
+    var parts = [DEAL_TYPES[dealTypeOf(q)].label];
+    if(q.dealUntil) parts.push(String(q.dealUntil).slice(0,10) + '까지');
+    if(q.dealNote) parts.push(q.dealNote);
+    return parts.join(' · ');
+  }
+  function dealBadge(q){
+    if(!isDealOf(q)) return '';
+    var t = dealTypeOf(q), meta = DEAL_TYPES[t], dd = dealDdayText(q);
+    var cls = 'dchip ' + t + (dd === '마감' ? ' over' : '');
+    var txt = meta.icon + ' ' + meta.badge + (dd ? ' ' + dd : '');
+    return '<span class="' + cls + '" title="' + esc(dealSummary(q)) + '">' + esc(txt) + '</span>';
+  }
+  function dealLineHTML(q){
+    if(!isDealOf(q)) return '';
+    var meta = DEAL_TYPES[dealTypeOf(q)];
+    var d = q.dealUntil ? parseYMD(String(q.dealUntil).slice(0,10)) : null;
+    var dd = dealDdayText(q);
+    return '<div class="q-deal"><span class="qd-ic" aria-hidden="true">' + meta.icon + '</span>' +
+      '<b>' + esc(meta.label) + (d ? ' · ' + esc(fmtYMD(d)) + '까지' : '') + '</b>' +
+      (dd ? ' <span class="qd-dd">' + esc(dd) + '</span>' : '') +
+      (q.dealNote ? ' <span class="qd-note">' + esc(q.dealNote) + '</span>' : '') + '</div>';
+  }
+  function publicDealQuotes(){
+    return state.quotes.filter(function(q){ return isDealOf(q); });
+  }
+  function dealItemIds(){
+    var seen = {};
+    publicDealQuotes().forEach(function(q){ if(itemById(q.itemId)) seen[q.itemId] = 1; });
+    return seen;
+  }
+  function dealPriceOf(q){
+    var fee = (q.cShip === 'sep') ? (q.cFee || 0) : 0;
+    var buy = q.unit ? {value:q.unit, label:'사입 개당'} : null;
+    var con = q.cUnit ? {value:q.cUnit + fee, label:'위탁 도착가'} : null;
+    if(state.pm === 'consign') return con || buy;
+    return buy || con;
+  }
+  /* 상단 🔥 임박·특가 배너: 공개 is_deal 견적 1건↑ → 강조 배너+미니 카드 / 0건 → 1줄 안내만 */
+  function paintDealStrip(){
+    var strip = document.getElementById('dealStrip');
+    var idle = document.getElementById('dealIdle');
+    if(!strip) return;
+    var deals = publicDealQuotes().filter(function(q){ return !!itemById(q.itemId); });
+    if(!deals.length){
+      strip.hidden = true;
+      if(idle) idle.hidden = false;
+      return;
+    }
+    if(idle) idle.hidden = true;
+    strip.hidden = false;
+    var cnt = document.getElementById('dealCount');
+    if(cnt) cnt.textContent = String(deals.length);
+    var cards = deals.map(function(q){
+      var it = itemById(q.itemId);
+      var meta = DEAL_TYPES[dealTypeOf(q)];
+      var dd = dealDdayText(q);
+      var pi = dealPriceOf(q);
+      var unit = it.unit || '개';
+      var note = String(q.dealNote || '').trim();
+      return '<button type="button" class="dealcard' + (dd === '마감' ? ' over' : '') + '" data-deal-open="' + esc(q.itemId) + '" data-deal-q="' + esc(q.id) + '" title="' + esc(dispName(it) + ' · ' + meta.label + (note ? ' · ' + note : '')) + '">' +
+        '<span class="dc-top"><span class="dchip ' + dealTypeOf(q) + '">' + meta.icon + ' ' + esc(meta.badge) + (dd ? ' ' + dd : '') + '</span></span>' +
+        '<span class="dc-name">' + esc(dispName(it)) + '</span>' +
+        (pi ? '<span class="dc-price"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '</b>원<small>/' + esc(unit) + '</small></span>' : '') +
+        (note ? '<span class="dc-note">' + esc(note) + '</span>' : '') +
+        '<span class="dc-go">바로 보기 →</span>' +
+      '</button>';
+    }).join('');
+    var track = document.getElementById('dealTrack');
+    if(track) track.innerHTML = cards;
+  }
+  function setCatFilter(c){
+    state.cat = c;
+    document.querySelectorAll('#catFilter button').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === state.cat));
+    });
   }
   /* 단가 출처 배지 */
   function srcOf(q){
@@ -5627,6 +5935,7 @@
     return arr;
   }
   function quoteMatchesFilters(q){
+    if(state.cat === '__deal' && !isDealOf(q)) return false;   /* 🔥 임박·특가 칩: is_deal 견적만 */
     if(state.exp !== '전체' && expKey(q) !== state.exp) return false;
     if(state.trust === 'nocaut' && trustOf(q.supplier).warn) return false;
     if(state.dp === 'provide' && dpOf(q) !== '제공') return false;
@@ -6053,7 +6362,9 @@
     var s = (state.search || '').trim().toLowerCase();
     var arr = state.items.filter(function(it){
       if(!quotesFor(it.id).length) return false;   /* 승인된 공개 견적이 없는 품목(승인 대기 신규 브랜드·제품)은 구매처 화면에 보이지 않는다 */
-      if(state.cat !== '전체' && it.cat !== state.cat) return false;
+      if(state.cat === '__deal'){
+        if(!visibleQuotes(it).some(isDealOf)) return false;   /* 🔥 임박·특가 칩: 공개 is_deal 견적이 있는 품목만 */
+      }else if(state.cat !== '전체' && it.cat !== state.cat) return false;
       if(state.temp !== '전체' && tempOf(it) !== state.temp) return false;
       if(quoteFilterOn() && !visibleQuotes(it).length) return false;
       if(state.fav && !isFav(it.id)) return false;
@@ -6123,6 +6434,8 @@
     if(!qs.length) return '';
     var has = function(fn){ return qs.some(fn); };
     var out = '';
+    var dealQ = qs.filter(isDealOf)[0];
+    if(dealQ) out += dealBadge(dealQ);
     if(has(function(q){ return expKey(q) === 'clear'; })) out += '<span class="exp clear">임박 특가</span>';
     else if(has(function(q){ return expKey(q) === 'short'; })) out += '<span class="exp short">3개월 이내</span>';
     if(has(function(q){ return srcOf(q) === 'jy'; })) out += '<span class="src jy">실단가</span>';
@@ -6171,7 +6484,9 @@
       : '<span class="cc-price"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b><i>~</i><small>/' + esc(unit) + '</small></span>';
 
     var dname = dispName(item);
-    return '<article class="item ccard" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(dname) + ' · 공급사별 비교 열기">' +
+    var dealQ = qs.filter(isDealOf)[0];
+    var dealNote = dealQ ? String(dealQ.dealNote || '').trim() : '';
+    return '<article class="item ccard' + (dealQ ? ' is-deal' : '') + '" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(dname) + ' · 공급사별 비교 열기">' +
       '<div class="cc-top">' +
         '<span class="cat">' + esc(item.cat || '기타') + '</span>' +
         '<span class="temp ' + tempClass(s.temp) + '">' + esc(s.temp) + '</span>' +
@@ -6179,6 +6494,7 @@
       '</div>' +
       '<div class="cc-name">' + esc(dname) + '</div>' +
       (bits.length ? '<div class="cc-spec">' + esc(bits.join(' · ')) + '</div>' : '') +
+      (dealQ && dealNote ? '<div><span class="cc-deal">' + esc(dealNote) + '</span></div>' : '') +
       '<div class="cc-foot">' +
         priceHtml +
         '<span class="cc-sup">' + esc(supTxt) +
@@ -6208,6 +6524,13 @@
     Object.keys(cnt).forEach(function(k){ total += cnt[k]; });
     Array.prototype.forEach.call(btns, function(b){
       var c = b.getAttribute('data-cat');
+      if(c === '__deal'){
+        var dealN = Object.keys(dealItemIds()).length;
+        b.style.display = '';
+        b.className = 'tchip dealchip' + (dealN ? ' has' : '');
+        b.innerHTML = '🔥 임박·특가 <b class="catn">' + dealN + '</b>';
+        return;
+      }
       if(c === '전체'){
         b.style.display = '';
         b.innerHTML = '전체 <b class="catn">' + total + '</b>';
@@ -6217,7 +6540,7 @@
       b.style.display = n ? '' : 'none';
       b.innerHTML = esc(c) + ' <b class="catn">' + n + '</b>';
     });
-    if(state.cat !== '전체' && !cnt[state.cat]){
+    if(state.cat !== '전체' && state.cat !== '__deal' && !cnt[state.cat]){
       state.cat = '전체';
       Array.prototype.forEach.call(btns, function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === '전체')); });
     }
@@ -6225,10 +6548,13 @@
 
   function renderBuyer(){
     paintCatChips();
+    paintDealStrip();
     var list = document.getElementById('list');
     var items = filteredItems();
     if(!items.length){
-      list.innerHTML = '<div class="empty">조건에 맞는 품목이 없어요.<br>카테고리·온도 필터나 검색어를 바꿔 보세요.</div>';
+      list.innerHTML = (state.cat === '__deal')
+        ? '<div class="empty">🔥 지금은 표시할 <b>임박·특가</b> 상품이 없어요.<br>제조사·공급사가 소비기한 임박 · 재고 정리 · 행사 특가 상품을 등록하면<br>이곳과 메인 상단에 먼저 보여요.</div>'
+        : '<div class="empty">조건에 맞는 품목이 없어요.<br>카테고리·온도 필터나 검색어를 바꿔 보세요.</div>';
     }else{
       list.innerHTML = items.map(function(it, i){ return itemHTML(it, i); }).join('');
     }
@@ -6315,7 +6641,7 @@
 
     var badges = '';
     if(isLow) badges += '<span class="badge">최저가</span>';
-    badges += srcBadge(q) + expChip(q) + dpBadge(q);
+    badges += dealBadge(q) + srcBadge(q) + expChip(q) + dpBadge(q);
     if(below) badges += '<span class="chip warn">최소 ' + moq + esc(unit) + '부터 주문</span>';
 
     var buySub = '';
@@ -6354,13 +6680,14 @@
       detail += '<div class="qc-row">여러 개 묶음 사입은 ' + qty + esc(unit) + ' 기준 개당 <b>' + BY(b.per) + '원</b></div>';
     }
 
-    return '<div class="qcmp' + (isLow ? ' low' : '') + (expK === 'clear' ? ' clearance' : '') + '" data-quote="' + q.id + '">' +
+    return '<div class="qcmp' + (isLow ? ' low' : '') + (expK === 'clear' ? ' clearance' : '') + (isDealOf(q) ? ' is-deal' : '') + '" data-quote="' + q.id + '">' +
       '<div class="qc-head">' +
         '<span class="q-sup">' + labelFor(q, qi) + '</span>' +
         '<span class="q-anon">(업체명 비공개)</span>' +
         (q.brand ? '<span class="q-brand" title="브랜드·제조사">' + esc(q.brand) + '</span>' : '') +
         badges +
       '</div>' +
+      dealLineHTML(q) +
       '<div class="qc-pair">' + buyCell + conCell + '</div>' +
       logiChipsHTML(q, unit) +
       detail +
@@ -6383,7 +6710,9 @@
       return '<div class="qempty">아직 올라온 견적이 없어요.<br>납품처가 견적을 등록하면 여기에서 바로 비교할 수 있습니다.</div>';
     }
     if(!vis.length){
-      var why = (state.trust === 'nocaut')
+      var why = (state.cat === '__deal')
+        ? '<b>🔥 임박·특가</b>로 지정된 견적 중 지금 필터에 맞는 견적이 없어요.<br>위에서 필터를 바꾸거나 <b>전체</b>를 눌러 보세요.'
+        : (state.trust === 'nocaut')
         ? '<b>CS 주의</b> 공급사를 제외해서 남는 견적이 없어요.<br>위에서 <b>구매평 전체</b>를 눌러 보세요.'
         : (state.pay === 'credit')
           ? '<b>주·월결제 승인</b> 공급사만 보여서 남는 견적이 없어요.<br>위에서 <b>결제 전체</b>를 눌러 보세요.'
@@ -6477,6 +6806,7 @@
       : state.quotes.filter(function(q){ return q.real === true; });
     var af = state.adminFilter || 'all';
     var qsrc = allApr.filter(function(q){
+      if(af === 'deal') return isDealOf(q);
       if(af === 'real') return q.real === true;
       if(af === 'sample') return q.real !== true;
       return true;
@@ -6491,6 +6821,7 @@
         var lab = q.supplierAnon || labelFor(q, i);
         var tags = (isAnonName(q) ? '' : '<span class="chip">' + esc(lab) + '</span>') + srcBadge(q);
         tags += (q.real === true) ? '<span class="chip">공개 중</span>' : '<span class="chip warn">숨김 · 샘플</span>';
+        if(isDealOf(q)) tags += dealBadge(q) + (q.dealNote ? '<span class="chip deal">' + esc(q.dealNote) + '</span>' : '');
         if(e.key === 'clear') tags += '<span class="exp clear">임박 특가</span>';
         else if(e.key === 'short') tags += '<span class="exp short">3개월 이내</span>';
         else if(e.key === 'unknown') tags += '<span class="chip">소비기한 미확인</span>';
@@ -6511,11 +6842,16 @@
               tierRanges(q) + '<br>' +
               '결제 ' + esc(paySummary(payOf(q))) + '<br>' +
               '소비기한 ' + esc(e.date || expName(e.key)) + (e.days !== null ? ' (D-' + e.days + ')' : '') +
+              (isDealOf(q) ? '<br>🔥 임박·특가 · ' + esc(DEAL_TYPES[dealTypeOf(q)].label) + (q.dealUntil ? ' · ' + esc(String(q.dealUntil).slice(0,10)) + '까지' : '') + (q.dealNote ? ' · ' + esc(q.dealNote) : '') : '') +
               (q.note ? '<br>' + esc(q.note) : '') +
             '</div>' +
           '</div>' +
           '<div class="arow-btns">' +
             '<button type="button" class="mg-btn" data-merge="' + esc(q.id) + '">⇄ 다른 품목에 병합</button>' +
+            (isDealOf(q)
+              ? '<button type="button" class="deal-btn on" data-deal-off="' + esc(q.id) + '">🔥 특가 해제</button>' +
+                '<button type="button" class="deal-btn" data-deal-edit="' + esc(q.id) + '">✏️ 특가 편집</button>'
+              : '<button type="button" class="deal-btn" data-deal-edit="' + esc(q.id) + '">🔥 특가 지정</button>') +
             '<button type="button" class="del" data-del="' + esc(q.id) + '">삭제</button>' +
           '</div>' +
         '</div>';
@@ -7280,6 +7616,101 @@
       });
   }
 
+  /* ───────── 관리자: 🔥 임박·특가 지정/해제 모달 ─────────
+     제조사 메일 회신이 오면 관리자가 5초 만에 상단 배너에 올리고 내린다. */
+  var dealCtx = null;
+  function adminQuoteById(qid){
+    var pool = (dbIsAdmin() && DB.adminQuotes) ? DB.adminQuotes : [];
+    return pool.filter(function(x){ return x.id === qid; })[0] || null;
+  }
+  function openDealModal(qid){
+    if(!dbIsAdmin() || !DB.adminQuotes){ toast('관리자 로그인이 필요합니다'); return; }
+    var q = adminQuoteById(qid);
+    if(!q){ toast('견적을 찾을 수 없습니다'); return; }
+    dealCtx = {qid:qid};
+    paintDealModal();
+    var w = document.getElementById('dealWrap'); if(w) w.hidden = false;
+  }
+  function closeDealModal(){
+    var w = document.getElementById('dealWrap'); if(w) w.hidden = true;
+    dealCtx = null;
+  }
+  function paintDealModal(){
+    var host = document.getElementById('dealBody');
+    if(!host || !dealCtx) return;
+    var q = adminQuoteById(dealCtx.qid);
+    if(!q) return;
+    var it = state.items.filter(function(x){ return x.id === q.itemId; })[0];
+    var e = expOf(q);
+    var isDeal = isDealOf(q);
+    var type = isDeal ? dealTypeOf(q) : ((e.key === 'clear' || e.key === 'short') ? 'expiring' : 'promo');
+    var until = (isDeal ? q.dealUntil : '') || q.expDate || '';
+    var note = isDeal ? (q.dealNote || '') : '';
+    var price = q.unit ? ('사입 ' + won(q.unit)) : (q.cUnit ? ('위탁 ' + won(q.cUnit)) : '가격 미입력');
+    var opts = Object.keys(DEAL_TYPES).map(function(k){
+      return '<option value="' + k + '"' + (k === type ? ' selected' : '') + '>' + DEAL_TYPES[k].icon + ' ' + esc(DEAL_TYPES[k].label) + '</option>';
+    }).join('');
+    host.innerHTML =
+      '<div class="mg-src">' +
+        '<div class="mg-src-t">🔥 임박·특가 · ' + esc(q.id) + ' <span class="chip">' + (isDeal ? '지정됨' : '미지정') + '</span></div>' +
+        '<div class="mg-src-n">' + esc(it ? dispName(it) : q.itemId) + '</div>' +
+        '<div class="mg-src-m">공급사 ' + esc(q.supplier || '-') + (q.supplierAnon ? ' (' + esc(q.supplierAnon) + ')' : '') + ' · ' + esc(price) +
+          ' · 소비기한 ' + esc(e.date || expName(e.key)) + (e.days !== null ? ' (D-' + e.days + ')' : '') + '</div>' +
+      '</div>' +
+      '<div class="dl-field"><label for="dlType">특가 유형</label><select id="dlType">' + opts + '</select></div>' +
+      '<div class="dl-field"><label for="dlUntil">소비기한 · 마감일 <span>D-day 자동 계산</span></label><input type="date" id="dlUntil" value="' + esc(String(until).slice(0,10)) + '"></div>' +
+      '<div class="dl-field"><label for="dlNote">한 줄 특가 문구</label><input type="text" id="dlNote" maxlength="60" placeholder="예: 한정 50박스 · 정상가 대비 35%↓" value="' + esc(note) + '"></div>' +
+      '<div class="dl-act">' +
+        '<button type="button" class="dl-save" id="dlSave">🔥 임박·특가 지정 저장</button>' +
+        (isDeal ? '<button type="button" class="dl-off" id="dlOff">해제</button>' : '') +
+      '</div>' +
+      '<div class="msg" id="dealMsg"></div>';
+  }
+  function saveDeal(off){
+    if(!dealCtx) return;
+    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    var qid = dealCtx.qid;
+    var patch;
+    if(off){
+      patch = {is_deal:false, deal_type:null, deal_until:null, deal_note:null};
+    }else{
+      var type = (document.getElementById('dlType') || {}).value || 'expiring';
+      var until = ((document.getElementById('dlUntil') || {}).value || '').trim();
+      var note = ((document.getElementById('dlNote') || {}).value || '').trim();
+      patch = {is_deal:true, deal_type:type, deal_until:until || null, deal_note:note || null};
+    }
+    var btns = [document.getElementById('dlSave'), document.getElementById('dlOff')];
+    btns.forEach(function(b){ if(b) b.disabled = true; });
+    var msg = document.getElementById('dealMsg');
+    if(msg){ msg.className = 'msg'; msg.textContent = '저장 중…'; }
+    DB.client.from('quotes').update(patch).eq('id', qid)
+      .then(function(res){
+        if(res && res.error) throw res.error;
+        dbSignal();
+        return refreshFromDb();
+      })
+      .then(function(){
+        toast(off ? '🔥 임박·특가를 해제했습니다 · 메인 상단에서 내려갑니다' : '🔥 임박·특가로 지정했습니다 · 메인 상단 배너에 바로 노출됩니다');
+        closeDealModal();
+      })
+      .catch(function(err){
+        var em = (err && err.message ? err.message : String(err));
+        if(/column|schema cache/i.test(em)) em += ' — 임박·특가 SQL(20261220_clearance_deals.sql) 적용 여부를 확인해 주세요.';
+        btns.forEach(function(b){ if(b) b.disabled = false; });
+        if(msg){ msg.className = 'msg err'; msg.textContent = '저장 실패: ' + em; }
+      });
+  }
+  function quickDealOff(btn){
+    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    var qid = btn.getAttribute('data-deal-off');
+    if(!qid) return;
+    btn.disabled = true;
+    DB.client.from('quotes').update({is_deal:false, deal_type:null, deal_until:null, deal_note:null}).eq('id', qid)
+      .then(function(res){ if(res && res.error) throw res.error; dbSignal(); return refreshFromDb(); })
+      .then(function(){ toast('🔥 임박·특가를 해제했습니다 · 메인 상단에서 내려갑니다'); })
+      .catch(function(err){ btn.disabled = false; toast('해제 실패: ' + (err && err.message ? err.message : err)); });
+  }
+
   /* ───────── 견적 등록 폼 ───────── */
   function addTierRow(min, type, value, box){
     var host = document.getElementById('tierRows');
@@ -7430,7 +7861,38 @@
         '<div class="prow"><span>결제 조건</span><span>' + esc(payTxt) + '</span></div>' +
       '</div>';
     }
+    var __fdeal = document.getElementById('fDeal');
+    if(__fdeal && __fdeal.checked){
+      var dty = (document.getElementById('fDealType') || {}).value || 'expiring';
+      var dtu = (document.getElementById('fDealUntil') || {}).value || '';
+      var dno = ((document.getElementById('fDealNote') || {}).value || '').trim();
+      var ddays = dtu ? dealDaysFromDate(dtu) : null;
+      html += '<div class="pbox pb-deal"><div class="ptitle">🔥 임박·특가 배너에 이렇게 표시됩니다</div>' +
+        '<div class="prow"><span>유형 배지</span><b>' + DEAL_TYPES[dty].icon + ' ' + esc(DEAL_TYPES[dty].badge) + (ddays !== null ? ' ' + (ddays >= 0 ? 'D-' + ddays : '마감') : '') + '</b></div>' +
+        (dtu ? '<div class="prow"><span>마감·소비기한</span><b>' + esc(dtu) + '</b></div>' : '') +
+        (dno ? '<div class="prow"><span>한 줄 문구</span><span>' + esc(dno) + '</span></div>' : '') +
+        '<div class="prow"><span>노출</span><span>관리자 승인 후 메인 상단 🔥 임박·특가 배너 · 카테고리 칩</span></div>' +
+      '</div>';
+    }
     host.innerHTML = html || '<div class="prow hint">2단계에서 개당 공급가(묶음 사입)나 위탁가(직배송) 중 하나를 넣으면 구매처 화면에 보일 가격이 여기에 미리 나옵니다.</div>';
+  }
+
+  /* 견적 등록 폼 · 🔥 임박·특가 입력값 읽기/초기화 */
+  function collectDealForm(){
+    var on = !!(document.getElementById('fDeal') && document.getElementById('fDeal').checked);
+    return {
+      isDeal: on,
+      dealType: on ? (((document.getElementById('fDealType') || {}).value) || 'expiring') : '',
+      dealUntil: on ? (((document.getElementById('fDealUntil') || {}).value) || '') : '',
+      dealNote: on ? (((document.getElementById('fDealNote') || {}).value || '').trim()) : ''
+    };
+  }
+  function resetDealForm(){
+    var c = document.getElementById('fDeal'); if(c) c.checked = false;
+    var w = document.getElementById('fDealWrap'); if(w) w.hidden = true;
+    var t = document.getElementById('fDealType'); if(t) t.value = 'expiring';
+    var u = document.getElementById('fDealUntil'); if(u) u.value = '';
+    var n = document.getElementById('fDealNote'); if(n) n.value = '';
   }
 
   function fillItemSelect(){
@@ -7480,6 +7942,7 @@
     var note = document.getElementById('fNote').value.trim();
     var expSel = document.getElementById('fExp').value;
     var expDateVal = document.getElementById('fExpDate').value;
+    var dealForm = collectDealForm();
     var detailSel = document.getElementById('fDetail') ? document.getElementById('fDetail').value : '';
     var tiers = collectTiers();
     var cUnit = parseInt(document.getElementById('fCUnit').value, 10) || 0;
@@ -7541,6 +8004,7 @@
       pay: pay,
       detailPage: (detailSel === '제공' || detailSel === '미제공') ? detailSel : '확인 필요',
       brand: brand, status: 'pending',
+      isDeal: dealForm.isDeal, dealType: dealForm.dealType, dealUntil: dealForm.dealUntil, dealNote: dealForm.dealNote,
       boxQty: boxQty > 0 ? boxQty : null, palletBoxes: palletBoxes > 0 ? palletBoxes : null,
       consignMaxPerBox: consignMax > 0 ? consignMax : null,
       note: finalNote, added: todayStr, mine: true
@@ -7573,6 +8037,7 @@
           });
           document.getElementById('fExp').value = 'normal';
           document.getElementById('fExpDateWrap').hidden = true;
+          resetDealForm();
           if(document.getElementById('fDetail')) document.getElementById('fDetail').value = '확인 필요';
           PAY_ORDER.forEach(function(c){ document.getElementById(PAY_INPUT[c]).checked = (c === 'pre' || c === 'card'); });
           document.getElementById('tierRows').innerHTML = '';
@@ -7605,6 +8070,7 @@
     });
     document.getElementById('fExp').value = 'normal';
     document.getElementById('fExpDateWrap').hidden = true;
+    resetDealForm();
     if(document.getElementById('fDetail')) document.getElementById('fDetail').value = '확인 필요';
     document.getElementById('fUnit').value = '';
     PAY_ORDER.forEach(function(c){
@@ -8501,12 +8967,36 @@
     document.getElementById('catFilter').addEventListener('click', function(e){
       var b = e.target.closest('button[data-cat]');
       if(!b) return;
-      state.cat = b.getAttribute('data-cat');
-      document.querySelectorAll('#catFilter button').forEach(function(x){
-        x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === state.cat));
-      });
+      setCatFilter(b.getAttribute('data-cat'));
       renderBuyer();
       if(cmpCtx) paintCompare();
+    });
+
+    /* 🔥 임박·특가 상단 배너: 카드 클릭 → 특가 필터 + 해당 품목 비교 모달 / 전체 보기 → 특가 필터 / 0건 1줄 안내 링크 */
+    var dealStripEl = document.getElementById('dealStrip');
+    if(dealStripEl) dealStripEl.addEventListener('click', function(e){
+      if(e.target.closest('#dealSeeAll')){
+        setCatFilter('__deal');
+        renderBuyer();
+        var l = document.getElementById('list');
+        if(l && l.scrollIntoView) l.scrollIntoView({behavior:'smooth', block:'start'});
+        return;
+      }
+      var card = e.target.closest('[data-deal-open]');
+      if(card){
+        setCatFilter('__deal');
+        renderBuyer();
+        openCompare(card.getAttribute('data-deal-open'));
+      }
+    });
+    var dealIdleEl = document.getElementById('dealIdle');
+    if(dealIdleEl) dealIdleEl.addEventListener('click', function(e){
+      if(!e.target.closest('#dealSupplierLink')) return;
+      applyRole('supplier', true);
+      setView('supplier');
+      var dbx = document.getElementById('fDealBox');
+      if(dbx && dbx.scrollIntoView) dbx.scrollIntoView({behavior:'smooth', block:'center'});
+      toast('납품처 모드로 바꿨어요 · 견적 등록 2단계에서 🔥 임박·특가를 켤 수 있습니다');
     });
 
     document.getElementById('tempFilter').addEventListener('click', function(e){
@@ -8580,6 +9070,19 @@
 
     document.getElementById('fExp').addEventListener('change', function(){
       document.getElementById('fExpDateWrap').hidden = (this.value !== 'clear');
+    });
+
+    /* 🔥 임박·특가 / 행사 상품으로 올리기 체크 → 유형·마감일·한 줄 문구 입력 보이기 */
+    var fDealEl = document.getElementById('fDeal');
+    if(fDealEl) fDealEl.addEventListener('change', function(){
+      var w = document.getElementById('fDealWrap');
+      if(w) w.hidden = !this.checked;
+      if(this.checked){
+        var du = document.getElementById('fDealUntil');
+        var ed = document.getElementById('fExpDate');
+        if(du && !du.value && ed && ed.value) du.value = ed.value;
+      }
+      updatePreview();
     });
 
     /* 품목 카드: 찜 버튼을 뺀 곳을 누르면 공급사 비교 모달이 열린다 */
@@ -8754,6 +9257,13 @@
       if(!__le) return;
       __le.addEventListener('input', updatePreview);
       __le.addEventListener('change', updatePreview);
+    });
+
+    ['fDealType','fDealUntil','fDealNote'].forEach(function(id){
+      var __dl = document.getElementById(id);
+      if(!__dl) return;
+      __dl.addEventListener('input', updatePreview);
+      __dl.addEventListener('change', updatePreview);
     });
 
     PAY_ORDER.forEach(function(c){
