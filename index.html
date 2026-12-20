@@ -1409,6 +1409,7 @@
       <div class="tchips" id="sortBar">
         <span class="sortlabel">정렬</span>
         <button type="button" class="tchip" data-sort="price" aria-pressed="true">최저가순</button>
+        <button type="button" class="tchip" data-sort="purchase" aria-pressed="false" title="거래 연결 요청 많은 순 · 같으면 최저가순">구매 많은 순</button>
         <button type="button" class="tchip" data-sort="fast" aria-pressed="false">빠른 도착순</button>
         <button type="button" class="tchip" data-sort="trust" aria-pressed="false">구매평순</button>
       </div>
@@ -4940,6 +4941,7 @@
       brand:r.brand || '', status:r.status || 'approved',
       boxQty:toPosInt(r.box_qty), palletBoxes:toPosInt(r.pallet_boxes), consignMaxPerBox:toPosInt(r.consign_max_per_box),
       sample:!!r.sample, real:!!r.real,
+      purchaseCount:Math.max(0, parseInt(r.purchase_count, 10) || 0), purchaseQty:Math.max(0, parseInt(r.purchase_qty, 10) || 0),
       isDeal:!!r.is_deal, dealType:r.deal_type || '', dealUntil:r.deal_until || '', dealNote:r.deal_note || '',
       mine:!!(DB.profile && DB.profile.role === 'supplier' && r.supplier_id === DB.supplierId)
     };
@@ -5932,6 +5934,18 @@
     });
     return {r:r, ot:ot};
   }
+  /* 실제 거래(취소 제외 주문/거래 연결 요청) 집계 — quotes_public.purchase_count·purchase_qty 합계 */
+  function purchaseOf(q){
+    return {c:Math.max(0, (q && q.purchaseCount) || 0), q:Math.max(0, (q && q.purchaseQty) || 0)};
+  }
+  function bestPurchaseOf(item){
+    var c = 0, qty = 0;
+    visibleQuotes(item).forEach(function(q){
+      var p = purchaseOf(q);
+      c += p.c; qty += p.q;
+    });
+    return {c:c, q:qty};
+  }
   function sortQuotes(qs, qty){
     var arr = qs.slice();
     function priceOf(q){ var v = valFor(q, qty); return v === null ? Infinity : v; }
@@ -5939,6 +5953,13 @@
       arr.sort(function(a, b){
         var d = leadOf(a).days - leadOf(b).days;
         if(d) return d;
+        return priceOf(a) - priceOf(b);
+      });
+    }else if(state.sort === 'purchase'){
+      arr.sort(function(a, b){
+        var pa = purchaseOf(a), pb = purchaseOf(b);
+        if(pa.c !== pb.c) return pb.c - pa.c;
+        if(pa.q !== pb.q) return pb.q - pa.q;
         return priceOf(a) - priceOf(b);
       });
     }else if(state.sort === 'trust'){
@@ -6399,12 +6420,16 @@
     state.items.forEach(function(it, i){ idx[it.id] = i; });
     var key = {};
     arr.forEach(function(it){
-      key[it.id] = {p:bestPriceOf(it), l:minLeadOf(it), t:bestTrustOf(it)};
+      key[it.id] = {p:bestPriceOf(it), l:minLeadOf(it), t:bestTrustOf(it), b:bestPurchaseOf(it)};
     });
     arr.sort(function(a, b){
       var ca = catRank(a), cb = catRank(b);
       if(ca !== cb) return ca - cb;
       var ka = key[a.id], kb = key[b.id];
+      if(state.sort === 'purchase'){
+        if(ka.b.c !== kb.b.c) return kb.b.c - ka.b.c;
+        if(ka.b.q !== kb.b.q) return kb.b.q - ka.b.q;
+      }
       if(state.sort === 'fast' && ka.l !== kb.l) return ka.l - kb.l;
       if(state.sort === 'trust'){
         if(ka.t.r !== kb.t.r) return kb.t.r - ka.t.r;
@@ -6627,7 +6652,7 @@
   }
 
   function cmpSortHTML(){
-    var opts = [['price', '최저가순'], ['fast', '빠른 도착순'], ['trust', '구매평순']];
+    var opts = [['price', '최저가순'], ['purchase', '구매 많은 순'], ['fast', '빠른 도착순'], ['trust', '구매평순']];
     return '<div class="cmp-sort" role="group" aria-label="공급사 정렬">' +
       '<span class="sortlabel">정렬</span>' +
       opts.map(function(x){
@@ -8911,7 +8936,7 @@
     });
   }
   function setSort(v){
-    if(v !== 'price' && v !== 'fast' && v !== 'trust') return;
+    if(v !== 'price' && v !== 'purchase' && v !== 'fast' && v !== 'trust') return;
     state.sort = v;
     paintSortButtons();
     renderBuyer();
