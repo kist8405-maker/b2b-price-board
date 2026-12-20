@@ -1273,6 +1273,16 @@
     .ds-title span{font-size:9.5px}
     .dealcard{width:158px}
   }
+  /* ── 공식 문의 푸터 (2026-12-20) ── */
+  .site-foot{
+    max-width:1100px; margin:0 auto; padding:14px 14px calc(18px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);
+    text-align:center; font-size:11px; color:var(--ink3); line-height:1.75;
+  }
+  .site-foot b{color:var(--ink2);font-weight:800}
+  .site-foot a{color:var(--emerald-ink);font-weight:800;text-decoration:none;border-bottom:1px solid var(--emerald);word-break:break-all}
+  .site-foot a:hover{opacity:.8}
+  body.has-cart .site-foot{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -1767,6 +1777,11 @@
     <div id="adminList"></div>
   </section>
 </main>
+
+<footer class="site-foot" aria-label="쌀수록 문의">
+  <b>쌀수록.</b> — 가격의 마침표 · B2B 식자재 단가 비교<br>
+  문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a>
+</footer>
 
 <div class="cartbar" id="cartBar" hidden>
   <div class="cb-l">
