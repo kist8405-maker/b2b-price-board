@@ -43,12 +43,13 @@
   .hero h1{margin:0;font-size:19px;line-height:1.32;letter-spacing:-.03em}
   .hero h1 em{font-style:normal;color:var(--emerald-d)}
   .hero p.lead{margin:7px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.6}
+  .hero p.lead b{color:var(--ink)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
   .chip{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:var(--emerald-bg);border:1px solid #BFE8D7;color:var(--emerald-d);font-size:11px;font-weight:800;line-height:1.3}
   .chip.w{background:#fff;border-color:var(--line);color:var(--ink2)}
   /* section */
   .sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
-  .sec-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .sec-h{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
   .sec-h .n{width:20px;height:20px;flex:none;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
   .sec-h h2{margin:0;font-size:14px;letter-spacing:-.02em}
   .sec-h .opt{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ink3)}
@@ -67,7 +68,7 @@
   input:focus,textarea:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,.13)}
   input::placeholder,textarea::placeholder{color:#AEB9C7;font-size:12.5px}
   .fld-err{border-color:#DC2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.1)!important}
-  .err-tx{display:none;margin-top:4px;font-size:11px;font-weight:700;color:#DC2626}
+  .err-tx{display:none;margin-top:5px;font-size:11px;font-weight:700;color:#DC2626;line-height:1.5}
   .err-tx.on{display:block}
   /* radio / choice */
   .opts{display:flex;flex-wrap:wrap;gap:6px}
@@ -76,11 +77,65 @@
   .opts input:checked + span{color:var(--emerald-d)}
   .opts label:has(input:checked){border-color:var(--emerald);background:var(--emerald-bg);color:var(--emerald-d)}
   .opts label:has(input:checked) span::before{content:'✓ '}
+  /* drop zone */
+  .drop{position:relative;border:1.5px dashed #9CCFB9;background:#F3FBF7;border-radius:14px;padding:18px 12px 16px;text-align:center;cursor:pointer;transition:.15s;overflow:hidden}
+  .drop.over{border-color:var(--emerald);background:var(--emerald-bg);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .drop:focus-within{box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+  .drop-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+  .drop-ic{font-size:22px;line-height:1}
+  .drop-t{margin-top:6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .drop-t em{font-style:normal;color:var(--emerald-d)}
+  .drop-s{margin-top:4px;font-size:11.5px;color:var(--ink2);line-height:1.6}
+  .drop-s b{color:var(--emerald-d)}
+  .drop-s .cap{color:var(--ink3);font-size:11px}
+  .under-drop{margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.6;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  .under-drop a{color:var(--emerald-d);font-weight:800;text-decoration:none;border-bottom:1px solid #A7F3D0}
+  .note-ok{margin-top:7px;font-size:11.5px;color:var(--ink2);line-height:1.55;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:7px 10px}
+  .note-ok b{color:var(--ink)}
+  /* file list */
+  .filelist{list-style:none;margin:8px 0 0;padding:0}
+  .filelist li{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 8px;margin-top:5px;font-size:12px}
+  .fi-x{flex:none;display:inline-block;min-width:38px;text-align:center;padding:2px 5px;border-radius:6px;background:#EAF7F1;color:var(--emerald-d);font-size:9.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+  .fi-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--ink)}
+  .fi-s{flex:none;color:var(--ink3);font-size:10.5px;font-weight:700}
+  .fi-del{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:inherit;font-size:12px;font-weight:800;cursor:pointer;line-height:1}
+  .fi-del:active{transform:scale(.95)}
+  .file-count{margin-top:5px;font-size:10.5px;color:var(--ink3);font-weight:700}
+  /* optional accordion */
+  details.optsec{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  details.optsec > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px;font-size:13px;font-weight:800;letter-spacing:-.01em;user-select:none}
+  details.optsec > summary::-webkit-details-marker{display:none}
+  details.optsec > summary:focus-visible{outline:2px solid var(--emerald);outline-offset:-2px}
+  .obadge{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--amber-bg);color:var(--amber);font-size:10.5px;font-weight:800;flex:none;white-space:nowrap}
+  .obadge.g{background:var(--emerald-bg);color:var(--emerald-d);border:1px solid #BFE8D7}
+  .sum-t{font-size:13px;font-weight:800;color:var(--ink)}
+  .sum-sub{font-weight:600;font-size:11px;color:var(--ink3);flex:1;min-width:140px;line-height:1.45}
+  .sum-arrow{flex:none;font-size:11px;color:var(--ink3);font-weight:800}
+  details.optsec[open] .sum-arrow{color:var(--emerald-d)}
+  .opt-body{padding:2px 14px 16px;border-top:1px dashed var(--line2)}
+  .ogroup{margin-top:14px}
+  .ogroup:first-child{margin-top:10px}
+  .ogroup-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--navy);letter-spacing:-.01em;margin-bottom:8px}
+  .ogroup-h::before{content:'';width:4px;height:12px;border-radius:2px;background:var(--emerald);flex:none}
   /* guide box */
-  .guide{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:11px 12px;margin:2px 0 12px;font-size:11.5px;color:var(--ink2);line-height:1.7}
+  .guide{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:11px 12px;margin:2px 0 10px;font-size:11.5px;color:var(--ink2);line-height:1.7}
   .guide b{color:var(--ink)}
   .guide .cols{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-top:6px;line-height:1.75;word-break:break-all}
   .guide a{color:var(--emerald-d);font-weight:800;text-decoration:none;border-bottom:1px solid #A7F3D0}
+  /* docs tiles */
+  .docs{display:grid;grid-template-columns:1fr;gap:8px}
+  .doc-tile{position:relative;display:flex;align-items:center;gap:9px;border:1px dashed #B8C4D4;border-radius:12px;padding:10px 11px;background:#FAFBFD;cursor:pointer;overflow:hidden;transition:.15s}
+  .doc-tile.over,.doc-tile:focus-within{border-color:var(--emerald);background:var(--emerald-bg)}
+  .doc-tile:has(.drop-input:focus-visible){box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+  .doc-ic{font-size:19px;line-height:1;flex:none}
+  .doc-txt{flex:1;min-width:0;line-height:1.35}
+  .doc-txt b{display:block;font-size:12.5px;color:var(--ink);letter-spacing:-.01em}
+  .doc-txt span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600}
+  .doc-btn{flex:none;font-size:11px;font-weight:800;color:var(--emerald-d);background:#fff;border:1px solid #BFE8D7;border-radius:8px;padding:5px 9px}
+  .doc-chosen{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .doc-chosen .fi-n{font-weight:700}
+  .privacy-note{margin-top:8px;font-size:11px;color:var(--ink3);line-height:1.6}
+  .privacy-note b{color:var(--ink2)}
   /* submit */
   .submit-row{margin-top:14px}
   button.go{
@@ -98,6 +153,8 @@
   .done .ic{width:56px;height:56px;border-radius:50%;background:var(--emerald-bg);border:1px solid #BFE8D7;display:grid;place-items:center;margin:0 auto 12px;font-size:26px}
   .done h2{margin:0 0 6px;font-size:18px;letter-spacing:-.03em}
   .done p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.7}
+  .done p b{color:var(--ink)}
+  .done .dfiles{margin-top:7px;font-size:11.5px;color:var(--emerald-d);font-weight:800}
   .done .ref{display:inline-block;margin-top:10px;font-family:ui-monospace,monospace;font-size:12px;font-weight:800;color:var(--navy);background:#F1F5F9;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
   a.view{display:block;margin-top:16px;background:var(--navy);color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-size:14px;font-weight:800}
   a.view:active{transform:scale(.995)}
@@ -109,8 +166,11 @@
     .hero{padding:20px 18px}
     .hero h1{font-size:23px}
     .sec{padding:16px 18px}
+    .opt-body{padding:2px 18px 18px}
+    details.optsec > summary{padding:16px 18px}
     .grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
     .grid2 .f{margin-bottom:0}
+    .docs{grid-template-columns:1fr 1fr}
   }
 </style>
 </head>
@@ -127,131 +187,194 @@
 <div class="wrap">
   <div class="hero" id="heroBox">
     <h1>제조사·공급사 <em>무료 입점 신청</em></h1>
-    <p class="lead">30초면 끝납니다. 단가표만 주시면 저희가 익명 코드로 정리해 공개 단가판에 올려 드립니다.</p>
+    <p class="lead"><b>30초면 끝납니다.</b> 상호 · 이메일 · 담당자 <b>3칸</b>만 적고, <b>단가표 파일</b>을 그대로 올려 주세요. 나머지는 아시는 것만 채우시면 됩니다.</p>
     <div class="chips">
       <span class="chip">입점비·초기 중개수수료 0원</span>
       <span class="chip">공개 화면 상호 비공개(익명 코드)</span>
       <span class="chip">거래처와 직입금 연결</span>
-      <span class="chip w">계좌번호 수집 없음</span>
+      <span class="chip w">민감 서류 비공개 보관</span>
     </div>
   </div>
 
   <form id="joinForm" novalidate>
-    <!-- 1. 기본 정보 -->
-    <section class="sec">
-      <div class="sec-h"><span class="n">1</span><h2>기본 정보</h2></div>
+    <!-- 1. 필수 영역: 3칸 + 단가표 파일 -->
+    <section class="sec" id="reqSec">
+      <div class="sec-h"><span class="n">1</span><h2>필수 3칸 + 단가표 파일</h2><span class="opt">30초 완료</span></div>
       <p class="hint">공개 단가판에는 업체명이 <b>익명(예: 공급사 A)</b>으로만 표시되어 기존 거래처에 노출되지 않습니다.</p>
+
       <div class="f">
-        <label for="company_name">상호명 (법인/사업자명)<span class="req">*</span></label>
+        <label for="company_name">상호 / 법인명<span class="req">*</span></label>
         <input type="text" id="company_name" name="company_name" autocomplete="organization" placeholder="예: 주식회사 ○○식품" maxlength="200">
         <div class="err-tx" id="e_company_name">상호명을 입력해 주세요.</div>
       </div>
       <div class="f">
-        <label for="brand">대표 브랜드명 <span class="sub">(없으면 '동일')</span></label>
-        <input type="text" id="brand" name="brand" placeholder="예: DH Foods" maxlength="200">
-      </div>
-      <div class="f">
-        <label>주요 취급 품목 · 카테고리 <span class="sub">(복수 선택)</span></label>
-        <div class="opts" id="catBox">
-          <label><input type="checkbox" value="수산물"><span>수산물</span></label>
-          <label><input type="checkbox" value="정육·축산"><span>정육·축산</span></label>
-          <label><input type="checkbox" value="농산물·청과"><span>농산물·청과</span></label>
-          <label><input type="checkbox" value="가공·간편식"><span>가공·간편식</span></label>
-          <label><input type="checkbox" value="소스·양념"><span>소스·양념</span></label>
-          <label><input type="checkbox" value="면·떡·분식"><span>면·떡·분식</span></label>
-          <label><input type="checkbox" value="냉동·튀김류"><span>냉동·튀김류</span></label>
-          <label><input type="checkbox" value="유제품·음료"><span>유제품·음료</span></label>
-          <label><input type="checkbox" value="쌀·곡물"><span>쌀·곡물</span></label>
-          <label><input type="checkbox" value="기타"><span>기타</span></label>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. 담당자 -->
-    <section class="sec">
-      <div class="sec-h"><span class="n">2</span><h2>담당자 연락처</h2><span class="opt">거래 연결·발주용</span></div>
-      <p class="hint">공개 화면에는 <b>절대 노출되지 않습니다.</b> 쌀수록. 운영팀이 거래 연결 요청이 올 때만 연락드립니다.</p>
-      <div class="f">
-        <label for="order_email">발주용 이메일 주소<span class="req">*</span></label>
+        <label for="order_email">발주용 이메일<span class="req">*</span></label>
         <input type="email" id="order_email" name="order_email" inputmode="email" autocomplete="email" placeholder="예: order@company.co.kr" maxlength="200">
         <div class="err-tx" id="e_order_email">이메일 형식을 확인해 주세요. (예: order@company.co.kr)</div>
       </div>
       <div class="f">
-        <label for="order_contact">발주 담당자 성함 / 직통 번호<span class="req">*</span></label>
+        <label for="order_contact">발주 담당자 / 연락처<span class="req">*</span></label>
         <input type="text" id="order_contact" name="order_contact" placeholder="예: 홍길동 / 010-0000-0000" maxlength="200">
         <div class="err-tx" id="e_order_contact">담당자 성함과 연락처를 입력해 주세요.</div>
       </div>
-      <div class="grid2">
-        <div class="f">
-          <label for="accounting_contact">회계·정산 담당자 <span class="sub">(같으면 '동일')</span></label>
-          <input type="text" id="accounting_contact" name="accounting_contact" placeholder="성함 / 연락처 / 계산서용 이메일" maxlength="300">
+
+      <div class="f">
+        <label for="price_file_input">단가표 파일 바로 올리기 <span class="sub">(xlsx · xls · csv · pdf · 사진)</span></label>
+        <div class="drop" id="priceDrop">
+          <div class="drop-ic" aria-hidden="true">📎</div>
+          <div class="drop-t">여기로 파일을 <em>끌어다 놓거나 눌러서</em> 첨부</div>
+          <div class="drop-s">xlsx · xls · csv · pdf · 사진 · 여러 개 한 번에<br><span class="cap">최대 10MB/파일 · 최대 5개</span></div>
+          <input type="file" class="drop-input" id="price_file_input" name="price_file_input"
+                 accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple aria-label="단가표 파일 첨부">
         </div>
-        <div class="f">
-          <label for="cs_contact">CS·클레임 담당자 <span class="sub">(파손·오배송)</span></label>
-          <input type="text" id="cs_contact" name="cs_contact" placeholder="성함 / 연락처" maxlength="300">
+        <div class="note-ok"><b>표준 양식 안 맞춰도 OK!</b> 가지고 계신 단가표 그대로 올리시면 저희가 정리해 등록합니다.</div>
+        <div class="under-drop">
+          <span>표준 양식이 필요하신 분만 →</span>
+          <a id="tplLink" href="/price-template.csv" download="쌀수록_표준단가표양식.csv">표준 단가표 양식 내려받기(CSV)</a>
         </div>
+        <ul class="filelist" id="priceFileList" aria-live="polite"></ul>
+        <div class="file-count" id="priceFileCount" hidden></div>
+        <div class="err-tx" id="e_price_files" role="alert"></div>
+      </div>
+
+      <div class="f">
+        <label for="price_list_url_or_text">단가표 링크 · 한 줄 메모 <span class="sub">(선택 — 파일 대신 링크만 남겨도 됩니다)</span></label>
+        <input type="text" id="price_list_url_or_text" name="price_list_url_or_text" maxlength="10000"
+               placeholder="예: 구글드라이브·네이버웍스 링크 / 또는 '대표 품목 3개는 아래와 같습니다' 한 줄">
       </div>
     </section>
 
-    <!-- 3. 거래·물류 -->
-    <section class="sec">
-      <div class="sec-h"><span class="n">3</span><h2>거래·물류 조건</h2><span class="opt">사입 / 위탁</span></div>
-      <p class="hint">사입은 <b>박스 입수·MOQ·파렛트 적재량</b>이, 위탁은 <b>개수별 택배비 구간·최대 합포장 입수량</b>이 비교의 핵심입니다.</p>
-      <div class="f">
-        <label>공급 가능한 거래 형태</label>
-        <div class="opts" id="supBox">
-          <label><input type="radio" name="supply_types" value="사입"><span>사입</span></label>
-          <label><input type="radio" name="supply_types" value="위탁(개별 택배)"><span>위탁(개별 택배)</span></label>
-          <label><input type="radio" name="supply_types" value="둘 다"><span>둘 다</span></label>
+    <!-- 2. 선택 영역 (기본 접힘) -->
+    <details class="optsec" id="optSec">
+      <summary>
+        <span class="obadge">선택 · 아시면 채워 주세요</span>
+        <span class="sum-t">추가 정보</span>
+        <span class="sum-sub">브랜드 · 카테고리 · 담당자 · 물류 조건 · 사업자등록증/통장사본</span>
+        <span class="sum-arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="opt-body">
+        <div class="ogroup">
+          <div class="ogroup-h">브랜드명 · 주요 카테고리</div>
+          <div class="f">
+            <label for="brand">대표 브랜드명 <span class="sub">(없으면 '동일')</span></label>
+            <input type="text" id="brand" name="brand" placeholder="예: DH Foods" maxlength="200">
+          </div>
+          <div class="f">
+            <label>주요 취급 품목 · 카테고리 <span class="sub">(복수 선택)</span></label>
+            <div class="opts" id="catBox">
+              <label><input type="checkbox" value="수산물"><span>수산물</span></label>
+              <label><input type="checkbox" value="정육·축산"><span>정육·축산</span></label>
+              <label><input type="checkbox" value="농산물·청과"><span>농산물·청과</span></label>
+              <label><input type="checkbox" value="가공·간편식"><span>가공·간편식</span></label>
+              <label><input type="checkbox" value="소스·양념"><span>소스·양념</span></label>
+              <label><input type="checkbox" value="면·떡·분식"><span>면·떡·분식</span></label>
+              <label><input type="checkbox" value="냉동·튀김류"><span>냉동·튀김류</span></label>
+              <label><input type="checkbox" value="유제품·음료"><span>유제품·음료</span></label>
+              <label><input type="checkbox" value="쌀·곡물"><span>쌀·곡물</span></label>
+              <label><input type="checkbox" value="기타"><span>기타</span></label>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="f">
-        <label for="logistics_info">물류 정보 <span class="sub">(사입 / 위탁)</span></label>
-        <textarea id="logistics_info" name="logistics_info" maxlength="5000" placeholder="사입: 박스 입수 24병/박스 · MOQ 1박스 · 파렛트당 60박스
+
+        <div class="ogroup">
+          <div class="ogroup-h">회계·정산 / CS·클레임 담당자</div>
+          <div class="grid2">
+            <div class="f">
+              <label for="accounting_contact">회계·정산 담당자 <span class="sub">(같으면 '동일')</span></label>
+              <input type="text" id="accounting_contact" name="accounting_contact" placeholder="성함 / 연락처 / 계산서용 이메일" maxlength="300">
+            </div>
+            <div class="f">
+              <label for="cs_contact">CS·클레임 담당자 <span class="sub">(파손·오배송)</span></label>
+              <input type="text" id="cs_contact" name="cs_contact" placeholder="성함 / 연락처" maxlength="300">
+            </div>
+          </div>
+        </div>
+
+        <div class="ogroup">
+          <div class="ogroup-h">거래 형태 · 물류 조건</div>
+          <p class="hint">사입은 <b>박스 입수·MOQ·파렛트 적재량</b>이, 위탁은 <b>개수별 택배비 구간·최대 합포장 입수량</b>이 비교의 핵심입니다.</p>
+          <div class="f">
+            <label>공급 가능한 거래 형태</label>
+            <div class="opts" id="supBox">
+              <label><input type="radio" name="supply_types" value="사입"><span>사입</span></label>
+              <label><input type="radio" name="supply_types" value="위탁(개별 택배)"><span>위탁(개별 택배)</span></label>
+              <label><input type="radio" name="supply_types" value="둘 다"><span>둘 다</span></label>
+            </div>
+          </div>
+          <div class="f">
+            <label for="logistics_info">물류 정보 <span class="sub">(사입 / 위탁)</span></label>
+            <textarea id="logistics_info" name="logistics_info" maxlength="5000" placeholder="사입: 박스 입수 24병/박스 · MOQ 1박스 · 파렛트당 60박스
 위탁: 1~2개 4,000원 / 3~5개 4,900원 / 6개 이상 6,900원 · 한 박스 최대 6개 합포장"></textarea>
-      </div>
-      <div class="f">
-        <label for="payment_shipping">출고·결제 조건</label>
-        <textarea id="payment_shipping" name="payment_shipping" maxlength="3000" placeholder="예: 평일 오후 2시 마감 · 익일 출고 · CJ대한통운 · 선결제(세금계산서) / 주결제 가능"></textarea>
-      </div>
-      <div class="f">
-        <label>상세페이지 이미지·링크 제공 여부</label>
-        <div class="opts" id="dpBox">
-          <label><input type="radio" name="detail_page_info" value="제공 가능(링크·파일 있음)"><span>제공 가능</span></label>
-          <label><input type="radio" name="detail_page_info" value="일부 품목만 가능"><span>일부 품목만</span></label>
-          <label><input type="radio" name="detail_page_info" value="미제공"><span>미제공</span></label>
+          </div>
+          <div class="f">
+            <label for="payment_shipping">출고마감 · 택배사 · 결제조건</label>
+            <textarea id="payment_shipping" name="payment_shipping" maxlength="3000" placeholder="예: 평일 오후 2시 마감 · 익일 출고 · CJ대한통운 · 선결제(세금계산서) / 주결제 가능"></textarea>
+          </div>
+          <div class="f">
+            <label>상세페이지 이미지·링크 제공 여부</label>
+            <div class="opts" id="dpBox">
+              <label><input type="radio" name="detail_page_info" value="제공 가능(링크·파일 있음)"><span>제공 가능</span></label>
+              <label><input type="radio" name="detail_page_info" value="일부 품목만 가능"><span>일부 품목만</span></label>
+              <label><input type="radio" name="detail_page_info" value="미제공"><span>미제공</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="ogroup" id="docsGroup">
+          <div class="ogroup-h">사업자등록증 · 통장사본 첨부 <span class="obadge g">선택 · 빠른 거래 연결용</span></div>
+          <p class="hint" style="margin-bottom:8px"><b>지금 안 올리셔도 입점 가능합니다.</b> 미리 올려 두시면 거래 성사 시 구매처 1곳에만 빠르게 전달하며, <b>비공개 저장소에서 관리자만 열람</b>합니다.</p>
+          <div class="docs">
+            <div>
+              <div class="doc-tile" id="bizTile">
+                <div class="doc-ic" aria-hidden="true">📄</div>
+                <div class="doc-txt"><b>사업자등록증</b><span>pdf · jpg · png · 최대 10MB</span></div>
+                <span class="doc-btn" aria-hidden="true">첨부</span>
+                <input type="file" class="drop-input" id="biz_license_input" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" aria-label="사업자등록증 첨부">
+              </div>
+              <div class="doc-chosen" id="bizChosen" hidden><span class="fi-x">PDF</span><span class="fi-n"></span><span class="fi-s"></span><button type="button" class="fi-del" id="bizClear" aria-label="사업자등록증 첨부 삭제">✕</button></div>
+            </div>
+            <div>
+              <div class="doc-tile" id="bankTile">
+                <div class="doc-ic" aria-hidden="true">🏦</div>
+                <div class="doc-txt"><b>통장사본</b><span>pdf · jpg · png · 최대 10MB</span></div>
+                <span class="doc-btn" aria-hidden="true">첨부</span>
+                <input type="file" class="drop-input" id="bank_copy_input" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" aria-label="통장사본 첨부">
+              </div>
+              <div class="doc-chosen" id="bankChosen" hidden><span class="fi-x">PDF</span><span class="fi-n"></span><span class="fi-s"></span><button type="button" class="fi-del" id="bankClear" aria-label="통장사본 첨부 삭제">✕</button></div>
+            </div>
+          </div>
+          <div class="err-tx" id="e_doc_files" role="alert"></div>
+          <div class="privacy-note">🔒 두 서류는 <b>비공개 저장소</b>에 보관되며 공개 화면에는 절대 표시되지 않습니다. 관리자만 5분짜리 임시 링크로 엽니다.</div>
+        </div>
+
+        <div class="ogroup">
+          <div class="ogroup-h">단가표 정리 기준 <span class="obadge g">참고</span></div>
+          <div class="guide">
+            <b>정확한 최저가 비교를 위해 이 항목으로 나눠 주시면 좋아요.</b>
+            <div class="cols">브랜드 / 제품명 / 용량·중량(예: 500g, 1kg, 300ml) / 원산지 / 보관온도 / 공급가(VAT 포함 여부) / 택배비·합포장 수량</div>
+            양식은 자유롭게 주셔도 됩니다 — 저희가 정리해 등록합니다.
+            <a href="/price-template.csv" download="쌀수록_표준단가표양식.csv">표준 단가표 양식 내려받기(CSV)</a>
+          </div>
+        </div>
+
+        <div class="ogroup">
+          <div class="ogroup-h">기타 문의</div>
+          <div class="f">
+            <label for="notes">남기실 말씀 <span class="sub">(소비기한 임박·행사 특가 안내 등)</span></label>
+            <textarea id="notes" name="notes" maxlength="3000" placeholder="예: 익명 코드(SR-○○)로 표시 희망 / 업소용 대용량 별도 견적 가능 / 샘플 발송 가능"></textarea>
+          </div>
         </div>
       </div>
-    </section>
+    </details>
 
-    <!-- 4. 단가표 -->
-    <section class="sec">
-      <div class="sec-h"><span class="n">4</span><h2>단가표</h2><span class="opt">링크 · 텍스트 모두 가능</span></div>
-      <div class="guide">
-        <b>정확한 최저가 비교를 위해 이 항목으로 나눠 주세요.</b>
-        <div class="cols">브랜드 / 제품명 / 용량·중량(예: 500g, 1kg, 300ml) / 원산지 / 보관온도 / 공급가(VAT 포함 여부) / 택배비·합포장 수량</div>
-        쓰시던 엑셀·PDF·이미지는 <b>링크</b>로 붙여 주시거나 <b>이메일로 보내 주셔도</b> 저희가 대신 등록해 드립니다.
-        <a id="tplLink" href="/price-template.csv" download="쌀수록_표준단가표양식.csv">표준 단가표 양식 내려받기(CSV)</a>
-      </div>
-      <div class="f">
-        <label for="price_list_url_or_text">단가표 링크 또는 주요 품목·단가</label>
-        <textarea id="price_list_url_or_text" name="price_list_url_or_text" maxlength="10000" placeholder="구글드라이브·네이버웍스·자사몰 링크를 붙여 주세요.
-또는 대표 품목 몇 개만 적어 주셔도 됩니다.
-예) DH Foods 떠이닌 새우소금 110g / 베트남 / 실온 / 3,190원(VAT 포함) / 24병 1박스 76,560원 무료배송"></textarea>
-      </div>
-      <div class="f">
-        <label for="notes">기타 전달 사항 · 문의</label>
-        <textarea id="notes" name="notes" maxlength="3000" placeholder="예: 익명 코드(SR-○○)로 표시 희망 / 업소용 대용량 별도 견적 가능 / 샘플 발송 가능"></textarea>
-      </div>
-      <div class="hp" aria-hidden="true">
-        <label for="hp_field">회사 홈페이지</label>
-        <input type="text" id="hp_field" name="hp_field" tabindex="-1" autocomplete="off">
-      </div>
-    </section>
+    <div class="hp" aria-hidden="true">
+      <label for="hp_field">회사 홈페이지</label>
+      <input type="text" id="hp_field" name="hp_field" tabindex="-1" autocomplete="off">
+    </div>
 
     <div class="submit-row">
       <button type="submit" class="go" id="goBtn">무료 입점 신청 접수하기</button>
-      <p class="agree">입점비·중개수수료 0원 · 계좌번호는 받지 않습니다.<br>접수 내용은 쌀수록. 운영팀만 확인합니다.</p>
+      <p class="agree">입점비·중개수수료 0원 · 입력하신 내용과 첨부파일은 쌀수록. 운영팀만 확인합니다.<br>단가표는 표준 양식에 맞추지 않으셔도 됩니다.</p>
       <div class="msg" id="formMsg" role="alert"></div>
     </div>
   </form>
@@ -260,6 +383,7 @@
     <div class="ic">✅</div>
     <h2>입점 신청이 접수됐습니다</h2>
     <p>쌀수록. 운영팀이 단가표를 확인한 뒤 <b>익명 코드</b>로 정리해 공개 단가판에 올려 드립니다.<br>보통 영업일 기준 1~2일 안에 발주용 이메일로 연락드립니다.</p>
+    <div class="dfiles" id="doneFiles"></div>
     <div class="ref" id="refNo">접수번호 —</div>
     <a class="view" href="https://ssalsurok.com/">쌀수록 단가판 바로 보기 →</a>
     <button type="button" class="again" id="againBtn">추가로 다른 브랜드 접수하기</button>
@@ -276,12 +400,60 @@
   "use strict";
   /* 쌀수록 Supabase (anon 공개키만 사용 · 보안은 RLS가 담당) */
   var SUPA = {url:"https://cskmfnjcafphbhgyqmaq.supabase.co", anon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNza21mbmpjYWZwaGJoZ3lxbWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzA5MjQsImV4cCI6MjExMzEwNjkyNH0.E2zeLHMLf2xJnyEhjXt5Jobkg-mPiH1G2YUTDCySIh8"};
+  var BUCKET = 'supplier-files';
+  var MAX_FILE = 10 * 1024 * 1024;   /* 10MB / 파일 */
+  var MAX_FILES = 5;
+  var ALLOWED = {xlsx:1, xls:1, csv:1, pdf:1, jpg:1, jpeg:1, png:1, webp:1, heic:1, heif:1};
+  var DOC_ALLOWED = {pdf:1, jpg:1, jpeg:1, png:1, webp:1, heic:1, heif:1};
+  /* 브라우저가 비어 있거나 octet-stream 으로 주는 경우를 대비해 확장자→MIME 를 우리가 정한다 */
+  var MIME = {
+    xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    xls:'application/vnd.ms-excel',
+    csv:'text/csv',
+    pdf:'application/pdf',
+    jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp',
+    heic:'image/heic', heif:'image/heif'
+  };
+
   var form = document.getElementById('joinForm');
   var goBtn = document.getElementById('goBtn');
   var msg = document.getElementById('formMsg');
   var doneBox = document.getElementById('doneBox');
   var hero = document.getElementById('heroBox');
+  var priceInput = document.getElementById('price_file_input');
+  var priceDrop = document.getElementById('priceDrop');
+  var priceListEl = document.getElementById('priceFileList');
+  var priceCountEl = document.getElementById('priceFileCount');
+  var priceErrEl = document.getElementById('e_price_files');
+  var docErrEl = document.getElementById('e_doc_files');
 
+  var priceFiles = [];      /* File[] */
+  var bizFile = null;       /* File|null */
+  var bankFile = null;      /* File|null */
+  var appUuid = uuid4();
+  var uploadMemo = {};      /* 재시도 시 이미 올라간 파일(같은 appUuid) 재사용 */
+
+  function uuid4(){
+    try{ if(window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID(); }catch(_){}
+    var b = new Uint8Array(16);
+    try{ if(window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b); }catch(_){}
+    for(var i=0;i<16;i++){ if(!b[i]) b[i] = Math.floor(Math.random()*256); }
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    var h = '';
+    for(var j=0;j<16;j++){ h += (b[j] < 16 ? '0' : '') + b[j].toString(16); }
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }
+  function extOf(name){ var p = String(name || '').split('.'); return p.length > 1 ? String(p.pop()).toLowerCase() : ''; }
+  function fmtSize(n){
+    if(n >= 1024*1024) return (Math.round(n/1024/1024*10)/10) + 'MB';
+    if(n >= 1024) return Math.round(n/1024) + 'KB';
+    return n + 'B';
+  }
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
   function val(id){ var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
   function setErr(id, on){
     var el = document.getElementById(id);
@@ -300,21 +472,132 @@
     return out.join(', ');
   }
   function showMsg(t){ msg.className = 'msg err'; msg.textContent = t; }
+  function showFileErr(t){ priceErrEl.textContent = t || ''; priceErrEl.classList.toggle('on', !!t); }
+  function showDocErr(t){ docErrEl.textContent = t || ''; docErrEl.classList.toggle('on', !!t); }
+
+  /* ── 단가표 파일 목록 ── */
+  function renderPriceList(){
+    if(!priceFiles.length){
+      priceListEl.innerHTML = '';
+      priceCountEl.hidden = true;
+      priceCountEl.textContent = '';
+      return;
+    }
+    priceListEl.innerHTML = priceFiles.map(function(f, i){
+      return '<li><span class="fi-x">' + escHtml(extOf(f.name) || 'FILE') + '</span>' +
+        '<span class="fi-n" title="' + escHtml(f.name) + '">' + escHtml(f.name) + '</span>' +
+        '<span class="fi-s">' + fmtSize(f.size) + '</span>' +
+        '<button type="button" class="fi-del" data-pfi="' + i + '" aria-label="' + escHtml(f.name) + ' 삭제">✕</button></li>';
+    }).join('');
+    priceCountEl.hidden = false;
+    priceCountEl.textContent = '첨부 ' + priceFiles.length + ' / ' + MAX_FILES + '개 · 남은 자리 ' + Math.max(0, MAX_FILES - priceFiles.length) + '개';
+  }
+  function addPriceFiles(fileList){
+    var arr = Array.prototype.slice.call(fileList || []);
+    if(!arr.length) return;
+    var errs = [];
+    arr.forEach(function(f){
+      var ext = extOf(f.name);
+      if(!ALLOWED[ext]){ errs.push('"' + f.name + '" — xlsx·xls·csv·pdf·사진만 올릴 수 있습니다'); return; }
+      if(f.size > MAX_FILE){ errs.push('"' + f.name + '" — 10MB 초과(' + fmtSize(f.size) + ')'); return; }
+      if(f.size === 0){ errs.push('"' + f.name + '" — 빈 파일입니다'); return; }
+      var dup = priceFiles.some(function(x){ return x.name === f.name && x.size === f.size; });
+      if(dup) return;
+      if(priceFiles.length >= MAX_FILES){ errs.push('단가표 파일은 최대 ' + MAX_FILES + '개까지입니다'); return; }
+      priceFiles.push(f);
+    });
+    renderPriceList();
+    showFileErr(errs.join(' · '));
+  }
+  priceInput.addEventListener('change', function(){
+    addPriceFiles(priceInput.files);
+    priceInput.value = '';
+  });
+  priceListEl.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button[data-pfi]') : null;
+    if(!b) return;
+    var i = parseInt(b.getAttribute('data-pfi'), 10);
+    if(i >= 0 && i < priceFiles.length){ priceFiles.splice(i, 1); renderPriceList(); showFileErr(''); }
+  });
+  ['dragenter','dragover'].forEach(function(ev){
+    priceDrop.addEventListener(ev, function(e){
+      if(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') < 0) return;
+      e.preventDefault(); e.stopPropagation(); priceDrop.classList.add('over');
+    });
+  });
+  ['dragleave','dragend'].forEach(function(ev){
+    priceDrop.addEventListener(ev, function(e){ e.preventDefault(); priceDrop.classList.remove('over'); });
+  });
+  priceDrop.addEventListener('drop', function(e){
+    e.preventDefault(); e.stopPropagation(); priceDrop.classList.remove('over');
+    var fl = e.dataTransfer && e.dataTransfer.files;
+    if(fl && fl.length){ addPriceFiles(fl); priceInput.value = ''; }
+  });
+
+  /* ── 사업자등록증 / 통장사본 (단일 파일) ── */
+  function bindDoc(inputId, tileId, chosenId, clearId, which){
+    var inp = document.getElementById(inputId);
+    var tile = document.getElementById(tileId);
+    var chosen = document.getElementById(chosenId);
+    var clearBtn = document.getElementById(clearId);
+    function paint(){
+      var f = (which === 'biz') ? bizFile : bankFile;
+      if(!f){ chosen.hidden = true; tile.classList.remove('has'); return; }
+      chosen.hidden = false;
+      chosen.querySelector('.fi-x').textContent = extOf(f.name) || 'FILE';
+      chosen.querySelector('.fi-n').textContent = f.name;
+      chosen.querySelector('.fi-n').title = f.name;
+      chosen.querySelector('.fi-s').textContent = fmtSize(f.size);
+    }
+    function acceptFile(f){
+      if(!f) return;
+      var ext = extOf(f.name);
+      if(!DOC_ALLOWED[ext]){ showDocErr('"' + f.name + '" — pdf·jpg·png 사진만 올릴 수 있습니다'); return; }
+      if(f.size > MAX_FILE){ showDocErr('"' + f.name + '" — 10MB를 넘습니다(' + fmtSize(f.size) + ')'); return; }
+      if(f.size === 0){ showDocErr('"' + f.name + '" — 빈 파일입니다'); return; }
+      showDocErr('');
+      if(which === 'biz') bizFile = f; else bankFile = f;
+      paint();
+    }
+    inp.addEventListener('change', function(){ acceptFile(inp.files && inp.files[0]); inp.value = ''; });
+    ['dragenter','dragover'].forEach(function(ev){
+      tile.addEventListener(ev, function(e){
+        if(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') < 0) return;
+        e.preventDefault(); e.stopPropagation(); tile.classList.add('over');
+      });
+    });
+    ['dragleave','dragend'].forEach(function(ev){
+      tile.addEventListener(ev, function(e){ e.preventDefault(); tile.classList.remove('over'); });
+    });
+    tile.addEventListener('drop', function(e){
+      e.preventDefault(); e.stopPropagation(); tile.classList.remove('over');
+      var fl = e.dataTransfer && e.dataTransfer.files;
+      if(fl && fl.length) acceptFile(fl[0]);
+      inp.value = '';
+    });
+    clearBtn.addEventListener('click', function(){
+      if(which === 'biz') bizFile = null; else bankFile = null;
+      showDocErr(''); paint();
+    });
+    paint();
+  }
+  bindDoc('biz_license_input', 'bizTile', 'bizChosen', 'bizClear', 'biz');
+  bindDoc('bank_copy_input', 'bankTile', 'bankChosen', 'bankClear', 'bank');
 
   function collect(){
     return {
       company_name: val('company_name'),
-      brand: val('brand'),
-      categories: checkedCats(),
       order_email: val('order_email'),
       order_contact: val('order_contact'),
+      price_list_url_or_text: val('price_list_url_or_text'),
+      brand: val('brand'),
+      categories: checkedCats(),
       accounting_contact: val('accounting_contact'),
       cs_contact: val('cs_contact'),
       supply_types: checkedRadio('supply_types'),
       logistics_info: val('logistics_info'),
       payment_shipping: val('payment_shipping'),
       detail_page_info: checkedRadio('detail_page_info'),
-      price_list_url_or_text: val('price_list_url_or_text'),
       notes: val('notes')
     };
   }
@@ -325,6 +608,10 @@
     if(d.company_name.length < 1){ setErr('company_name', true); ok = false; }
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.order_email)){ setErr('order_email', true); ok = false; }
     if(d.order_contact.length < 1){ setErr('order_contact', true); ok = false; }
+    if(priceFiles.length === 0 && !d.price_list_url_or_text){
+      showFileErr('단가표 파일을 하나 올려 주시거나, 아래 "단가표 링크 · 한 줄 메모" 칸에 한 줄 적어 주세요.');
+      ok = false;
+    }
     return ok;
   }
 
@@ -334,42 +621,98 @@
     return 'SR-' + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate()) + '-' + String(Math.random()).slice(2,6);
   }
 
-  function finish(ref){
+  function finish(ref, nFiles){
     form.hidden = true;
     hero.hidden = true;
     document.getElementById('refNo').textContent = '접수번호 ' + ref;
+    var df = document.getElementById('doneFiles');
+    if(df){
+      if(nFiles > 0) df.textContent = '첨부파일 ' + nFiles + '개가 비공개 저장소에 안전하게 보관됐습니다.';
+      else df.textContent = '남겨 주신 링크·메모를 확인해 안내드리겠습니다.';
+    }
     doneBox.hidden = false;
     window.scrollTo(0, 0);
   }
 
+  /* 파일 1개 업로드 → 메타 반환. 파일명은 안전화(타임스탬프+확장자), 원본명은 JSON 메타에 보관 */
+  function uploadOne(file, ext, idx){
+    var mime = MIME[ext];
+    var safe = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2,6) + '-' + idx + '.' + ext;
+    var path = 'applications/' + appUuid + '/' + safe;
+    return fetch(SUPA.url + '/storage/v1/object/' + BUCKET + '/' + path, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA.anon,
+        'Authorization': 'Bearer ' + SUPA.anon,
+        'Content-Type': mime,
+        'x-upsert': 'false'
+      },
+      body: file
+    }).then(function(res){
+      if(res.ok) return { name: file.name, path: path, size: file.size, type: mime };
+      return res.text().then(function(t){ throw new Error('upload HTTP ' + res.status + (t ? ' · ' + t.slice(0, 140) : '')); });
+    });
+  }
+
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
-    msg.className = 'msg';
+    msg.className = 'msg'; msg.textContent = '';
     var d = collect();
     /* 스팸 봇: 숨겨진 칸이 채워지면 전송하지 않고 완료 화면만 보여준다 */
-    if(String((document.getElementById('hp_field')||{}).value || '').trim()){ finish(makeRef()); return; }
+    if(String((document.getElementById('hp_field')||{}).value || '').trim()){ finish(makeRef(), 0); return; }
     if(!validate(d)){ showMsg('입력하지 않았거나 형식이 맞지 않는 항목이 있습니다. 빨간 칸을 확인해 주세요.'); return; }
 
     var payload = {};
     Object.keys(d).forEach(function(k){ if(d[k] !== '') payload[k] = d[k]; });
 
+    var jobs = [];
+    priceFiles.forEach(function(f, i){ jobs.push({kind:'price', file:f, ext:extOf(f.name), idx:i}); });
+    if(bizFile) jobs.push({kind:'biz', file:bizFile, ext:extOf(bizFile.name), idx:8});
+    if(bankFile) jobs.push({kind:'bank', file:bankFile, ext:extOf(bankFile.name), idx:9});
+
     goBtn.disabled = true;
     var label = goBtn.textContent;
-    goBtn.textContent = '접수 중…';
-    fetch(SUPA.url + '/rest/v1/supplier_applications', {
-      method: 'POST',
-      headers: {
-        'apikey': SUPA.anon,
-        'Authorization': 'Bearer ' + SUPA.anon,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify(payload)
-    }).then(function(res){
-      if(res.status === 201 || res.status === 200 || res.ok) return true;
-      return res.text().then(function(t){ throw new Error('HTTP ' + res.status + (t ? ' · ' + t.slice(0,160) : '')); });
+    var uploaded = {price:[], biz:null, bank:null};
+    var j = 0;
+
+    function assign(kind, meta){
+      if(kind === 'price') uploaded.price.push(meta);
+      else if(kind === 'biz') uploaded.biz = meta;
+      else uploaded.bank = meta;
+    }
+    function step(){
+      if(j >= jobs.length) return Promise.resolve();
+      var it = jobs[j++];
+      goBtn.textContent = (jobs.length ? '파일 올리는 중… (' + j + '/' + jobs.length + ')' : '접수 중…');
+      var memoKey = it.kind + '|' + it.file.name + '|' + it.file.size + '|' + (it.file.lastModified || 0);
+      if(uploadMemo[memoKey]){ assign(it.kind, uploadMemo[memoKey]); return step(); }
+      return uploadOne(it.file, it.ext, it.idx).then(function(meta){
+        uploadMemo[memoKey] = meta;
+        assign(it.kind, meta);
+        return step();
+      });
+    }
+
+    step().then(function(){
+      payload.price_list_files = uploaded.price;
+      if(uploaded.biz) payload.biz_license_file = uploaded.biz;
+      if(uploaded.bank) payload.bank_copy_file = uploaded.bank;
+      goBtn.textContent = '접수 중…';
+      return fetch(SUPA.url + '/rest/v1/supplier_applications', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPA.anon,
+          'Authorization': 'Bearer ' + SUPA.anon,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      }).then(function(res){
+        if(res.status === 201 || res.status === 200 || res.ok) return true;
+        return res.text().then(function(t){ throw new Error('HTTP ' + res.status + (t ? ' · ' + t.slice(0,160) : '')); });
+      });
     }).then(function(){
-      finish(makeRef());
+      finish(makeRef(), uploaded.price.length + (uploaded.biz ? 1 : 0) + (uploaded.bank ? 1 : 0));
     }).catch(function(e){
       goBtn.disabled = false;
       goBtn.textContent = label;
@@ -381,7 +724,11 @@
   document.getElementById('againBtn').addEventListener('click', function(){
     form.reset();
     ['company_name','order_email','order_contact'].forEach(function(id){ setErr(id, false); });
-    msg.className = 'msg';
+    priceFiles = []; bizFile = null; bankFile = null; uploadMemo = {}; appUuid = uuid4();
+    renderPriceList(); showFileErr(''); showDocErr('');
+    document.getElementById('bizChosen').hidden = true;
+    document.getElementById('bankChosen').hidden = true;
+    msg.className = 'msg'; msg.textContent = '';
     doneBox.hidden = true;
     form.hidden = false;
     hero.hidden = false;
@@ -392,6 +739,9 @@
   ['company_name','order_email','order_contact'].forEach(function(id){
     var el = document.getElementById(id);
     if(el) el.addEventListener('input', function(){ setErr(id, false); });
+  });
+  document.getElementById('price_list_url_or_text').addEventListener('input', function(){
+    if(priceErrEl.textContent.indexOf('단가표 파일을 하나') === 0) showFileErr('');
   });
 })();
 </script>

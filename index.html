@@ -1003,6 +1003,12 @@
   .appl-act button.ok{border-color:var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink)}
   .appl-act button.cur{border-color:#047857;background:#047857;color:#fff}
   .appl-act button.danger{color:var(--red)}
+  .appl-files{margin-top:7px;padding-top:6px;border-top:1px dashed var(--line2);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .appl-files .lbl{font-size:11px;color:var(--ink3);font-weight:700}
+  .appl-files button{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:32px;padding:5px 10px;border-radius:9px;border:1px solid #9fdcc0;background:var(--emerald-bg);color:var(--emerald-ink);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+  .appl-files button .appl-fname{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;opacity:.78;font-size:10.5px}
+  .appl-files button:disabled{opacity:.55;cursor:default}
+  @media (prefers-color-scheme:dark){ .appl-files button{border-color:#1f5b46} }
 
   /* ── 쌀수록 확정 로고 헤더 (1안: 네이비 '쌀수록.' + 에메랄드 점 · 라이트) ── */
   .top{background:#fff;color:#0F172A;border-bottom:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.06)}
@@ -6936,6 +6942,63 @@
     if(!v) return '';
     return '<div class="row app-meta"><span class="lbl">' + esc(label) + '</span></div><div class="appl-pre">' + appText(v) + '</div>';
   }
+  /* 첨부파일(2026-12-20): 단가표 파일 · 사업자등록증 · 통장사본 — 비공개 버킷 supplier-files */
+  function appFmtBytes(n){ n = Number(n || 0); if(!n) return '크기 미상'; if(n >= 1048576) return (Math.round(n/1048576*10)/10) + 'MB'; if(n >= 1024) return Math.round(n/1024) + 'KB'; return n + 'B'; }
+  function appFilesOf(a){
+    var out = [];
+    if(!a) return out;
+    var pl = (a.price_list_files && Object.prototype.toString.call(a.price_list_files) === '[object Array]') ? a.price_list_files : [];
+    for(var i=0;i<pl.length;i++){
+      if(pl[i] && pl[i].path) out.push({ kind:'price', label:(pl.length > 1 ? '📎 단가표 ' + (i+1) : '📎 단가표'), file:pl[i] });
+    }
+    if(a.biz_license_file && a.biz_license_file.path) out.push({ kind:'biz', label:'📄 사업자등록증', file:a.biz_license_file });
+    if(a.bank_copy_file && a.bank_copy_file.path) out.push({ kind:'bank', label:'🏦 통장사본', file:a.bank_copy_file });
+    return out;
+  }
+  function appFilePaths(a){
+    var out = []; var fs = appFilesOf(a);
+    for(var i=0;i<fs.length;i++) out.push(fs[i].file.path);
+    return out;
+  }
+  function appFileButtonsHTML(a){
+    var fs = appFilesOf(a);
+    if(!fs.length) return '';
+    var html = '<div class="appl-files"><span class="lbl">첨부파일</span>';
+    for(var i=0;i<fs.length;i++){
+      var f = fs[i].file;
+      html += '<button type="button" data-appsign="' + esc(f.path) + '" data-appname="' + esc(f.name || '첨부파일') + '" title="' + esc((f.name || '') + ' (' + appFmtBytes(f.size) + ') · 5분간 유효한 임시 링크로 열기') + '">' +
+        esc(fs[i].label) + (f.name ? '<span class="appl-fname">' + esc(f.name) + '</span>' : '') + '</button>';
+    }
+    return html + '</div>';
+  }
+  function openAppSignedFile(btn){
+    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    var path = btn.getAttribute('data-appsign') || '';
+    if(!path) return;
+    var nm = btn.getAttribute('data-appname') || '첨부파일';
+    /* 팝업 차단을 피하려고 클릭 직후 빈 탭을 먼저 연다 */
+    var w = null;
+    try{ w = window.open('', '_blank'); }catch(_){}
+    if(w){ try{ w.opener = null; w.document.write('<p style="font-family:sans-serif;padding:24px;color:#475569">보안 링크를 준비하는 중…</p>'); }catch(_){} }
+    btn.disabled = true;
+    var isViewable = /\.(pdf|jpe?g|png|webp|heic|heif)$/i.test(path);
+    /* PDF·사진은 새 탭에서 바로 열고, xlsx·csv 등은 원본 파일명으로 다운로드 */
+    var opts = isViewable ? {} : { download: nm || '첨부파일' };
+    DB.client.storage.from('supplier-files').createSignedUrl(path, 300, opts)
+      .then(function(res){
+        btn.disabled = false;
+        if(res.error || !res.data || !res.data.signedUrl) throw (res.error || new Error('서명 URL 생성 실패'));
+        var url = res.data.signedUrl;
+        if(w && !w.closed){ try{ w.location.href = url; }catch(_){ window.location.href = url; } }
+        else window.open(url, '_blank');
+        toast('5분간 유효한 임시 링크로 엽니다 · ' + nm);
+      })
+      .catch(function(err){
+        btn.disabled = false;
+        if(w && !w.closed){ try{ w.close(); }catch(_){} }
+        toast('첨부파일 열기 실패: ' + (err && err.message ? err.message : err));
+      });
+  }
   function paintAdminApplications(){
     var host = document.getElementById('adminApps');
     if(!host) return;
@@ -6988,22 +7051,31 @@
           appRowLine('단가표', a.price_list_url_or_text) +
           appRowLine('기타 문의', a.notes) +
         '</div>' +
+        appFileButtonsHTML(a) +
         '<div class="appl-act">' + btns + '</div>' +
       '</div>';
     }).join('');
   }
   function onAdminApplicationClick(e){
+    var signBtn = e.target && e.target.closest ? e.target.closest('button[data-appsign]') : null;
+    if(signBtn){ openAppSignedFile(signBtn); return; }
     var t = e.target && e.target.closest ? e.target.closest('button[data-appst],button[data-appdel]') : null;
     if(!t) return;
     if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
     var del = t.getAttribute('data-appdel');
     var st = t.getAttribute('data-appst');
     if(del){
-      if(!window.confirm('이 입점 신청을 삭제할까요? 되돌릴 수 없습니다.')) return;
+      var appRow = (DB.applications || []).filter(function(x){ return x.id === del; })[0];
+      var paths = appFilePaths(appRow);
+      if(!window.confirm(paths.length ? ('이 입점 신청과 첨부파일 ' + paths.length + '개를 함께 삭제할까요? 되돌릴 수 없습니다.') : '이 입점 신청을 삭제할까요? 되돌릴 수 없습니다.')) return;
       t.disabled = true;
-      DB.client.from('supplier_applications').delete().eq('id', del)
+      var pre = Promise.resolve();
+      if(paths.length){
+        pre = DB.client.storage.from('supplier-files').remove(paths).then(function(res){ if(res.error) throw res.error; });
+      }
+      pre.then(function(){ return DB.client.from('supplier_applications').delete().eq('id', del); })
         .then(function(res){ if(res.error) throw res.error; return refreshFromDb(); })
-        .then(function(){ toast('입점 신청을 삭제했습니다'); })
+        .then(function(){ toast(paths.length ? ('입점 신청과 첨부파일 ' + paths.length + '개를 삭제했습니다') : '입점 신청을 삭제했습니다'); })
         .catch(function(err){ t.disabled = false; toast('삭제 실패: ' + (err && err.message ? err.message : err)); });
       return;
     }
