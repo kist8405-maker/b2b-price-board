@@ -979,6 +979,28 @@
   .aord-act{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
   .aord-act button{min-height:34px;padding:5px 12px;border-radius:9px;border:1px solid var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
   .aord-act button.danger{border-color:var(--line);background:var(--surface2);color:var(--ink2)}
+  /* ── 관리자: 입점 신청(ssalsurok.com/join) 접수 목록 (2026-12-20) ── */
+  .appl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
+  .appl-top{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px;color:var(--ink2);flex-wrap:wrap}
+  .appl-cc{display:inline-block;padding:1px 7px;border-radius:999px;font-weight:800;font-size:10.5px}
+  .appl-cc.new{background:var(--amber-bg);color:var(--amber)}
+  .appl-cc.reviewed{background:#e3edff;color:#1d4ed8}
+  .appl-cc.registered{background:var(--emerald-bg);color:var(--emerald-ink)}
+  @media (prefers-color-scheme:dark){ .appl-cc.reviewed{background:#13284a;color:#8fb4ff} }
+  .appl-who{font-size:13px;font-weight:800;margin:4px 0 2px;line-height:1.35;word-break:break-all}
+  .appl-who .q-brand{margin-left:4px}
+  .appl-meta{font-size:11.5px;color:var(--ink2);line-height:1.6;word-break:break-all}
+  .appl-meta b{color:var(--ink)}
+  .appl-meta .lbl{display:inline-block;min-width:74px;color:var(--ink3);font-weight:700}
+  .appl-body{margin-top:5px;padding-top:5px;border-top:1px dashed var(--line2)}
+  .appl-body .row{margin-top:3px}
+  .appl-pre{white-space:pre-wrap;font-size:11.5px;color:var(--ink2);line-height:1.6;word-break:break-word;background:var(--surface2);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;margin-top:3px}
+  .appl-pre a{color:var(--emerald-ink);font-weight:700;word-break:break-all}
+  .appl-act{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+  .appl-act button{min-height:32px;padding:5px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+  .appl-act button.ok{border-color:var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink)}
+  .appl-act button.cur{border-color:#047857;background:#047857;color:#fff}
+  .appl-act button.danger{color:var(--red)}
 
   /* ── 쌀수록 확정 로고 헤더 (1안: 네이비 '쌀수록.' + 에메랄드 점 · 라이트) ── */
   .top{background:#fff;color:#0F172A;border-bottom:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.06)}
@@ -1533,6 +1555,18 @@
       <span><b id="stAQuotes">0</b> 견적</span>
       <span><b id="stAMine">0</b> 직접 등록</span>
       <span><b id="stAHidden">0</b> 숨김 샘플</span>
+    </div>
+    <div class="panel" id="adminAppsPanel" style="margin-bottom:10px">
+      <h2 style="font-size:14px">입점 신청 <span id="adminAppsStat" style="font-weight:600;font-size:11px;color:var(--ink3)"></span></h2>
+      <p class="apv-hint">제조사·공급사가 <b>ssalsurok.com/join</b> 자체 접수 페이지로 보낸 무료 입점·단가표 신청입니다. <b>상호·담당자 연락처는 이 관리자 화면에서만</b> 보이고, 비로그인 외부에는 RLS로 차단됩니다.</p>
+      <div class="tchips" id="adminAppsFilter">
+        <button type="button" class="tchip" data-afl="all" aria-pressed="true">전체</button>
+        <button type="button" class="tchip" data-afl="new" aria-pressed="false">신규</button>
+        <button type="button" class="tchip" data-afl="reviewed" aria-pressed="false">검토</button>
+        <button type="button" class="tchip" data-afl="registered" aria-pressed="false">등록 완료</button>
+      </div>
+      <div id="adminApps"></div>
+      <button type="button" class="btn-ghost" id="adminAppsRefresh" style="margin-top:6px">↻ 새로고침</button>
     </div>
     <div class="panel" id="adminPendingPanel" style="margin-bottom:10px">
       <h2 style="font-size:14px">승인 대기 · 신규 브랜드/제품 <span id="adminPendingStat" style="font-weight:600;font-size:11px;color:var(--ink3)"></span></h2>
@@ -4601,7 +4635,7 @@
   var SUPA_CFG = {url:"https://cskmfnjcafphbhgyqmaq.supabase.co", anon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNza21mbmpjYWZwaGJoZ3lxbWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzA5MjQsImV4cCI6MjExMzEwNjkyNH0.E2zeLHMLf2xJnyEhjXt5Jobkg-mPiH1G2YUTDCySIh8"};
   var DB = {
     client:null, ready:false, user:null, profile:null, supplierId:null, supplierAnon:'',
-    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, initError:'', channel:null
+    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, initError:'', channel:null
   };
   var ORDER_ST = {received:'접수', confirmed:'확인', shipped:'출고완료', cancelled:'취소'};
 
@@ -4646,7 +4680,7 @@
   function onAuthChanged(user){
     DB.user = user || null;
     if(!DB.user){
-      DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null;
+      DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null;
       paintAuthBtn();
       if(DB.ready){ refreshFromDb(); }
       return;
@@ -4726,6 +4760,7 @@
     if(dbIsAdmin()){
       jobs.push(DB.client.from('quotes_admin').select('*'));
       jobs.push(DB.client.from('orders').select('*').order('created_at', {ascending:false}));
+      jobs.push(DB.client.from('supplier_applications').select('*').order('created_at', {ascending:false}));
     }
     return Promise.all(jobs).then(function(rs){
       var qRes = rs[0], pRes = rs[1], rRes = rs[2];
@@ -4751,6 +4786,7 @@
           return o;
         });
         DB.orders = (rs[4] && rs[4].data) || [];
+        DB.applications = (rs[5] && rs[5].data) || [];
       }
       DB.ready = true;
       trustCache = {};
@@ -4760,6 +4796,7 @@
       renderAdmin();
       paintAdminOrders();
       paintAdminPending();
+      paintAdminApplications();
       paintAuthBtn();
       if(cmpCtx) paintCompare();
       return true;
@@ -5089,6 +5126,21 @@
       var m = e.target && e.target.closest ? e.target.closest('[data-merge]') : null;
       if(m) openMerge(m.getAttribute('data-merge'));
     });
+    /* 관리자 입점 신청: 상태 변경 · 삭제 · 필터 · 새로고침 */
+    var appH = document.getElementById('adminApps');
+    if(appH) appH.addEventListener('click', onAdminApplicationClick);
+    var appR = document.getElementById('adminAppsRefresh');
+    if(appR) appR.addEventListener('click', function(){ refreshFromDb().then(function(ok){ toast(ok ? '입점 신청을 새로고침했습니다' : '새로고침에 실패했습니다'); }); });
+    var appF = document.getElementById('adminAppsFilter');
+    if(appF) appF.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-afl]');
+      if(!b) return;
+      state.appsFilter = b.getAttribute('data-afl');
+      Array.prototype.forEach.call(appF.querySelectorAll('button[data-afl]'), function(x){
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      paintAdminApplications();
+    });
     var alst = document.getElementById('adminList');
     if(alst) alst.addEventListener('click', function(e){
       var m = e.target && e.target.closest ? e.target.closest('[data-merge]') : null;
@@ -5141,7 +5193,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, adminFilter:'all'
+    dp:'all', fav:false, adminFilter:'all', appsFilter:'all'
   };
 
   function loadState(){
@@ -6533,6 +6585,98 @@
         rej.map(function(q){ return rowHTML(q, true); }).join('');
     }
     host.innerHTML = html;
+  }
+
+  /* ───────── 관리자: 입점 신청 (ssalsurok.com/join 자체 접수) ───────── */
+  var APP_ST = {new:'신규', reviewed:'검토', registered:'등록 완료'};
+  function appText(s){
+    var t = esc(s);
+    /* http(s) 링크만 앵커로 바꾼다 (나머지는 그대로 텍스트) */
+    return t.replace(/(https?:\/\/[^\s<>"']+)/g, function(u){
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+    });
+  }
+  function appRowLine(label, v){
+    if(!v) return '';
+    return '<div class="row app-meta"><span class="lbl">' + esc(label) + '</span></div><div class="appl-pre">' + appText(v) + '</div>';
+  }
+  function paintAdminApplications(){
+    var host = document.getElementById('adminApps');
+    if(!host) return;
+    var stat = document.getElementById('adminAppsStat');
+    if(!dbOn()){
+      if(stat) stat.textContent = '';
+      host.innerHTML = '<div class="au-prof">Supabase에 연결되면 자체 접수 페이지(ssalsurok.com/join)로 들어온 입점 신청이 여기에 표시됩니다.</div>';
+      return;
+    }
+    if(!dbIsAdmin()){
+      if(stat) stat.textContent = '';
+      host.innerHTML = '<div class="au-prof">관리자 계정으로 로그인하면 제조사·공급사의 입점 신청(상호·담당자 연락처·단가표)을 볼 수 있습니다.</div>';
+      return;
+    }
+    var all = DB.applications || [];
+    var cNew = all.filter(function(a){ return (a.status || 'new') === 'new'; }).length;
+    var cRev = all.filter(function(a){ return a.status === 'reviewed'; }).length;
+    var cReg = all.filter(function(a){ return a.status === 'registered'; }).length;
+    if(stat) stat.textContent = '— 신규 ' + cNew + ' · 검토 ' + cRev + ' · 등록 완료 ' + cReg + ' · 전체 ' + all.length + '건';
+    var af = state.appsFilter || 'all';
+    var list = all.filter(function(a){ return af === 'all' || (a.status || 'new') === af; });
+    if(!all.length){ host.innerHTML = '<div class="empty">아직 접수된 입점 신청이 없습니다. 접수 페이지: <b>https://ssalsurok.com/join/</b></div>'; return; }
+    if(!list.length){ host.innerHTML = '<div class="empty">이 상태의 신청이 없습니다.</div>'; return; }
+    host.innerHTML = list.map(function(a){
+      var st = a.status || 'new';
+      var when = String(a.created_at || '').replace('T', ' ').slice(0, 16);
+      var tags = '<span class="chip">' + esc(APP_ST[st] || st) + '</span>';
+      var btns = '';
+      if(st !== 'reviewed') btns += '<button type="button" data-appst="reviewed" data-aid="' + esc(a.id) + '">검토로</button>';
+      if(st !== 'registered') btns += '<button type="button" class="ok" data-appst="registered" data-aid="' + esc(a.id) + '">✓ 단가 등록 완료</button>';
+      if(st !== 'new') btns += '<button type="button" data-appst="new" data-aid="' + esc(a.id) + '">신규로 되돌리기</button>';
+      btns += '<button type="button" class="danger" data-appdel="' + esc(a.id) + '">삭제</button>';
+      return '<div class="appl" data-aid="' + esc(a.id) + '">' +
+        '<div class="appl-top"><span class="appl-cc ' + esc(st) + '">' + esc(APP_ST[st] || st) + '</span>' +
+          '<span>' + esc(when) + ' 접수</span></div>' +
+        '<div class="appl-who">' + esc(a.company_name || '-') +
+          (a.brand ? ' <span class="q-brand">브랜드 · ' + esc(a.brand) + '</span>' : '') +
+          (a.categories ? ' <span class="chip">' + esc(a.categories) + '</span>' : '') + tags + '</div>' +
+        '<div class="appl-meta">' +
+          '<div><span class="lbl">발주 이메일</span><b>' + esc(a.order_email || '-') + '</b></div>' +
+          '<div><span class="lbl">발주 담당</span>' + esc(a.order_contact || '-') + '</div>' +
+          (a.accounting_contact ? '<div><span class="lbl">회계·정산</span>' + esc(a.accounting_contact) + '</div>' : '') +
+          (a.cs_contact ? '<div><span class="lbl">CS·클레임</span>' + esc(a.cs_contact) + '</div>' : '') +
+          (a.supply_types ? '<div><span class="lbl">거래 형태</span>' + esc(a.supply_types) + '</div>' : '') +
+          (a.detail_page_info ? '<div><span class="lbl">상세페이지</span>' + esc(a.detail_page_info) + '</div>' : '') +
+        '</div>' +
+        '<div class="appl-body">' +
+          appRowLine('물류 정보', a.logistics_info) +
+          appRowLine('출고·결제', a.payment_shipping) +
+          appRowLine('단가표', a.price_list_url_or_text) +
+          appRowLine('기타 문의', a.notes) +
+        '</div>' +
+        '<div class="appl-act">' + btns + '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function onAdminApplicationClick(e){
+    var t = e.target && e.target.closest ? e.target.closest('button[data-appst],button[data-appdel]') : null;
+    if(!t) return;
+    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    var del = t.getAttribute('data-appdel');
+    var st = t.getAttribute('data-appst');
+    if(del){
+      if(!window.confirm('이 입점 신청을 삭제할까요? 되돌릴 수 없습니다.')) return;
+      t.disabled = true;
+      DB.client.from('supplier_applications').delete().eq('id', del)
+        .then(function(res){ if(res.error) throw res.error; return refreshFromDb(); })
+        .then(function(){ toast('입점 신청을 삭제했습니다'); })
+        .catch(function(err){ t.disabled = false; toast('삭제 실패: ' + (err && err.message ? err.message : err)); });
+      return;
+    }
+    if(!st) return;
+    t.disabled = true;
+    DB.client.from('supplier_applications').update({status: st}).eq('id', t.getAttribute('data-aid'))
+      .then(function(res){ if(res.error) throw res.error; return refreshFromDb(); })
+      .then(function(){ toast('상태를 ' + (APP_ST[st] || st) + '(으)로 바꿨습니다'); })
+      .catch(function(err){ t.disabled = false; toast('상태 변경 실패: ' + (err && err.message ? err.message : err)); });
   }
 
   /* ───────── 발주 문의 시트 (발주서 · 결제 방식 선택) ───────── */
@@ -8239,6 +8383,7 @@
     if(v !== 'admin'){ try{ sessionStorage.setItem(PRE + 'view', v); }catch(e){} }
     window.scrollTo(0, 0);
     paintCartBar();
+    if(v === 'admin'){ try{ paintAdminOrders(); paintAdminPending(); paintAdminApplications(); }catch(e){} }
   }
 
   function bind(){
