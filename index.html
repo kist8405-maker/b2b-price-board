@@ -1027,7 +1027,7 @@
   .top::after{display:none}
   .brandblock{flex:1;min-width:0}
   .lrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .wm{display:block;height:27px;width:auto;flex:none}
+  .wm{display:block;height:44px;width:auto;flex:none}
   .leng{flex:none;font-size:9px;font-weight:700;letter-spacing:.32em;color:#64748B;line-height:1;margin:1px -.32em 0 1px;white-space:nowrap}
   .lpill{display:inline-block;padding:2px 8px;border-radius:999px;background:#ECFDF5;border:1px solid #059669;color:#047857;font-size:10px;font-weight:800;letter-spacing:-.01em;line-height:1.35;white-space:nowrap}
   .lsub{display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0}
@@ -1059,7 +1059,7 @@
   @media (max-width:520px){
     .t2{display:inline}
     .lsub .t2{display:inline;font-size:9.5px}
-    .wm{height:23px}
+    .wm{height:36px}
     .leng{font-size:8px;letter-spacing:.26em;margin:1px -.26em 0 0}
     .lpill{font-size:9px;padding:1px 6px}
   }
@@ -1321,11 +1321,6 @@
         </div>
         <div class="lsub"><span class="lline" aria-hidden="true"></span><span class="t2">B2B 식자재 최저가 비교 · 거래 연결 요청</span></div>
       </div>
-      <label class="switch" title="제주로 보낼 때 추가 운임을 가격에 포함">
-        <input type="checkbox" id="jejuSwitch" checked>
-        <span class="track"><span class="knob"></span></span>
-        제주 배송
-      </label>
       <button type="button" class="admin-btn" id="adminBtn" aria-pressed="false" aria-label="전체 관리 (실제 상호 확인)" title="전체 관리 · 실제 상호 확인">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="2" y="3.2" width="12" height="1.7" rx=".85" fill="currentColor"/>
@@ -1386,7 +1381,7 @@
       <div class="g-foot">
         <b>현재는 초기 구매 알선(중개수수료 0원) 단계</b>예요. 거래 연결이 확정되면 실제 입금·세금계산서는 공급사와 직접 진행합니다.<br>
         단가 옆 표시 — <b>실단가</b> 공급사 단가표에서 확인된 가격 · <b>제안가</b> 제안서로 받은 가격(거래 연결 전 확인) · <b>참고 시세</b> 시장 참고치.<br>
-        규격은 <b>중량·용량·입수</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 오른쪽 위 <b>제주 배송</b>을 켜면 제주 택배비까지 넣어 계산해요.<br>
+        규격은 <b>중량·용량·입수</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 기본 단가는 육지 기준이고, 제주·도서산간 추가운임이 있는 견적은 비교 창과 안내에 그대로 표시돼요.<br>
         결제는 <b>선결제(직입금)</b>가 기본이고 <b>카드결제(PG 분리정산)</b>는 준비 중이에요. <b>주·월결제</b>는 공급사 여신 승인 거래처에 한해 가능해요(초기 거래 한도 적용).<br>
         견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
         <b>📄 상세페이지 제공</b>은 위탁·공구 판매자에게 상세페이지 이미지·자료를 넘겨줄 수 있는 견적, <b>미제공</b>은 자료가 없는 견적, <b>확인 필요</b>는 아직 확인하지 못한 견적이에요(거래 연결 전 확인).<br>
@@ -5454,7 +5449,7 @@
 
   /* ───────── state ───────── */
   var state = {
-    items:[], quotes:[], qty:{}, jeju:true, view:'buyer', lastTab:'buyer', role:'buyer',
+    items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
     dp:'all', fav:false, adminFilter:'all', appsFilter:'all'
   };
@@ -5501,7 +5496,7 @@
 
     state.items = items;
     state.quotes = quotes;
-    state.jeju = (LS.getItem(PRE + 'jeju') === '0') ? false : true;
+    state.jeju = false; /* 제주 배송 토글 제거(2026-12-21) — 육지 기본 단가로 계산 */
 
     state.qty = {};
     items.forEach(function(it){
@@ -6846,7 +6841,7 @@
     if(b.ok){
       var extras = [];
       if(b.jejuFee) extras.push('제주 추가운임 ' + won(b.jejuFee));
-      if(state.jeju && q.jejuUnknown) extras.push('제주 추가운임 미확인');
+      if(q.jejuUnknown) extras.push('제주 추가운임 미확인');
       if(si.kind === 'unknown') extras.push('택배비는 거래 연결 시 확인');
       if(extras.length) detail += '<div class="qc-row">' + extras.join(' · ') + '</div>';
       if(b.hasTier && si.kind !== 'unknown') detail += '<div class="qc-row">개수별 택배비 · ' + esc(tierRangesHuman({tiers:buyTiersOf(q)})) + '</div>';
@@ -9244,12 +9239,14 @@
     document.getElementById('cartCopy').addEventListener('click', copyCartOrder);
 
     var jeju = document.getElementById('jejuSwitch');
-    jeju.checked = state.jeju;
-    jeju.addEventListener('change', function(){
-      state.jeju = !!jeju.checked;
-      try{ LS.setItem(PRE + 'jeju', state.jeju ? '1' : '0'); }catch(e){}
-      renderBuyer(); updatePreview();
-    });
+    if(jeju){
+      jeju.checked = state.jeju;
+      jeju.addEventListener('change', function(){
+        state.jeju = !!jeju.checked;
+        try{ LS.setItem(PRE + 'jeju', state.jeju ? '1' : '0'); }catch(e){}
+        renderBuyer(); updatePreview();
+      });
+    }
 
     document.getElementById('priceMode').addEventListener('click', function(e){
       var b = e.target.closest('button[data-pm]');
