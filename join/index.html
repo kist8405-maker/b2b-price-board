@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <title>무료 입점 신청 | 쌀수록. B2B 식자재 단가 비교</title>
-<meta name="description" content="쌀수록. 제조사·공급사 무료 입점·단가표 접수. 입점비 0원 · 중개수수료 0원 · 공개 화면 상호 비공개 · 거래처와 직입금 연결.">
+<meta name="description" content="쌀수록. 제조사·공급사 무료 입점·단가표 접수. 초기 직배송(위탁) 공급가 + 개수별 택배비·합포장 조건 기준 · 입점비 0원 · 중개수수료 0원 · 공개 화면 상호 비공개 · 거래처와 직입금 연결.">
 <link rel="canonical" href="https://ssalsurok.com/join/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="쌀수록">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="쌀수록. 무료 입점 신청 (입점비 0원)">
-<meta property="og:description" content="제조사·공급사 무료 입점·단가표 접수 — 입점비 0원 · 상호 비공개(익명 코드) · 거래처와 직입금 연결">
+<meta property="og:description" content="제조사·공급사 무료 입점·단가표 접수 — 직배송(위탁) 공급가 + 개수별 택배비·합포장 기준 · 입점비 0원 · 상호 비공개(익명 코드) · 거래처와 직입금 연결">
 <meta property="og:url" content="https://ssalsurok.com/join/">
 <meta property="og:image" content="https://ssalsurok.com/og-image.png">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -192,6 +192,7 @@
     <p class="lead"><b>30초면 끝납니다.</b> 상호 · 이메일 · 담당자 <b>3칸</b>만 적고, <b>단가표 파일</b>을 그대로 올려 주세요. 나머지는 아시는 것만 채우시면 됩니다.</p>
     <div class="chips">
       <span class="chip">입점비·초기 중개수수료 0원</span>
+      <span class="chip">초기 직배송(위탁) 공급가 기준</span>
       <span class="chip">공개 화면 상호 비공개(익명 코드)</span>
       <span class="chip">거래처와 직입금 연결</span>
       <span class="chip w">민감 서류 비공개 보관</span>
@@ -251,7 +252,7 @@
       <summary>
         <span class="obadge">선택 · 아시면 채워 주세요</span>
         <span class="sum-t">추가 정보</span>
-        <span class="sum-sub">브랜드 · 카테고리 · 담당자 · 물류 조건 · 사업자등록증/통장사본</span>
+        <span class="sum-sub">브랜드 · 카테고리 · 담당자 · 직배송(위탁) 배송비·합포장 · 사업자등록증/통장사본</span>
         <span class="sum-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="opt-body">
@@ -293,20 +294,19 @@
         </div>
 
         <div class="ogroup">
-          <div class="ogroup-h">거래 형태 · 물류 조건</div>
-          <p class="hint">사입은 <b>박스 입수·MOQ·파렛트 적재량</b>이, 위탁은 <b>개수별 택배비 구간·최대 합포장 입수량</b>이 비교의 핵심입니다.</p>
+          <div class="ogroup-h">거래 형태 · 직배송(위탁) 물류 조건</div>
+          <p class="hint">초기 운영은 <b>직배송(위탁) 공급가 + 개수별 택배비 구간·최대 합포장 입수량</b> 중심으로 비교합니다.<br>추후 별도 <b>'사입 특가 코너'</b> 오픈 예정 — 소비기한 임박 상품이나 박스·대량 사입 시 가격이 크게 내려가는 특가 품목이 있다면 단가표에 함께 적어 주세요.</p>
           <div class="f">
             <label>공급 가능한 거래 형태</label>
             <div class="opts" id="supBox">
-              <label><input type="radio" name="supply_types" value="사입"><span>사입</span></label>
-              <label><input type="radio" name="supply_types" value="위탁(개별 택배)"><span>위탁(개별 택배)</span></label>
-              <label><input type="radio" name="supply_types" value="둘 다"><span>둘 다</span></label>
+              <label><input type="radio" name="supply_types" value="위탁(개별 택배)"><span>직배송(위탁) 개별 택배</span></label>
+              <label><input type="radio" name="supply_types" value="둘 다"><span>직배송 + 대량 사입 특가 가능(추후 특가 코너)</span></label>
             </div>
           </div>
           <div class="f">
-            <label for="logistics_info">물류 정보 <span class="sub">(사입 / 위탁)</span></label>
-            <textarea id="logistics_info" name="logistics_info" maxlength="5000" placeholder="사입: 박스 입수 24병/박스 · MOQ 1박스 · 파렛트당 60박스
-위탁: 1~2개 4,000원 / 3~5개 4,900원 / 6개 이상 6,900원 · 한 박스 최대 6개 합포장"></textarea>
+            <label for="logistics_info">배송비 · 합포장 조건 <span class="sub">(직배송(위탁) 기준)</span></label>
+            <textarea id="logistics_info" name="logistics_info" maxlength="5000" placeholder="개수별 택배비: 1~2개 4,000원 / 3~5개 4,900원 / 6개 이상 6,900원 · 한 박스 최대 6개 합포장
+무료배송 기준 · 제주/도서산간 추가운임 · 출고지 등"></textarea>
           </div>
           <div class="f">
             <label for="payment_shipping">출고마감 · 택배사 · 결제조건</label>
@@ -353,7 +353,7 @@
           <div class="ogroup-h">단가표 정리 기준 <span class="obadge g">참고</span></div>
           <div class="guide">
             <b>정확한 최저가 비교를 위해 이 항목으로 나눠 주시면 좋아요.</b>
-            <div class="cols">브랜드 / 제품명 / 용량·중량(예: 500g, 1kg, 300ml) / 원산지 / 보관온도 / 공급가(VAT 포함 여부) / 택배비·합포장 수량</div>
+            <div class="cols">브랜드 / 제품명 / 용량·중량(예: 500g, 1kg, 300ml) / 원산지 / 보관온도 / 소비기한 / 직배송(위탁) 공급가(VAT 포함 여부) / 개수별 택배비 구간 / 최대 합포장 입수량 / 결제조건</div>
             양식은 자유롭게 주셔도 됩니다 — 저희가 정리해 등록합니다.
             <a href="/price-template.csv" download="쌀수록_표준단가표양식.csv">표준 단가표 양식 내려받기(CSV)</a>
           </div>
@@ -362,8 +362,8 @@
         <div class="ogroup">
           <div class="ogroup-h">기타 문의</div>
           <div class="f">
-            <label for="notes">남기실 말씀 <span class="sub">(소비기한 임박·행사 특가 안내 등)</span></label>
-            <textarea id="notes" name="notes" maxlength="3000" placeholder="예: 익명 코드(SR-○○)로 표시 희망 / 업소용 대용량 별도 견적 가능 / 샘플 발송 가능"></textarea>
+            <label for="notes">남기실 말씀 <span class="sub">(사입 특가 코너 희망 품목·기타 안내)</span></label>
+            <textarea id="notes" name="notes" maxlength="3000" placeholder="예: 추후 '사입 특가 코너' 희망 품목(소비기한 임박·박스/대량 사입 시 가격이 크게 내려가는 품목) / 업소용 대용량 별도 견적 가능 / 샘플 발송 가능 / 익명 코드(SR-○○)로 표시 희망"></textarea>
           </div>
         </div>
       </div>
