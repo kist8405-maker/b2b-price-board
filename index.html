@@ -1358,7 +1358,7 @@
         <li><span class="n">1</span><div><b>카테고리 · 검색 · 상세 필터로 먼저 좁히기</b> — 임박 특가는 싸지만 빨리 써야 해요</div></li>
         <li><span class="n">2</span><div><b>목록에서 품목을 누르면 공급사별 비교 창이 열림</b> — 목록에는 최저가·공급사 수만 컴팩트하게 보여요</div></li>
         <li><span class="n">3</span><div><b>비교 창에서 공급사별 공급가 · 개수별 택배비를 비교</b> — 수량을 맞추면 택배비 포함 개당 최종가 자동 계산</div></li>
-        <li><span class="n">4</span><div><b>정렬을 바꿔 고르기</b> — 최저가순 · 빠른 도착순 · 구매평순, 견적마다 <b>출고 소요일</b>과 <b>구매평·CS 지표</b>가 함께 보여요</div></li>
+        <li><span class="n">4</span><div><b>정렬을 바꿔 고르기</b> — 최저가순 · 구매 많은 순 · 제조사 많은 순 · 빠른 도착순 · 구매평순, 견적마다 <b>출고 소요일</b>과 <b>구매평·CS 지표</b>가 함께 보여요</div></li>
         <li><span class="n">5</span><div><b>비교 창에서 [담기] → 🛒 장바구니 [카톡 발주서(거래 연결) 복사]</b>, 또는 [연결 요청] — 담당자가 확인 후 공급사와 연결해 드려요</div></li>
       </ol>
       <div class="g-foot">
@@ -1415,6 +1415,7 @@
         <span class="sortlabel">정렬</span>
         <button type="button" class="tchip" data-sort="price" aria-pressed="true">최저가순</button>
         <button type="button" class="tchip" data-sort="purchase" aria-pressed="false" title="거래 연결 요청 많은 순 · 같으면 최저가순">구매 많은 순</button>
+        <button type="button" class="tchip" data-sort="makers" aria-pressed="false" title="제품당 등록된 제조사·공급사 수 많은 순 · 같으면 최저가순">제조사 많은 순</button>
         <button type="button" class="tchip" data-sort="fast" aria-pressed="false">빠른 도착순</button>
         <button type="button" class="tchip" data-sort="trust" aria-pressed="false">구매평순</button>
       </div>
@@ -5972,6 +5973,19 @@
     });
     return {c:c, q:qty};
   }
+  /* 제품당 고유 제조사·공급사 수 — 같은 공급사의 견적이 여러 개여도 1곳으로 센다 (supplier_id 우선, 없으면 익명 라벨) */
+  function makerKeyOf(q){
+    return String((q && (q.supplier_id || q.supplier)) || '');
+  }
+  function makerCountOf(qs){
+    var seen = {}, n = 0;
+    (qs || []).forEach(function(q){
+      var k = makerKeyOf(q);
+      if(!k || seen[k]) return;
+      seen[k] = 1; n++;
+    });
+    return n;
+  }
   function sortQuotes(qs, qty){
     var arr = qs.slice();
     function priceOf(q){ var v = valFor(q, qty); return v === null ? Infinity : v; }
@@ -6447,17 +6461,23 @@
       var hay = [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase();
       return hay.indexOf(s) >= 0;
     });
-    /* 정렬: 카테고리 묶음은 유지하고, 그 안에서 선택한 기준(최저가·빠른 도착·구매평)으로 세운다 */
+    /* 정렬: 카테고리 묶음은 유지하고, 그 안에서 선택한 기준(최저가·빠른 도착·구매평)으로 세운다.
+       단 '제조사 많은 순'은 카테고리 묶음 없이 전체에서 고유 제조사 수가 많은 품목을 맨 위로 올린다. */
     var idx = {};
     state.items.forEach(function(it, i){ idx[it.id] = i; });
     var key = {};
     arr.forEach(function(it){
-      key[it.id] = {p:bestPriceOf(it), l:minLeadOf(it), t:bestTrustOf(it), b:bestPurchaseOf(it)};
+      var qs = visibleQuotes(it);
+      key[it.id] = {p:bestPriceOf(it), l:minLeadOf(it), t:bestTrustOf(it), b:bestPurchaseOf(it), m:makerCountOf(qs)};
     });
     arr.sort(function(a, b){
-      var ca = catRank(a), cb = catRank(b);
-      if(ca !== cb) return ca - cb;
       var ka = key[a.id], kb = key[b.id];
+      if(state.sort === 'makers'){
+        if(ka.m !== kb.m) return kb.m - ka.m;
+      }else{
+        var ca = catRank(a), cb = catRank(b);
+        if(ca !== cb) return ca - cb;
+      }
       if(state.sort === 'purchase'){
         if(ka.b.c !== kb.b.c) return kb.b.c - ka.b.c;
         if(ka.b.q !== kb.b.q) return kb.b.q - ka.b.q;
@@ -6553,10 +6573,11 @@
     if(!bits.length && s.shelf) bits.push(s.shelf);
 
     var supTxt;
+    var visMakers = makerCountOf(qs), allMakers = makerCountOf(allQ);
     if(!allQ.length) supTxt = '견적 대기';
     else if(!qs.length) supTxt = '조건 맞는 견적 없음';
-    else if(qs.length === allQ.length) supTxt = '공급사 ' + qs.length + '곳 비교';
-    else supTxt = '공급사 ' + qs.length + '/' + allQ.length + '곳';
+    else if(qs.length === allQ.length) supTxt = '공급사 ' + visMakers + '곳 비교';
+    else supTxt = '공급사 ' + visMakers + '/' + allMakers + '곳';
 
     var priceHtml = (pi.value === null)
       ? '<span class="cc-price"><em>최저가</em><b class="cc-none">—</b></span>'
@@ -6686,10 +6707,12 @@
 
   function cmpSortHTML(){
     var opts = [['price', '최저가순'], ['purchase', '구매 많은 순'], ['fast', '빠른 도착순'], ['trust', '구매평순']];
+    /* '제조사 많은 순'은 품목 목록 정렬이라 한 품목 안 공급사 정렬(비교 창)에서는 최저가순으로 보인다 */
+    var cur = (state.sort === 'makers') ? 'price' : state.sort;
     return '<div class="cmp-sort" role="group" aria-label="공급사 정렬">' +
       '<span class="sortlabel">정렬</span>' +
       opts.map(function(x){
-        return '<button type="button" data-sort="' + x[0] + '" aria-pressed="' + (state.sort === x[0] ? 'true' : 'false') + '">' + x[1] + '</button>';
+        return '<button type="button" data-sort="' + x[0] + '" aria-pressed="' + (cur === x[0] ? 'true' : 'false') + '">' + x[1] + '</button>';
       }).join('') +
     '</div>';
   }
@@ -9000,7 +9023,7 @@
     });
   }
   function setSort(v){
-    if(v !== 'price' && v !== 'purchase' && v !== 'fast' && v !== 'trust') return;
+    if(v !== 'price' && v !== 'purchase' && v !== 'makers' && v !== 'fast' && v !== 'trust') return;
     state.sort = v;
     paintSortButtons();
     renderBuyer();
