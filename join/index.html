@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root{
-    --navy:#0F2744; --navy2:#172c44; --emerald:#10B981; --emerald-d:#047857; --emerald-bg:#ECFDF5;
+    --navy:#0F2544; --navy2:#172c44; --emerald:#10B981; --emerald-d:#047857; --emerald-bg:#ECFDF5;
     --ink:#0F172A; --ink2:#475569; --ink3:#8794a8; --line:#E2E8F0; --line2:#EEF2F7;
     --bg:#F5F7FA; --surface:#FFFFFF; --amber:#9C6208; --amber-bg:#FDF3E0;
     --sans:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
@@ -160,6 +160,7 @@
   a.view:active{transform:scale(.995)}
   .again{display:block;margin-top:10px;background:none;border:0;color:var(--ink3);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--sans);text-decoration:underline}
   footer{text-align:center;font-size:11px;color:var(--ink3);line-height:1.7;margin-top:18px}
+  .foot-wm{display:block;height:22px;width:auto;margin:0 auto 8px}
   footer b{color:var(--ink2)}
   footer a,.done p a{color:var(--emerald-d);font-weight:800;text-decoration:none;border-bottom:1px solid #A7F3D0;word-break:break-all}
   footer a:hover,.done p a:hover{opacity:.8}
@@ -179,7 +180,7 @@
 <body>
 <header>
   <div class="hd">
-    <svg class="wm" viewBox="337 116.5 529 159" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="쌀수록"><path fill="#FFFFFF" d="M446.55 118.38V197.51H469.06V165.93H484.86V147.62H469.06V118.38ZM362.05 255.47V272.94H474.1V255.47H384.06V245.56H469.06V203.39H361.71V220.53H446.89V229.6H362.05ZM402.7 124.26V130.48C402.7 143.58 400.69 158.03 392.62 169.29C384.39 157.86 382.38 143.25 382.38 130.48V124.26H361.38V130.48C361.38 148.62 356.34 167.94 338.86 178.02L350.29 193.65C361.04 187.77 367.76 178.19 371.79 166.94C375.49 178.7 381.7 188.94 392.46 195.33C403.04 188.94 409.42 178.86 413.12 167.27C417.15 178.53 423.7 187.94 434.46 193.65L446.05 178.02C428.58 168.28 423.7 149.3 423.7 130.48V124.26ZM563.52 122.75V130.14C563.52 148.29 545.71 168.62 510.1 173.49L518.83 191.46C545.88 187.26 565.37 174.66 575.45 158.03C585.36 174.66 604.85 187.26 631.9 191.46L640.63 173.49C605.02 168.62 587.21 148.12 587.21 130.14V122.75ZM504.89 202.72V220.86H563.52V273.95H585.86V220.86H645.67V202.72ZM683.34 228.09V245.9H770.2V273.45H792.54V228.09ZM685.36 173.66V190.62H727.19V201.71H667.89V219.35H808.67V201.71H749.37V190.62H794.56V173.66H707.37V163.41H791.54V121.24H685.19V138.21H769.53V147.62H685.36Z"/><circle cx="848" cy="257" r="16" fill="#10B981"/></svg>
+    <img class="wm" src="/logo-wordmark-reversed.png" alt="쌀수록." width="800" height="253" decoding="async">
     <span class="leng" aria-hidden="true">SSALSUROK</span>
     <span class="lpill">무료 입점</span>
     <a href="https://ssalsurok.com/">단가판 보기 →</a>
@@ -392,6 +393,7 @@
   </div>
 
   <footer>
+    <img class="foot-wm" src="/logo-wordmark.png" alt="쌀수록." width="800" height="253" loading="lazy">
     <b>쌀수록.</b> — 가격의 마침표 · B2B 식자재 단가 비교<br>
     문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a> (쌀수록. 운영팀)
   </footer>
