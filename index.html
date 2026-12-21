@@ -104,18 +104,21 @@
     color:rgba(255,255,255,.8); display:grid; place-items:center;
   }
   .admin-btn[aria-pressed="true"]{background:#fff;color:var(--navy1);border-color:#fff}
-  .modes{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px}
-  .modes button{
+  /* 상단 3칸 바로가기 (2026-12-21): 단가 비교 · 임박·특가 · 공급사 무료 입점 — 가로 100% 균등 3칸 */
+  .modes{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px}
+  .modes > button, .modes > a{
     min-width:0; padding:9px 6px; border-radius:10px; cursor:pointer;
     border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055);
     color:rgba(255,255,255,.74); font-family:var(--sans); letter-spacing:-.01em;
-    transition:.15s; line-height:1.25; text-align:center;
+    transition:.15s; line-height:1.25; text-align:center; text-decoration:none;
+    display:block; box-sizing:border-box;
   }
-  .modes button b{display:block;font-size:13px;font-weight:700}
-  .modes button span{display:block;font-size:9.5px;font-weight:500;opacity:.68;margin-top:2px}
-  .modes button[aria-selected="true"]{background:#fff;color:var(--navy1);border-color:#fff}
-  .modes button[aria-selected="true"] span{opacity:.55}
-  .modes.solo{grid-template-columns:1fr}
+  .modes > button b, .modes > a b{display:block;font-size:13px;font-weight:700;white-space:nowrap}
+  .modes > button span, .modes > a span{display:block;font-size:9.5px;font-weight:500;opacity:.68;margin-top:2px;white-space:nowrap}
+  .modes > button[aria-selected="true"]{background:#fff;color:var(--navy1);border-color:#fff}
+  .modes > button[aria-selected="true"] span{opacity:.55}
+  /* 납품처 모드에서는 '견적 등록' 탭이 함께 열려 4칸 (좁은 화면은 2×2) */
+  .modes[data-role="supplier"]{grid-template-columns:repeat(4,minmax(0,1fr))}
   /* ── 역할 배지 ── */
   .rolebar{display:flex;justify-content:flex-end;margin-top:7px}
   .rolebadge{
@@ -931,9 +934,11 @@
     .t2{display:none}
     .top-in{padding:8px 12px}
     .rolebar{margin-top:4px}
-    .modes{margin-top:6px}
-    .modes button{padding:5px 6px}
-    .modes button span{display:none}
+    .modes{gap:5px;margin-top:6px}
+    .modes > button, .modes > a{padding:5px 4px}
+    .modes > button b, .modes > a b{font-size:12px}
+    .modes > button span, .modes > a span{font-size:8.5px;margin-top:1px}
+    .modes[data-role="supplier"]{grid-template-columns:repeat(2,minmax(0,1fr))}
     main{padding-top:6px}
     .search{height:36px}
     .pmtabs{margin:5px 0 6px;gap:5px}
@@ -1038,10 +1043,17 @@
   .rolebadge[data-role="supplier"] .rb-sw{color:#047857}
   .acct-btn{border-color:#E2E8F0;background:#F1F5F9;color:#0F2544}
   .acct-btn[data-on="1"]{background:#ECFDF5;border-color:#10B981;color:#047857}
-  .modes button{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569}
-  .modes button[aria-selected="true"]{background:#0F2544;color:#fff;border-color:#0F2544}
-  .modes button[aria-selected="true"] span{opacity:.6}
-  @media (min-width:640px){ .modes{max-width:360px} }
+  .modes > button, .modes > a{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569}
+  .modes > button:not([aria-selected="true"]):hover, .modes > a:hover{border-color:#CBD5E1;background:#F1F5F9}
+  .modes > button[aria-selected="true"]{background:#0F2544;color:#fff;border-color:#0F2544}
+  .modes > button[aria-selected="true"] span{opacity:.6}
+  /* 2번 임박·특가: 특가 필터가 켜져 있을 때만 따뜻한 포인트 */
+  .modes > button#tabDeal[aria-pressed="true"]{border-color:#FCA5A5;background:#FFF5F5;color:#B91C1C}
+  .modes > button#tabDeal[aria-pressed="true"] span{opacity:.78}
+  /* 3번 공급사 무료 입점: 에메랄드 포인트 보더로 과하지 않게 신뢰감 있게 강조 */
+  .modes > a#tabJoin{border:1px solid #059669;background:#ECFDF5;color:#047857}
+  .modes > a#tabJoin span{color:#047857;opacity:.82}
+  .modes > a#tabJoin:hover{background:#D1FAE5;border-color:#059669}
   @media (max-width:520px){
     .t2{display:inline}
     .lsub .t2{display:inline;font-size:9.5px}
@@ -1198,6 +1210,8 @@
     border:1px solid var(--deal-line); background:var(--deal-bg); color:var(--deal-ink);
     font-size:11px; line-height:1.45;
   }
+  @keyframes dealFlash{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}100%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+  .dealstrip.deal-flash,.dealidle.deal-flash{animation:dealFlash .8s ease-out 2}
   .dealidle span{flex:1;min-width:0}
   .dealidle b{font-weight:800}
   .di-link{flex:none;border:1px solid var(--deal);background:transparent;color:var(--deal);border-radius:7px;padding:4px 8px;font-family:var(--sans);font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -1328,7 +1342,9 @@
     </div>
     <nav class="modes" id="modes" data-role="buyer">
       <button type="button" id="tabBuyer" data-view="buyer" aria-selected="true"><b>단가 비교</b><span>구매처 · 살 때</span></button>
-      <button type="button" id="tabSupplier" data-view="supplier" aria-selected="false"><b>견적 등록</b><span>납품처 · 팔 때</span></button>
+      <button type="button" id="tabSupplier" data-view="supplier" aria-selected="false" hidden><b>견적 등록</b><span>납품처 · 팔 때</span></button>
+      <button type="button" id="tabDeal" aria-pressed="false" title="임박·특가 상품 보기"><b>임박·특가</b><span>오픈 예정 · 대량 특가</span></button>
+      <a id="tabJoin" href="/join/" title="공급사 무료 입점 신청"><b>공급사 무료 입점</b><span>제조사 · 입점비 0원</span></a>
     </nav>
   </div>
 </header>
@@ -5681,6 +5697,44 @@
     document.querySelectorAll('#catFilter button').forEach(function(x){
       x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === state.cat));
     });
+    paintDealModeBtn();
+  }
+  /* 상단 3칸 '임박·특가' 버튼: 특가 필터 활성 표시 · 상단 배너까지 스크롤 */
+  function paintDealModeBtn(){
+    var tb = document.getElementById('tabDeal');
+    if(tb) tb.setAttribute('aria-pressed', String(state.view === 'buyer' && state.cat === '__deal'));
+  }
+  function scrollUnderTop(el){
+    if(!el) return;
+    var top = document.querySelector('header.top');
+    var off = (top ? top.getBoundingClientRect().height : 0) + 10;
+    var y = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - off;
+    y = Math.max(0, y);
+    try{ window.scrollTo({top:y, behavior:'smooth'}); }catch(e){ window.scrollTo(0, y); }
+  }
+  function flashDealBox(el){
+    if(!el || !el.classList) return;
+    el.classList.remove('deal-flash');
+    void el.offsetWidth;   /* 애니메이션 재시작용 리플로우 */
+    el.classList.add('deal-flash');
+    setTimeout(function(){ el.classList.remove('deal-flash'); }, 2000);
+  }
+  function goDealFromModes(){
+    if(state.view !== 'buyer') setView('buyer');
+    var deals = publicDealQuotes().filter(function(q){ return !!itemById(q.itemId); });
+    var strip = document.getElementById('dealStrip');
+    var idle = document.getElementById('dealIdle');
+    if(deals.length){
+      setCatFilter('__deal');
+      renderBuyer();
+      if(cmpCtx) paintCompare();
+      scrollUnderTop(strip);
+      flashDealBox(strip);
+    } else {
+      scrollUnderTop(idle);
+      flashDealBox(idle);
+      toast('🔥 임박·특가 상품을 준비 중이에요 · 등록되면 이곳에 먼저 보여요');
+    }
   }
   /* 단가 출처 배지 */
   function srcOf(q){
@@ -8833,7 +8887,7 @@
     var isSup = (role === 'supplier');
     document.getElementById('tabSupplier').hidden = !isSup;
     var modes = document.getElementById('modes');
-    modes.className = isSup ? 'modes' : 'modes solo';
+    modes.className = 'modes';
     modes.setAttribute('data-role', role);
     var badge = document.getElementById('roleBadge');
     badge.setAttribute('data-role', role);
@@ -9044,9 +9098,10 @@
     ['buyer', 'supplier', 'admin'].forEach(function(name){
       document.getElementById('view-' + name).hidden = (name !== v);
     });
-    document.querySelectorAll('#modes button').forEach(function(b){
+    document.querySelectorAll('#modes button[data-view]').forEach(function(b){
       b.setAttribute('aria-selected', String(b.getAttribute('data-view') === v));
     });
+    paintDealModeBtn();
     var ab = document.getElementById('adminBtn');
     ab.setAttribute('aria-pressed', String(v === 'admin'));
     /* 전체 관리는 저장하지 않음 — 다시 열면 항상 구매처 화면부터 */
@@ -9058,8 +9113,18 @@
 
   function bind(){
     document.getElementById('modes').addEventListener('click', function(e){
+      /* 2번 임박·특가 바로가기: 구매처 화면의 상단 🔥 임박·특가 배너(준비 중이면 안내)로 스크롤 */
+      if(e.target.closest('#tabDeal')){ goDealFromModes(); return; }
       var b = e.target.closest('button[data-view]');
-      if(b) setView(b.getAttribute('data-view'));
+      if(!b) return;
+      var v = b.getAttribute('data-view');
+      /* 단가 비교 탭을 누르면 임박·특가 필터로 좁혀 둔 목록을 전체 비교로 되돌린다 */
+      if(v === 'buyer' && state.cat === '__deal'){
+        setCatFilter('전체');
+        renderBuyer();
+        if(cmpCtx) paintCompare();
+      }
+      setView(v);
     });
 
     /* 역할 배지 · 입장 선택 */
