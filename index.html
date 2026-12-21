@@ -219,7 +219,7 @@
   .tchip{
     flex:none; border:1px solid var(--line); background:var(--surface); color:var(--ink2);
     border-radius:8px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer;
-    font-family:var(--sans); letter-spacing:-.01em;
+    font-family:var(--sans); letter-spacing:-.01em; touch-action:manipulation;
   }
   .tchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
   .tchip .catn{font-family:var(--mono);font-weight:700;font-size:10px;opacity:.62;margin-left:1px}
@@ -948,7 +948,9 @@
     .pmnote{margin:-1px 2px 5px;font-size:9px}
     .toolrow{margin-bottom:4px;align-items:flex-start}
     /* 정렬 칩이 5개로 늘어 좁은 화면에서는 가로 스크롤 대신 두 줄로 자연스럽게 줄바꿈해 모든 정렬이 한눈에 보이게 */
-    .toolrow #sortBar{flex-wrap:wrap;overflow-x:visible;row-gap:5px}
+    .toolrow #sortBar{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
+    /* 모바일에서 정렬 칩을 손가락으로 누르기 쉽게 터치 영역을 키운다 (기존 25px → 34px) */
+    .toolrow #sortBar .tchip{min-height:34px;padding:6px 11px;font-size:12px;display:inline-flex;align-items:center}
     .statline{white-space:nowrap;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;
       margin:3px 2px 6px;line-height:1.3;-webkit-overflow-scrolling:touch}
     .statline::-webkit-scrollbar{display:none}
@@ -6520,8 +6522,11 @@
       var hay = [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase();
       return hay.indexOf(s) >= 0;
     });
-    /* 정렬: 카테고리 묶음은 유지하고, 그 안에서 선택한 기준(최저가·빠른 도착·구매평)으로 세운다.
-       단 '제조사 많은 순'은 카테고리 묶음 없이 전체에서 고유 제조사 수가 많은 품목을 맨 위로 올린다. */
+    /* 정렬 (2026-12-21 보정: 정렬 버튼을 누르면 맨 위부터 바로 보이게)
+       - 최저가순: 기존처럼 카테고리 묶음 유지, 그 안에서 개당 최저가 낮은 순
+       - 제조사 많은 순: 전체에서 고유 제조사·공급사 수 내림차순
+       - 구매 많은 순 · 빠른 도착순 · 구매평순: 카테고리 묶음 없이 전체에서 그 기준으로 먼저 줄 세우고,
+         동점일 때만 카테고리 순 → 최저가순 → 등록순으로 가린다. */
     var idx = {};
     state.items.forEach(function(it, i){ idx[it.id] = i; });
     var key = {};
@@ -6533,7 +6538,7 @@
       var ka = key[a.id], kb = key[b.id];
       if(state.sort === 'makers'){
         if(ka.m !== kb.m) return kb.m - ka.m;
-      }else{
+      }else if(state.sort === 'price'){
         var ca = catRank(a), cb = catRank(b);
         if(ca !== cb) return ca - cb;
       }
@@ -6546,6 +6551,9 @@
         if(ka.t.r !== kb.t.r) return kb.t.r - ka.t.r;
         if(ka.t.ot !== kb.t.ot) return kb.t.ot - ka.t.ot;
       }
+      /* 동점일 때만 카테고리 묶음 → 최저가순 → 등록순 */
+      var ca2 = catRank(a), cb2 = catRank(b);
+      if(ca2 !== cb2) return ca2 - cb2;
       if(ka.p !== kb.p) return ka.p - kb.p;
       return idx[a.id] - idx[b.id];
     });
@@ -9087,6 +9095,30 @@
     paintSortButtons();
     renderBuyer();
     if(cmpCtx) paintCompare();
+    toast(sortToastText(v));
+  }
+  /* 정렬을 눌렀을 때 무엇으로 줄 세웠는지 · 아직 데이터가 없어 순서가 그대로인지까지 한 줄로 알려 준다 */
+  function sortToastText(v){
+    if(v === 'price') return '정렬 · 최저가순 (카테고리별 개당 최저가 낮은 순)';
+    if(v === 'makers') return '정렬 · 제조사 많은 순 (등록 제조사·공급사가 많은 품목부터)';
+    if(v === 'fast'){
+      var fastN = 0;
+      filteredItems().forEach(function(it){ if(minLeadOf(it) <= 1) fastN++; });
+      return fastN ? ('정렬 · 빠른 도착순 (당일·익일 도착 품목 ' + fastN + '개 먼저)') : '정렬 · 빠른 도착순';
+    }
+    if(v === 'purchase'){
+      var buyN = 0;
+      filteredItems().forEach(function(it){ var p = bestPurchaseOf(it); if(p.c > 0 || p.q > 0) buyN++; });
+      return buyN ? ('정렬 · 구매 많은 순 (거래 기록 있는 품목 ' + buyN + '개 먼저)')
+                  : '정렬 · 구매 많은 순 — 아직 거래 기록이 없어 최저가순으로 보여요';
+    }
+    if(v === 'trust'){
+      var revN = 0;
+      filteredItems().forEach(function(it){ if(bestTrustOf(it).r > 0) revN++; });
+      return revN ? ('정렬 · 구매평순 (구매평 있는 품목 ' + revN + '개 먼저)')
+                  : '정렬 · 구매평순 — 아직 구매평이 없어 최저가순으로 보여요';
+    }
+    return '';
   }
 
   /* ───────── 이벤트 ───────── */
