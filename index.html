@@ -222,6 +222,11 @@
     font-family:var(--sans); letter-spacing:-.01em; touch-action:manipulation;
   }
   .tchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  /* 배송료 포함 체크박스 칩 (2026-12-22) — 기본 OFF, 켜면 택배비 포함 개당 최저가로 전환 */
+  .tchip.shipchip{display:inline-flex;align-items:center;gap:4px;user-select:none;-webkit-user-select:none}
+  .tchip.shipchip input{margin:0;width:14px;height:14px;accent-color:var(--emerald);flex:none;cursor:pointer}
+  .tchip.shipchip.on{background:var(--emerald);border-color:var(--emerald);color:#04150e;font-weight:800}
+  .tchip.shipchip.on input{accent-color:#04150e}
   .tchip .catn{font-family:var(--mono);font-weight:700;font-size:10px;opacity:.62;margin-left:1px}
   .apv-sub{margin:10px 0 6px;font-size:11px;font-weight:800;color:var(--amber)}
   .statline{
@@ -1421,7 +1426,7 @@
       <button type="button" data-pm="buy" aria-pressed="true"><b>묶음 사입</b><span>여러 개 한 번에 · 사입 기준 충족 시 도매가</span></button>
       <button type="button" data-pm="consign" aria-pressed="false"><b>직배송(위탁)</b><span>택배로 바로 받기 · 개수별 택배비</span></button>
     </div>
-    <p class="pmnote" id="pmNote">가격은 <b>택배비를 뺀 공급가</b> 기준으로 보여 주고, <b>택배비는 바로 아래에 따로</b> 표시합니다(＋ 택배비 · 무료배송 · 택배비 별도). 비교 창에서 수량을 바꾸면 개수별 택배비와 총액·개당 최종가가 바로 다시 계산돼요. <b>택배비가 확인되지 않은 견적은 '택배비 별도'</b>로 표시합니다.</p>
+    <p class="pmnote" id="pmNote"><span id="pmNoteOff">가격은 <b>택배비를 뺀 공급가</b> 기준으로 보여 주고, <b>택배비는 바로 아래에 따로</b> 표시합니다(＋ 택배비 · 무료배송 · 택배비 별도). 위 <b>배송료 포함</b>을 체크하면 택배비까지 더한 <b>개당 최종가</b> 기준으로 바로 바뀝니다. 비교 창에서 수량을 바꾸면 개수별 택배비와 총액·개당 최종가가 바로 다시 계산돼요. <b>택배비가 확인되지 않은 견적은 '택배비 별도'</b>로 표시합니다.</span><span id="pmNoteOn" hidden><b>배송료 포함</b> 기준 — <b>택배비까지 더한 개당 최종가</b>((공급가×수량 + 택배비) ÷ 수량, 반올림)로 보여 줍니다. <b>택배비 별도</b>로 표시된 견적은 공급가 그대로 <b>택배비 별도 (미포함)</b>으로 보여 주고, 비교 창에서 수량을 바꾸면 바로 다시 계산돼요.</span></p>
 
     <div class="tchips cat catwrap" id="catFilter">
       <button type="button" class="tchip dealchip" data-cat="__deal" aria-pressed="false">🔥 임박·특가 <b class="catn">0</b></button>
@@ -1446,6 +1451,7 @@
         <button type="button" class="tchip" data-sort="makers" aria-pressed="false" title="제품당 등록된 제조사·공급사 수 많은 순 · 같으면 최저가순">제조사 많은 순</button>
         <button type="button" class="tchip" data-sort="fast" aria-pressed="false">빠른 도착순</button>
         <button type="button" class="tchip" data-sort="trust" aria-pressed="false">구매평순</button>
+        <label class="tchip shipchip" id="shipIncWrap" for="shipInc" title="택배비까지 포함한 개당 최저가로 보기"><input type="checkbox" id="shipInc"><span>배송료 포함</span></label>
       </div>
       <button type="button" class="filterbtn" id="filterToggle" aria-expanded="false" aria-controls="moreFilters" data-active="0">상세 필터 <b id="filterCount" hidden>0</b><span class="fb-caret" aria-hidden="true">▾</span></button>
     </div>
@@ -5462,7 +5468,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, adminFilter:'all', appsFilter:'all'
+    dp:'all', fav:false, shipInc:false, adminFilter:'all', appsFilter:'all'
   };
 
   function loadState(){
@@ -6035,6 +6041,17 @@
     if(si.kind === 'free') return '무료배송';
     return '택배비 별도';
   }
+  /* 배송료 포함 체크(2026-12-22) — 택배비 포함 개당 최종가.
+     (공급가 × 수량 + 해당 수량 택배비) ÷ 수량 (표시할 때 반올림).
+     택배비가 미표기('택배비 별도')이거나 무료·포함이면 공급가 그대로 돌려준다. */
+  function perUnitInclOf(q, qty){
+    var v = listPriceOf(q);
+    if(v === null) return null;
+    qty = Math.max(1, qty || 1);
+    var si = listShipOf(q, qty);
+    if(si.kind === 'amount' && si.fee > 0) return (v * qty + si.fee) / qty;
+    return v;
+  }
   /* 카드에 붙는 수량별 택배비 구간 안내 (짧게) — 단일 flat·무료는 위 한 줄로 충분해서 생략 */
   function cardTierHint(q){
     var t = sortedTiers(q);
@@ -6303,6 +6320,8 @@
       var c = calcConsign(q, qty);
       return c.ok ? c.unit : null;
     }
+    /* 배송료 포함 체크 ON: 택배비 포함 개당 최종가 기준 (정렬 · 최저가 배지 공통) */
+    if(state.shipInc) return perUnitInclOf(q, qty);
     return listPriceOf(q);
   }
 
@@ -6642,26 +6661,28 @@
     return arr;
   }
 
-  /* 품목 카드에 보여 줄 대표 가격 — 2026-12-22부터 택배비 제외 공급가 기준.
-     이전에는 택배비를 더한 개당 최종가(개당 최저)를 크게 보여 줘 가격이 비싸 보였다.
-     이제 큰 숫자는 공급가 최저(가장 낮은 공급가 견적)이고, 바로 아래 줄에 그 견적의 택배비(listShipOf)를 따로 적는다.
-     같은 공급가면 택배비가 싼(무료 포함) 견적을 대표로 쓴다. */
+  /* 품목 카드에 보여 줄 대표 가격 — 기본은 택배비 제외 공급가 기준(2026-12-22 14:37),
+     상단 '배송료 포함' 체크 ON이면 택배비 포함 개당 최종가 기준(2026-12-22 15:06).
+     OFF: 큰 숫자는 공급가 최저(가장 낮은 공급가 견적)이고, 바로 아래 줄에 그 견적의 택배비(listShipOf)를 따로 적는다.
+     ON : 큰 숫자는 개당 최저((공급가×기본수량 + 택배비)÷기본수량, 반올림)이고, 바로 아래 줄에 택배비 포함 내용을 적는다.
+     같은 값이면 택배비가 싼(무료 포함) 견적을 대표로 쓴다. */
   function priceInfoOf(item){
     var qty = itemQty(item);
     var qs = visibleQuotes(item);
     var out = {value:null, label:'', unit:(item.unit || '개'), quote:null};
     var best = null, bestQ = null, bestShip = Infinity;
     qs.forEach(function(q){
-      var v = listPriceOf(q);
+      var v = state.shipInc ? perUnitInclOf(q, qty) : listPriceOf(q);
       if(v === null) return;
       var s = listShipOf(q, qty);
       var sf = (s.kind === 'unknown') ? Infinity : s.fee;
-      if(best === null || v < best || (v === best && sf < bestShip)){ best = v; bestQ = q; bestShip = sf; }
+      var better = (best === null) || (v < best - 1e-9) || (Math.abs(v - best) < 1e-9 && sf < bestShip);
+      if(better){ best = v; bestQ = q; bestShip = sf; }
     });
     if(best !== null){
-      out.value = best;
+      out.value = state.shipInc ? Math.round(best) : best;
       out.quote = bestQ;
-      out.label = '공급가 최저';
+      out.label = state.shipInc ? '개당 최저' : '공급가 최저';
     }
     return out;
   }
@@ -6719,22 +6740,37 @@
     else if(qs.length === allQ.length) supTxt = '공급사 ' + visMakers + '곳 비교';
     else supTxt = '공급사 ' + visMakers + '/' + allMakers + '곳';
 
+    var priceTitle = state.shipInc
+      ? '배송료 포함 기준 · 택배비까지 더한 개당 최종가 ((공급가×수량+택배비)÷수량, 반올림)'
+      : '택배비를 뺀 공급가 기준 · 택배비는 바로 아래에 따로 표시';
     var priceHtml = (pi.value === null)
       ? '<span class="cc-price"><em>최저가</em><b class="cc-none">—</b></span>'
-      : '<span class="cc-price" title="택배비를 뺀 공급가 기준 · 택배비는 바로 아래에 따로 표시"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b><i>~</i><small>/' + esc(unit) + '</small></span>';
+      : '<span class="cc-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b><i>~</i><small>/' + esc(unit) + '</small></span>';
 
-    /* 대표(최저 공급가) 견적의 택배비 — 택배비 제외 가격을 크게 보여 주는 대신 택배비를 바로 아래 줄에 분명히 적는다 */
+    /* 대표 견적의 택배비 안내 — OFF: '+ 택배비 N원' / 무료배송 / 택배비 별도
+       ON: '+ 택배비 N원 포함' / '무료배송 · 포함' / '택배비 별도 (미포함)' */
     var shipHtml = '';
     if(pi.quote){
       var pqty = itemQty(item);
       var psi = listShipOf(pi.quote, pqty);
       var tHint = cardTierHint(pi.quote);
-      shipHtml = '<div class="cc-shiprow">' +
-        '<span class="cc-ship ' + psi.kind + '">' + esc(listShipLabel(psi)) + '</span>' +
-        (psi.kind === 'amount' ? '<span class="cc-shipbase">' + pqty + esc(unit) + ' 기준</span>' : '') +
-        (psi.included ? '<span class="cc-shipbase">택배비 포함</span>' : '') +
-      '</div>' +
-      (tHint ? '<div class="cc-tier">' + esc(tHint) + '</div>' : '');
+      var shipTxt, shipBase = '';
+      if(state.shipInc){
+        if(psi.kind === 'amount'){
+          shipTxt = '<span class="cc-ship amount">+ 택배비 ' + won(psi.fee) + ' 포함</span>';
+          shipBase = '<span class="cc-shipbase">' + pqty + esc(unit) + ' 기준</span>';
+        }else if(psi.kind === 'free'){
+          shipTxt = '<span class="cc-ship free">무료배송 · 포함</span>';
+        }else{
+          shipTxt = '<span class="cc-ship unknown">택배비 별도 (미포함)</span>';
+        }
+      }else{
+        shipTxt = '<span class="cc-ship ' + psi.kind + '">' + esc(listShipLabel(psi)) + '</span>';
+        shipBase = (psi.kind === 'amount' ? '<span class="cc-shipbase">' + pqty + esc(unit) + ' 기준</span>' : '') +
+          (psi.included ? '<span class="cc-shipbase">택배비 포함</span>' : '');
+      }
+      shipHtml = '<div class="cc-shiprow">' + shipTxt + shipBase + '</div>' +
+        (tHint ? '<div class="cc-tier">' + esc(tHint) + '</div>' : '');
     }
 
     var dname = dispName(item);
@@ -6815,6 +6851,11 @@
     }
     document.getElementById('stItems').textContent = items.length;
     document.getElementById('pmNote').hidden = !!(ENABLE_BULK_BUY && state.pm !== 'buy');
+    var pmOff = document.getElementById('pmNoteOff'), pmOn = document.getElementById('pmNoteOn');
+    if(pmOff) pmOff.hidden = !!state.shipInc;
+    if(pmOn) pmOn.hidden = !state.shipInc;
+    var sortPriceBtn = document.querySelector('#sortBar [data-sort="price"]');
+    if(sortPriceBtn) sortPriceBtn.title = state.shipInc ? '택배비 포함 개당 최종가가 낮은 순' : '택배비 제외 공급가가 낮은 순';
     /* 상단 견적 수·실단가 수도 지금 목록에 보이는 품목 기준으로 센다 (카테고리·검색·필터 반영) */
     var visIds = {};
     items.forEach(function(it){ visIds[it.id] = 1; });
@@ -6826,9 +6867,11 @@
     paintFavCount();
     paintCartBar();
     paintFilterBadge();
-    document.getElementById('stBasis').textContent = ENABLE_BULK_BUY
-      ? ((state.pm === 'buy') ? '공급가 기준 (택배비 별도 표기)' : '위탁 공급가 기준 (택배비 별도 표기)')
-      : '공급가 기준 (택배비 별도 표기)';
+    document.getElementById('stBasis').textContent = state.shipInc
+      ? '개당 최종가 기준 (택배비 포함)'
+      : (ENABLE_BULK_BUY
+          ? ((state.pm === 'buy') ? '공급가 기준 (택배비 별도 표기)' : '위탁 공급가 기준 (택배비 별도 표기)')
+          : '공급가 기준 (택배비 별도 표기)');
     document.getElementById('stDate').textContent = '기준 ' + todayStr.replace(/-/g, '.');
   }
 
@@ -6867,7 +6910,7 @@
     return '<div class="cmp-sort" role="group" aria-label="공급사 정렬">' +
       '<span class="sortlabel">정렬</span>' +
       opts.map(function(x){
-        return '<button type="button" data-sort="' + x[0] + '"' + (x[0] === 'price' ? ' title="택배비 제외 공급가가 낮은 순"' : '') + ' aria-pressed="' + (cur === x[0] ? 'true' : 'false') + '">' + x[1] + '</button>';
+        return '<button type="button" data-sort="' + x[0] + '"' + (x[0] === 'price' ? ' title="' + (state.shipInc ? '택배비 포함 개당 최종가가 낮은 순' : '택배비 제외 공급가가 낮은 순') + '"' : '') + ' aria-pressed="' + (cur === x[0] ? 'true' : 'false') + '">' + x[1] + '</button>';
       }).join('') +
     '</div>';
   }
@@ -9206,7 +9249,9 @@
   }
   /* 정렬을 눌렀을 때 무엇으로 줄 세웠는지 · 아직 데이터가 없어 순서가 그대로인지까지 한 줄로 알려 준다 */
   function sortToastText(v){
-    if(v === 'price') return '정렬 · 최저가순 (카테고리별 택배비 제외 공급가 낮은 순)';
+    if(v === 'price') return state.shipInc
+      ? '정렬 · 최저가순 (카테고리별 택배비 포함 개당 최종가 낮은 순)'
+      : '정렬 · 최저가순 (카테고리별 택배비 제외 공급가 낮은 순)';
     if(v === 'makers') return '정렬 · 제조사 많은 순 (등록 제조사·공급사가 많은 품목부터)';
     if(v === 'fast'){
       var fastN = 0;
@@ -9335,6 +9380,23 @@
         renderBuyer();
       }
     });
+
+    /* ☐ 배송료 포함 체크박스 (2026-12-22 15:06) — 기본 OFF(공급가 기준), 켜면 택배비 포함 개당 최저가 */
+    var shipInc = document.getElementById('shipInc');
+    if(shipInc){
+      shipInc.checked = !!state.shipInc;
+      var setShipChip = function(){
+        var wrap = document.getElementById('shipIncWrap');
+        if(wrap && wrap.classList) wrap.classList.toggle('on', !!state.shipInc);
+      };
+      setShipChip();
+      shipInc.addEventListener('change', function(){
+        state.shipInc = !!shipInc.checked;
+        setShipChip();
+        renderBuyer();
+        if(cmpCtx) paintCompare();
+      });
+    }
 
     /* 🛒 장바구니 바 · 시트 */
     document.getElementById('cartOpen').addEventListener('click', openCart);
