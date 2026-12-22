@@ -5235,7 +5235,7 @@
     if(!item || !q){ fail('견적을 찾지 못했습니다.'); return; }
     var mode = sheetCtx.mode, payCode = sheetCtx.pay;
     var qty = itemQty(item);
-    var b = calcBuy(q, qty), c = calcConsign(q);
+    var b = calcBuy(q, qty), c = calcConsign(q, qty);
     var useBuy = (mode === 'buy' && b.ok && !b.belowMoq);
     if(!useBuy && !c.ok){ fail('이 견적은 거래 연결 가능한 조건이 없습니다.'); return; }
     var addr = (document.getElementById('sOrdAddr').value || '').trim();
@@ -5245,8 +5245,8 @@
     var total = useBuy ? b.total : c.total;
     var line = {
       quoteId:q.id, itemId:item.id, name:item.name, spec:specOf(item).size || '',
-      qty:(useBuy ? qty : 1), mode:(useBuy ? 'buy' : 'consign'), unitPrice:Math.round(useBuy ? b.per : c.per),
-      goods:(useBuy ? b.goods : c.unit), ship:(useBuy ? (b.ship + (b.jejuFee || 0)) : c.fee), total:total,
+      qty:(useBuy ? qty : (c.tiered ? qty : 1)), mode:(useBuy ? 'buy' : 'consign'), unitPrice:Math.round(useBuy ? b.per : c.per),
+      goods:(useBuy ? b.goods : (c.tiered ? c.goods : c.unit)), ship:(useBuy ? (b.ship + (b.jejuFee || 0)) : c.fee), total:total,
       supplierLabel:labelFor(q, sheetCtx.idx), supplierId:q.supplier_id || null, pay:PAYS[payCode].tag, src:srcOf(q)
     };
     var row = {
@@ -5924,6 +5924,13 @@
   function consignTiersOf(q){
     return ((q && q.tiers) || []).filter(function(t){ return t && t.scope === 'consign'; });
   }
+  /* 위탁(직배송) 택배비 — 위탁 전용 개수별 구간(scope:'consign')이 있으면 수량으로 계산하고,
+     없으면 기존처럼 1개 기준 고정 금액(c_fee)을 쓴다. */
+  function consignFeeOf(q, qty){
+    var ct = consignTiersOf(q);
+    if(ct.length) return shipFor({tiers:ct}, qty || 1);
+    return (q && q.cShip === 'sep') ? (q.cFee || 0) : 0;
+  }
   /* 사입 운임 조건은 note에 '사입 운임: …'으로 저장한다(DB 스키마 변경 없이 보존).
      값 자체에 '·'(화물·용차)가 들어가므로 구분자는 공백이 있는 ' · '만 쓴다. */
   function buyShipOf(q){
@@ -5956,14 +5963,21 @@
     if(noteFree) return {kind:'free', fee:0, text:'택배비 무료'};
     return {kind:'unknown', fee:0, text:'택배비 별도'};
   }
-  /* 위탁가만 있는 견적 — cShip 'incl'만 포함, 'sep'인데 금액이 없으면 별도 */
-  function consignShipInfo(q){
+  /* 위탁가만 있는 견적 — cShip 'incl'만 포함, 'sep'인데 금액이 없으면 별도
+     위탁 전용 개수별 구간(scope:'consign')이 있으면 수량(qty) 기준으로 계산한다. */
+  function consignShipInfo(q, qty){
     if(!q) return {kind:'unknown', fee:0, text:'택배비 별도'};
-    if(q.cShip === 'incl') return {kind:'free', fee:0, text:'택배비 포함'};
-    var fee = q.cFee || 0;
+    var ct = consignTiersOf(q);
+    if(q.cShip === 'incl' && !ct.length) return {kind:'free', fee:0, text:'택배비 포함'};
+    var fee = consignFeeOf(q, qty);
     if(fee > 0) return {kind:'amount', fee:fee, text:'택배비 ' + won(fee)};
+    if(ct.length) return {kind:'free', fee:0, text:'택배비 무료'};
     if(shipNoteFree(q)) return {kind:'free', fee:0, text:'택배비 무료'};
     return {kind:'unknown', fee:0, text:'택배비 별도'};
+  }
+  /* 품목 카드 '택배비 별도' 배지 판정 — 공급가 견적은 shipInfo, 위탁가만 있는 견적은 consignShipInfo */
+  function quoteShipInfo(q, qty){
+    return q.unit ? shipInfo(q, qty) : consignShipInfo(q, qty);
   }
   function saipLineDELETED(){ /* 2026-12-21: 사입을 잠시 닫아 비교 모달의 '사입 기준 최소 N개 이상' 줄을 뺐다. */ }
   /* 등록 폼에서 위탁가가 사입가 이하인지 검사할 때 쓰는 사입 기준가(개당).
@@ -6184,9 +6198,17 @@
       tier: bt.length ? tierFor({tiers:bt}, qty) : null
     };
   }
-  function calcConsign(q){
+  function calcConsign(q, qty){
     if(!q.cUnit) return {ok:false};
-    var fee = (q.cShip === 'sep') ? (q.cFee || 0) : 0;
+    var ct = consignTiersOf(q), n = Math.max(1, qty || 1);
+    if(ct.length){
+      /* 위탁 전용 개수별 택배비 구간이 있는 견적 — 사입 계산과 같은 방식으로
+         개당 최종가 = (위탁가×수량 + 수량별 택배비) / 수량 */
+      var ship = shipFor({tiers:ct}, n);
+      var goods = q.cUnit * n;
+      return {ok:true, unit:q.cUnit, qty:n, tiered:true, goods:goods, fee:ship, total:goods + ship, per:(goods + ship) / n};
+    }
+    var fee = consignFeeOf(q, n);
     return {ok:true, unit:q.cUnit, fee:fee, total:q.cUnit + fee, per:q.cUnit + fee};
   }
   function supplierLabel(index){
@@ -6212,10 +6234,10 @@
       var b = calcBuy(q, qty);
       if(b.ok && !b.belowMoq) return b.per;
       /* 사입을 잠시 닫은 단일 모드에서는 공급가가 없는 견적도 위탁 도착가로 함께 비교한다 */
-      if(!ENABLE_BULK_BUY){ var c0 = calcConsign(q); return c0.ok ? c0.per : null; }
+      if(!ENABLE_BULK_BUY){ var c0 = calcConsign(q, qty); return c0.ok ? c0.per : null; }
       return null;
     }
-    var c = calcConsign(q);
+    var c = calcConsign(q, qty);
     return c.ok ? c.per : null;
   }
 
@@ -6237,11 +6259,11 @@
       if(!item || !q) return;
       var mode = (c.mode === 'consign') ? 'consign' : 'buy';
       var qty = Math.max(1, parseInt(c.qty, 10) || 1);
-      var calc = (mode === 'buy') ? calcBuy(q, qty) : calcConsign(q);
+      var calc = (mode === 'buy') ? calcBuy(q, qty) : calcConsign(q, qty);
       if(!calc.ok) return;
       if(mode === 'buy' && calc.belowMoq) return;
       var qi = quotesFor(item.id).indexOf(q);
-      var si = (mode === 'buy') ? shipInfo(q, qty) : consignShipInfo(q);
+      var si = (mode === 'buy') ? shipInfo(q, qty) : consignShipInfo(q, qty);
       out.push({
         key: cartKey(c), qid: q.id, iid: item.id, item: item, q: q, mode: mode, qty: qty,
         pay: (c.pay && payOf(q).indexOf(c.pay) >= 0) ? c.pay : payOf(q)[0],
@@ -6574,7 +6596,7 @@
     qs.forEach(function(q){
       var v = null;
       if(state.pm === 'buy'){
-        var c = calcConsign(q);
+        var c = calcConsign(q, qty);
         if(c.ok) v = c.per;
       }else{
         var b = calcBuy(q, qty);
@@ -6601,7 +6623,7 @@
     if(has(function(q){ return srcOf(q) === 'jy'; })) out += '<span class="src jy">실단가</span>';
     else if(has(function(q){ return srcOf(q) === 'prop'; })) out += '<span class="src prop">제안가</span>';
     if(has(function(q){ return dpOf(q) === '제공'; })) out += '<span class="dp yes">📄 상세페이지</span>';
-    if(has(function(q){ return shipInfo(q, itemQty(item)).kind === 'unknown'; })) out += '<span class="chip warn" title="택배비가 확인되지 않은 견적이 있어요 — 비교 창에서 확인">택배비 별도</span>';
+    if(has(function(q){ return quoteShipInfo(q, itemQty(item)).kind === 'unknown'; })) out += '<span class="chip warn" title="택배비가 확인되지 않은 견적이 있어요 — 비교 창에서 확인">택배비 별도</span>';
     if(has(function(q){ return trustOf(q.supplier).warn; })) out += '<span class="cs-warn">CS 주의</span>';
     return out;
   }
@@ -6797,7 +6819,7 @@
     var qty = itemQty(item);
     var unit = item.unit || '개';
     var b = calcBuy(q, qty);
-    var c = calcConsign(q);
+    var c = calcConsign(q, qty);
     var isLow = (ctx.multi && q.id === ctx.bestId);
     var below = (b.ok && b.belowMoq);
     var moq = Math.max(1, q.moq || 1);
@@ -6813,7 +6835,7 @@
        공급가(unit)가 있으면 공급가 + 개수별 택배비, 없으면 위탁 도착가로 같은 자리에 표시한다.
        택배비가 확인되지 않은 견적은 '택배비 별도' 배지로 알려 준다. */
     var si = shipInfo(q, qty);
-    var cs = consignShipInfo(q);
+    var cs = consignShipInfo(q, qty);
     var priceCell;
     if(b.ok){
       var priceSub = (below && moq > 1)
@@ -6826,9 +6848,11 @@
           '<span>' + priceSub + '</span>' +
         '</div>';
     }else if(c.ok){
-      var conSub = cs.kind === 'amount'
-        ? ('위탁가 ' + won(c.unit) + ' + 택배비 ' + won(cs.fee) + ' 별도')
-        : (cs.kind === 'free' ? ('위탁가 ' + won(c.unit) + ' · 택배비 포함') : ('위탁가 ' + won(c.unit) + ' · 택배비 별도'));
+      var conSub = c.tiered
+        ? ('위탁가 ' + won(c.unit) + (c.qty > 1 ? (' × ' + c.qty) : '') + ' + ' + (cs.kind === 'amount' ? cs.text : (cs.kind === 'free' ? '택배비 무료' : '택배비 별도')) + ' · 총 ' + won(c.total) + ' (' + c.qty + esc(unit) + ')')
+        : (cs.kind === 'amount'
+          ? ('위탁가 ' + won(c.unit) + ' + 택배비 ' + won(cs.fee) + ' 별도')
+          : (cs.kind === 'free' ? ('위탁가 ' + won(c.unit) + ' · 택배비 포함') : ('위탁가 ' + won(c.unit) + ' · 택배비 별도')));
       priceCell = '<div class="pc on">' +
           '<em>개당 최종가' + (cs.kind === 'unknown' ? '<span class="shipsep">택배비 별도</span>' : '') + '</em><b>' + BY(c.per) + '원</b>' +
           '<span>' + conSub + '</span>' +
@@ -6847,6 +6871,7 @@
       if(b.hasTier && si.kind !== 'unknown') detail += '<div class="qc-row">개수별 택배비 · ' + esc(tierRangesHuman({tiers:buyTiersOf(q)})) + '</div>';
     }else if(c.ok){
       detail += '<div class="qc-row">이 공급사는 직배송(위탁) 위탁가만 있습니다.' + (cs.kind === 'unknown' ? ' 택배비는 거래 연결 시 확인.' : '') + '</div>';
+      if(!q.jejuUnknown && q.jeju) detail += '<div class="qc-row">제주·도서산간 추가운임 +' + won(q.jeju) + '</div>';
     }
     if(c.ok && (q.tiers || []).length && consignTiersOf(q).length){
       detail += '<div class="qc-row">개수별 택배비 구간 · ' + esc(tierRangesHuman(q)) + '</div>';
@@ -7286,7 +7311,7 @@
     var qty = itemQty(item);
     var unit = item.unit || '개';
     var b = calcBuy(q, qty);
-    var c = calcConsign(q);
+    var c = calcConsign(q, qty);
 
     var lines = '';
     var e = expOf(q);
@@ -7314,11 +7339,12 @@
       lines += '<div class="sline"><span>' + (si.kind === 'unknown' ? '상품가 합계' : '총 결제액') + '</span><span class="mono">' + won(b.total) + '</span></div>';
       if(b.belowMoq && Math.max(1, q.moq||1) > 1) lines += '<div class="snote warn">이 견적은 ' + Math.max(1, q.moq||1) + esc(unit) + ' 단위로 공급됩니다. 수량을 확인해 주세요.</div>';
     }else if(c.ok){
-      var csi = consignShipInfo(q);
-      lines += '<div class="sline"><span>거래 방식</span><span>직배송(위탁)</span></div>';
-      lines += '<div class="sline"><span>위탁 공급가</span><span class="mono">' + won(c.unit) + '</span></div>';
+      var csi = consignShipInfo(q, qty);
+      lines += '<div class="sline"><span>거래 방식</span><span>직배송(위탁)' + (c.tiered ? ' · ' + qty + esc(unit) : '') + '</span></div>';
+      lines += '<div class="sline"><span>위탁 공급가</span><span class="mono">' + won(c.tiered ? c.goods : c.unit) + (c.tiered && qty > 1 ? ' (' + won(c.unit) + '×' + qty + ')' : '') + '</span></div>';
       lines += '<div class="sline"><span>택배비</span><span class="mono">' + (csi.kind === 'amount' ? (won(csi.fee) + ' 별도') : (csi.kind === 'free' ? '포함' : '별도(거래 연결 시 확인)')) + '</span></div>';
-      lines += '<div class="sline big"><span>위탁 도착가</span><span>' + BY(c.per) + '원 /' + esc(unit) + '</span></div>';
+      lines += '<div class="sline big"><span>' + (c.tiered ? '개당 최종가' : '위탁 도착가') + '</span><span>' + BY(c.per) + '원 /' + esc(unit) + '</span></div>';
+      if(c.tiered) lines += '<div class="sline"><span>총 결제액</span><span class="mono">' + won(c.total) + '</span></div>';
       if((q.tiers || []).length) lines += '<div class="sline"><span>개수별 택배비 구간</span><span>' + esc(tierRangesHuman(q)) + '</span></div>';
     }
     if(mode === 'buy' && c.ok && ENABLE_BULK_BUY) lines += '<div class="snote">참고 · 1개 직배송(위탁) 도착가는 ' + won(c.per) + '</div>';
