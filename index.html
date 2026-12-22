@@ -5011,12 +5011,30 @@
     };
   }
 
+  /* PostgREST 는 요청당 최대 1000행만 돌려준다 → 1000행 단위로 나눠 끝까지 받는다 (품목·견적이 1000건을 넘어도 전부 표시) */
+  var DB_PAGE = 1000;
+  function fetchAllRows(table, cols, orderCol){
+    var out = [];
+    function step(from){
+      var b = DB.client.from(table).select(cols).range(from, from + DB_PAGE - 1);
+      if(orderCol) b = b.order(orderCol, {ascending:true});
+      return b.then(function(res){
+        if(res.error) return {error: res.error};
+        var rows = res.data || [];
+        out = out.concat(rows);
+        if(rows.length === DB_PAGE) return step(from + DB_PAGE);
+        return {data: out};
+      });
+    }
+    return step(0);
+  }
+
   function refreshFromDb(){
     if(!DB.client) return Promise.resolve(false);
     var jobs = [
-      DB.client.from('quotes_public').select('*'),
-      DB.client.from('products').select('id, cat, name, unit, specs'),
-      DB.client.from('reviews_public').select('id, quote_id, supplier_label, score, lead_days, cs_ok, text, buyer_label, created_at').order('created_at', {ascending:true})
+      fetchAllRows('quotes_public', '*', 'id'),
+      fetchAllRows('products', 'id, cat, name, unit, specs', 'id'),
+      fetchAllRows('reviews_public', 'id, quote_id, supplier_label, score, lead_days, cs_ok, text, buyer_label, created_at', 'created_at')
     ];
     if(dbIsAdmin()){
       jobs.push(DB.client.from('quotes_admin').select('*'));
