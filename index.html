@@ -1741,8 +1741,8 @@
 
     <div class="statline">
       <span><b id="stItems">0</b>개 품목</span>
-      <span><b id="stQuotes">0</b>개 견적</span>
-      <span><b id="stReal">0</b> 실단가</span>
+      <span id="stQuotesWrap"><b id="stQuotes">0</b>개 견적</span>
+      <span id="stRealWrap"><b id="stReal">0</b> 실단가</span>
       <span><b id="stClear">0</b> 임박</span>
       <span><b id="stDp">0</b> 상세페이지 제공</span>
       <span id="stBasis">공급가 기준 (택배비 별도 표기)</span>
@@ -5894,6 +5894,10 @@
     promo:{label:'행사 특가', badge:'특가', icon:'⚡'}
   };
   function isDealOf(q){ return !!(q && q.isDeal === true); }
+  /* 🔥 임박·특가 표시 기준 단일화 (2026-12-22):
+     관리자 지정(is_deal=true)뿐 아니라 소비기한 D-30 이내(expKey==='clear') 견적도 같은 기준으로 본다.
+     요약바(stClear) · 카드 배지 · 특가 탭/칩 · 상단 배너 · 비교 모달이 모두 이 함수 하나를 쓴다. */
+  function isDealLike(q){ return isDealOf(q) || expKey(q) === 'clear'; }
   function dealTypeOf(q){ var t = q ? q.dealType : ''; return DEAL_TYPES[t] ? t : 'expiring'; }
   function dealDaysFromDate(s){
     var d = parseYMD(String(s || '').slice(0,10));
@@ -5912,21 +5916,21 @@
     return n >= 0 ? ('D-' + n) : '마감';
   }
   function dealSummary(q){
-    if(!isDealOf(q)) return '';
+    if(!isDealLike(q)) return '';
     var parts = [DEAL_TYPES[dealTypeOf(q)].label];
     if(q.dealUntil) parts.push(String(q.dealUntil).slice(0,10) + '까지');
     if(q.dealNote) parts.push(q.dealNote);
     return parts.join(' · ');
   }
   function dealBadge(q){
-    if(!isDealOf(q)) return '';
+    if(!isDealLike(q)) return '';
     var t = dealTypeOf(q), meta = DEAL_TYPES[t], dd = dealDdayText(q);
     var cls = 'dchip ' + t + (dd === '마감' ? ' over' : '');
     var txt = meta.icon + ' ' + meta.badge + (dd ? ' ' + dd : '');
     return '<span class="' + cls + '" title="' + esc(dealSummary(q)) + '">' + esc(txt) + '</span>';
   }
   function dealLineHTML(q){
-    if(!isDealOf(q)) return '';
+    if(!isDealLike(q)) return '';
     var meta = DEAL_TYPES[dealTypeOf(q)];
     var d = q.dealUntil ? parseYMD(String(q.dealUntil).slice(0,10)) : null;
     var dd = dealDdayText(q);
@@ -5936,7 +5940,7 @@
       (q.dealNote ? ' <span class="qd-note">' + esc(q.dealNote) + '</span>' : '') + '</div>';
   }
   function publicDealQuotes(){
-    return state.quotes.filter(function(q){ return isDealOf(q); });
+    return state.quotes.filter(function(q){ return isDealLike(q); });
   }
   function dealItemIds(){
     var seen = {};
@@ -6051,13 +6055,22 @@
   */
   function dpOf(q){
     var v = q ? q.detailPage : '';
-    if(v === true || v === '제공' || v === 'O' || v === 'o' || v === 'Y' || v === 'y') return '제공';
-    if(v === false || v === '미제공' || v === 'X' || v === 'x' || v === 'N' || v === 'n') return '미제공';
+    var s = (v === true || v === false || v == null) ? v : String(v).trim();
+    if(s === true || s === '제공' || s === 'O' || s === 'o' || s === 'Y' || s === 'y') return '제공';
+    if(s === false || s === '미제공' || s === 'X' || s === 'x' || s === 'N' || s === 'n') return '미제공';
+    /* 2026-12-22: '요청 시 제공 가능(원본 보유)' 같은 문구도 '확인 필요'로 떨어뜨리지 않는다 */
+    if(/요청\s*시?\s*제공/.test(s)) return '요청 시 제공';
     return '확인 필요';
+  }
+  /* 상세페이지를 받을 수 있다고 확인된 견적 (제공 + 요청 시 제공) */
+  function dpProvide(q){
+    var s = dpOf(q);
+    return s === '제공' || s === '요청 시 제공';
   }
   function dpBadge(q){
     var s = dpOf(q);
     if(s === '제공') return '<span class="dp yes" title="상세페이지 이미지·자료를 위탁·공구 판매에 쓸 수 있다고 확인된 견적">📄 상세페이지 제공</span>';
+    if(s === '요청 시 제공') return '<span class="dp yes" title="요청하면 상세페이지 원본을 받을 수 있다고 확인된 견적">📄 상세페이지 요청 시 제공</span>';
     if(s === '미제공') return '<span class="dp no" title="상세페이지 자료를 넘겨주지 않는 견적">📄 상세페이지 미제공</span>';
     return '<span class="dp chk" title="상세페이지 자료 제공 여부를 아직 확인하지 못했습니다 · 거래 연결 전 공급사 확인">📄 상세페이지 확인 필요</span>';
   }
@@ -6448,10 +6461,10 @@
     return arr;
   }
   function quoteMatchesFilters(q){
-    if(state.cat === '__deal' && !isDealOf(q)) return false;   /* 🔥 임박·특가 칩: is_deal 견적만 */
+    if(state.cat === '__deal' && !isDealLike(q)) return false;   /* 🔥 임박·특가 칩: is_deal 또는 소비기한 임박(clear) 견적 */
     if(state.exp !== '전체' && expKey(q) !== state.exp) return false;
     if(state.trust === 'nocaut' && trustOf(q.supplier).warn) return false;
-    if(state.dp === 'provide' && dpOf(q) !== '제공') return false;
+    if(state.dp === 'provide' && !dpProvide(q)) return false;
     if(state.pay === 'credit' && !payHasCredit(payOf(q))) return false;
     return true;
   }
@@ -6890,7 +6903,7 @@
     var arr = state.items.filter(function(it){
       if(!quotesFor(it.id).length) return false;   /* 승인된 공개 견적이 없는 품목(승인 대기 신규 브랜드·제품)은 구매처 화면에 보이지 않는다 */
       if(state.cat === '__deal'){
-        if(!visibleQuotes(it).some(isDealOf)) return false;   /* 🔥 임박·특가 칩: 공개 is_deal 견적이 있는 품목만 */
+        if(!visibleQuotes(it).some(isDealLike)) return false;   /* 🔥 임박·특가 칩: 공개 is_deal 또는 소비기한 임박 견적이 있는 품목만 */
       }else if(state.cat !== '전체' && it.cat !== state.cat) return false;
       if(state.temp !== '전체' && tempOf(it) !== state.temp) return false;
       if(quoteFilterOn() && !visibleQuotes(it).length) return false;
@@ -6969,13 +6982,13 @@
     if(!qs.length) return '';
     var has = function(fn){ return qs.some(fn); };
     var out = '';
-    var dealQ = qs.filter(isDealOf)[0];
+    var dealQ = qs.filter(isDealLike)[0];
     if(dealQ) out += dealBadge(dealQ);
-    if(has(function(q){ return expKey(q) === 'clear'; })) out += '<span class="exp clear">임박 특가</span>';
-    else if(has(function(q){ return expKey(q) === 'short'; })) out += '<span class="exp short">3개월 이내</span>';
+    else if(has(function(q){ return expKey(q) === 'clear'; })) out += '<span class="exp clear">임박 특가</span>';
+    if(has(function(q){ return expKey(q) === 'short'; })) out += '<span class="exp short">3개월 이내</span>';
     if(has(function(q){ return srcOf(q) === 'jy'; })) out += '<span class="src jy">실단가</span>';
     else if(has(function(q){ return srcOf(q) === 'prop'; })) out += '<span class="src prop">제안가</span>';
-    if(has(function(q){ return dpOf(q) === '제공'; })) out += '<span class="dp yes">📄 상세페이지</span>';
+    if(has(dpProvide)) out += '<span class="dp yes">📄 상세페이지</span>';
     /* 대표(최저 공급가) 견적이 이미 '택배비 별도'를 아래 줄에 보여 주면 배지는 다른 견적에만 띄운다 (중복 방지) */
     if(has(function(q){ return q !== repQ && quoteShipInfo(q, itemQty(item)).kind === 'unknown'; })) out += '<span class="chip warn" title="택배비가 확인되지 않은 견적이 있어요 — 비교 창에서 확인">택배비 별도</span>';
     if(has(function(q){ return trustOf(q.supplier).warn; })) out += '<span class="cs-warn">CS 주의</span>';
@@ -7032,7 +7045,7 @@
     var priceHtml = (pi.value === null)
       ? '<div class="ir-price"><em>최저가</em><span class="ir-priceline"><b class="ir-none">—</b></span></div>'
       : '<div class="ir-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em>' +
-        '<span class="ir-priceline"><b>' + BY(pi.value) + '원</b><i>~</i><small>/' + esc(unit) + '</small></span></div>';
+        '<span class="ir-priceline"><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span></div>';
 
     /* 대표 견적의 배송 요약 — OFF: '+ 택배비 N원' / '무료배송' / '택배비 별도'
        ON: '+ 택배비 N원 포함' / '무료배송 · 포함' / '택배비 별도 (미포함)' */
@@ -7059,7 +7072,7 @@
     }
 
     var dname = dispName(item);
-    var dealQ = qs.filter(isDealOf)[0];
+    var dealQ = qs.filter(isDealLike)[0];
     var badges = cardBadgesHTML(item, pi.quote);
     return '<article class="item ccard irow' + (dealQ ? ' is-deal' : '') + '" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(dname) + ' · 공급사별 비교 열기">' +
       '<span class="ir-thumb" aria-hidden="true">' + catEmoji(item.cat) + '</span>' +
@@ -7112,7 +7125,7 @@
       : '택배비를 뺀 공급가 기준 · 택배비는 바로 아래에 따로 표시';
     var priceHtml = (pi.value === null)
       ? '<span class="cc-price"><em>최저가</em><b class="cc-none">—</b></span>'
-      : '<span class="cc-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b><i>~</i><small>/' + esc(unit) + '</small></span>';
+      : '<span class="cc-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span>';
 
     /* 대표 견적의 택배비 안내 — OFF: '+ 택배비 N원' / 무료배송 / 택배비 별도
        ON: '+ 택배비 N원 포함' / '무료배송 · 포함' / '택배비 별도 (미포함)' */
@@ -7141,7 +7154,7 @@
     }
 
     var dname = dispName(item);
-    var dealQ = qs.filter(isDealOf)[0];
+    var dealQ = qs.filter(isDealLike)[0];
     var dealNote = dealQ ? String(dealQ.dealNote || '').trim() : '';
     return '<article class="item ccard' + (dealQ ? ' is-deal' : '') + '" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(dname) + ' · 공급사별 비교 열기">' +
       '<div class="cc-top">' +
@@ -7249,10 +7262,18 @@
     var visIds = {};
     items.forEach(function(it){ visIds[it.id] = 1; });
     var visQ = state.quotes.filter(function(q){ return visIds[q.itemId] && quoteMatchesFilters(q); });
-    document.getElementById('stQuotes').textContent = visQ.length;
-    document.getElementById('stReal').textContent = visQ.filter(function(q){ return q.real === true; }).length;
-    document.getElementById('stClear').textContent = visQ.filter(function(q){ return expKey(q) === 'clear'; }).length;
-    document.getElementById('stDp').textContent = visQ.filter(function(q){ return dpOf(q) === '제공'; }).length;
+    var realN = visQ.filter(function(q){ return q.real === true; }).length;
+    /* 요약바 숫자 정리(2026-12-22): 전 견적이 실단가면 "N개 실단가 견적" 한 칸으로 합쳐 같은 숫자 반복을 없앤다 */
+    var allReal = (visQ.length > 0 && realN === visQ.length);
+    var qWrap = document.getElementById('stQuotesWrap'), rWrap = document.getElementById('stRealWrap');
+    if(qWrap) qWrap.innerHTML = '<b id="stQuotes">' + BY(visQ.length) + '</b>개 ' + (allReal ? '실단가 견적' : '견적');
+    if(rWrap) rWrap.hidden = allReal;
+    if(!allReal){
+      var sReal = document.getElementById('stReal');
+      if(sReal) sReal.textContent = BY(realN);
+    }
+    document.getElementById('stClear').textContent = visQ.filter(isDealLike).length;
+    document.getElementById('stDp').textContent = visQ.filter(dpProvide).length;
     paintFavCount();
     paintCartBar();
     paintFilterBadge();
@@ -7293,9 +7314,9 @@
   }
 
   function cmpSortHTML(){
-    var opts = [['price', '최저가순'], ['purchase', '구매 많은 순'], ['fast', '빠른 도착순'], ['trust', '구매평순']];
-    /* '제조사 많은 순'은 품목 목록 정렬이라 한 품목 안 공급사 정렬(비교 창)에서는 최저가순으로 보인다 */
-    var cur = (state.sort === 'makers') ? 'price' : state.sort;
+    /* 2026-12-22: 목록의 5종 정렬과 같은 5개 버튼·같은 순서로 동기화 (제조사 많은 순 포함) */
+    var opts = [['price', '최저가순'], ['purchase', '구매 많은 순'], ['makers', '제조사 많은 순'], ['fast', '빠른 도착순'], ['trust', '구매평순']];
+    var cur = state.sort;
     return '<div class="cmp-sort" role="group" aria-label="공급사 정렬">' +
       '<span class="sortlabel">정렬</span>' +
       opts.map(function(x){
@@ -7330,7 +7351,7 @@
 
     var badges = '';
     if(isLow) badges += '<span class="badge">최저가</span>';
-    badges += dealBadge(q) + srcBadge(q) + expChip(q) + dpBadge(q);
+    badges += dealBadge(q) + srcBadge(q) + (expK === 'clear' ? '' : expChip(q)) + dpBadge(q);
     /* 사입을 잠시 닫은 단일 모드에서는 '박스 단위 N개부터'를 주문 조건이 아니라 물류 조건으로만 보여 준다 */
     if(below && moq > 1) badges += '<span class="chip warn">박스 단위 ' + moq + esc(unit) + '부터</span>';
 
@@ -7395,7 +7416,7 @@
       detail += '<div class="qc-row">개수별 택배비 구간 · ' + esc(tierRangesHuman(q)) + '</div>';
     }
 
-    return '<div class="qcmp' + (isLow ? ' low' : '') + (expK === 'clear' ? ' clearance' : '') + (isDealOf(q) ? ' is-deal' : '') + '" data-quote="' + q.id + '">' +
+    return '<div class="qcmp' + (isLow ? ' low' : '') + (expK === 'clear' ? ' clearance' : '') + (isDealLike(q) ? ' is-deal' : '') + '" data-quote="' + q.id + '">' +
       '<div class="qc-head">' +
         '<span class="q-sup">' + labelFor(q, qi) + '</span>' +
         '<span class="q-anon">(업체명 비공개)</span>' +
