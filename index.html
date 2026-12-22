@@ -1322,6 +1322,235 @@
   .site-foot a{color:var(--emerald-ink);font-weight:800;text-decoration:none;border-bottom:1px solid var(--emerald);word-break:break-all}
   .site-foot a:hover{opacity:.8}
   body.has-cart .site-foot{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* ═════════ 2026-12-22 🎨 마영(masterc.kr) 스타일 밝은 리스트형 개편 ═════════
+     · 따뜻한 오프화이트 배경(#F6F5F1) + 화이트 패널 + 얇은 테두리(#E7E5E0) + 딥 네이비/차콜 텍스트
+     · 기본 = 리스트형 행(1행 1품목) · 상단 전환 버튼으로 기존 카드 보기 ↔ 리스트 보기
+     · A안 로고(딥 네이비+에메랄드 #0D9488)와 자연스럽게 조화 · 기존 기능(토글·정렬5·모달·장바구니) 100% 유지 */
+  :root{
+    --bg:#F6F5F1; --surface:#FFFFFF; --surface2:#F8F7F4; --line:#E7E5E0; --line2:#F0EEE9;
+    --ink:#142131; --ink2:#46536A; --ink3:#8A8F98;
+    --navy1:#142131; --navy2:#1E3247;
+    --emerald:#0D9488; --emerald-bg:#E6F5F3; --emerald-ink:#0B6B63;
+    --amber:#9C6208; --amber-bg:#FDF3E0;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0A0F16; --surface:#111925; --surface2:#16202E; --line:#233043; --line2:#1B2638;
+      --ink:#E8EEF6; --ink2:#A6B3C5; --ink3:#6F7E93;
+      --navy1:#0A0F16; --navy2:#142131;
+      --emerald:#2DD4BF; --emerald-bg:#0C2A26; --emerald-ink:#7DE8DA;
+    }
+  }
+  body{background:var(--bg);color:var(--ink)}
+  /* ── 미니멀 헤더 (A안 로고 + 입점/단가표 등록 + 기존 로그인·관리자 버튼) ── */
+  .top{background:#FFFFFF;color:#142131;border-bottom:1px solid #E7E5E0;box-shadow:none;overflow:visible}
+  .top-in{max-width:1100px;padding:12px 18px 0}
+  .brandrow{align-items:center;gap:12px}
+  .wm{height:42px}
+  .leng{color:#8A8F98}
+  .lpill{background:#E6F5F3;border-color:#0D9488;color:#0B6B63}
+  .lsub{margin-top:3px}
+  .lline{background:#142131}
+  .lsub .t2{color:#6B7280}
+  .hd-actions{display:flex;align-items:center;gap:7px;flex:none}
+  .hd-join{display:inline-flex;align-items:center;justify-content:center;min-height:33px;padding:5px 13px;border-radius:999px;background:#E6F5F3;border:1px solid #A9DDD7;color:#0B6B63;font-size:11.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:.15s}
+  .hd-join:hover{background:#D3EFEB;border-color:#0D9488}
+  .hd-join b{font-weight:800}
+  .admin-btn{width:34px;height:34px;border:1px solid #E7E5E0;border-radius:10px;background:#FFFFFF;color:#142131}
+  .admin-btn[aria-pressed="true"]{background:#142131;color:#fff;border-color:#142131}
+  .acct-btn{min-height:33px;padding:5px 12px;border:1px solid #E7E5E0;border-radius:999px;background:#FFFFFF;color:#142131;font-size:11.5px;font-weight:700}
+  .acct-btn[data-on="1"]{background:#E6F5F3;border-color:#0D9488;color:#0B6B63}
+  .rolebadge{min-height:33px;padding:5px 11px;border:1px solid #E7E5E0;border-radius:999px;background:#FFFFFF;color:#142131;font-size:11px}
+  .rolebadge .rb-sw{color:#6B7280;border-left-color:#E7E5E0}
+  .rolebadge[data-role="supplier"]{background:#E6F5F3;border-color:#0D9488;color:#0B6B63}
+  .rolebadge[data-role="supplier"] .rb-sw{color:#0B6B63}
+  /* 상단 3칸 박스 → 밑줄형 미니멀 탭 (마영 스타일) */
+  .modes{display:flex;justify-content:center;gap:30px;margin-top:11px;padding:0;border-top:1px solid #F0EEE9;grid-template-columns:none}
+  .modes > button, .modes > a{display:inline-block;width:auto;min-width:0;padding:10px 2px 11px;border:0;border-radius:0;background:transparent;color:#6B7280;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1.2;text-align:center;position:relative}
+  .modes > button b, .modes > a b{display:inline;font-size:13px;font-weight:700}
+  .modes > button span, .modes > a span{display:none}
+  .modes > button:hover, .modes > a:hover{background:transparent;color:#142131}
+  .modes > button[aria-selected="true"]{background:transparent;color:#142131;border:0}
+  .modes > button[aria-selected="true"]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#142131}
+  .modes > button#tabDeal[aria-pressed="true"]{background:transparent;color:#B91C1C;border:0}
+  .modes > button#tabDeal[aria-pressed="true"]::after{background:#DC2626}
+  @media (max-width:640px){
+    .top-in{padding:9px 12px 0;position:relative}
+    .brandrow{flex-wrap:wrap;row-gap:6px}
+    .brandblock{order:0;flex:1 1 auto;min-width:0}
+    .lsub{display:none}
+    .wm{height:34px}
+    .leng{display:none}
+    .hd-actions{display:contents}
+    #tabJoin{position:absolute;right:12px;bottom:7px;min-height:29px;padding:4px 10px;font-size:10.5px;z-index:2}
+    #roleBadge{order:1;margin-left:auto;min-height:31px;padding:4px 9px;font-size:10.5px}
+    #roleBadge .rb-sw{display:none}
+    #acctBtn{order:2;min-height:31px;padding:4px 10px;font-size:10.5px}
+    #adminBtn{order:3;width:31px;height:31px;border-radius:9px}
+    .modes{justify-content:flex-start;gap:22px;margin-top:9px;padding-right:110px;min-height:41px}
+    .modes > button, .modes > a{padding:10px 2px 10px}
+    .modes > button b{font-size:12.5px}
+  }
+  @media (max-width:400px){ .lpill{display:none} }
+
+  /* ── 본문 · 페이지 타이틀 ── */
+  main{max-width:1100px;padding:20px 18px calc(40px + env(safe-area-inset-bottom))}
+  .pagehead{margin:2px 2px 14px}
+  .ph-over{font-size:10.5px;font-weight:800;letter-spacing:.16em;color:#8A8F98}
+  .ph-title{margin:6px 0 5px;font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.25;color:var(--ink)}
+  .ph-sub{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.55}
+
+  /* ── 검색 · 요약 배지 · 보기 전환 · 카테고리 · 정렬 ── */
+  .ctrl{margin:0 0 8px}
+  .ctrl-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .search{flex:1 1 260px;max-width:640px;height:48px;border:1px solid #E0DDD5;border-radius:14px;background:#FFFFFF;padding:0 15px;gap:9px;box-shadow:0 1px 2px rgba(20,33,49,.035);transition:border-color .15s,box-shadow .15s}
+  .search:focus-within{border-color:#0D9488;box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+  .search svg{width:17px;height:17px;opacity:.5}
+  .search input{font-size:14px}
+  .ctrl-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+  .sum-badge{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;font-size:11.5px;font-weight:600;color:var(--ink3);white-space:nowrap}
+  .sum-badge b{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--ink)}
+  .tchip.shipchip{height:34px;padding:0 12px;gap:5px;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;font-size:11.5px;font-weight:700;color:var(--ink2)}
+  .tchip.shipchip input{width:14px;height:14px}
+  .tchip.shipchip.on{background:var(--emerald-bg);border-color:var(--emerald);color:var(--emerald-ink);font-weight:800}
+  .tchip.shipchip.on input{accent-color:var(--emerald)}
+  .viewtoggle{display:inline-flex;align-items:center;padding:2px;border:1px solid var(--line);border-radius:11px;background:#EFEDE7;gap:2px}
+  .viewtoggle button{display:inline-flex;align-items:center;gap:4px;height:29px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#6B7280;font-family:var(--sans);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;letter-spacing:-.01em}
+  .viewtoggle button .vt-ic{font-size:12px;line-height:1}
+  .viewtoggle button[aria-pressed="true"]{background:#FFFFFF;color:#142131;box-shadow:0 1px 2px rgba(20,33,49,.12)}
+  @media (prefers-color-scheme:dark){ .viewtoggle{background:#0A0F16} .viewtoggle button[aria-pressed="true"]{background:#233043;color:#E8EEF6} }
+  #catFilter{margin:14px 0 8px;gap:6px}
+  #catFilter .tchip{height:33px;padding:0 13px;display:inline-flex;align-items:center;gap:1px;border-radius:999px;border:1px solid var(--line);background:#FFFFFF;color:var(--ink2);font-size:12px;font-weight:600;white-space:nowrap}
+  #catFilter .tchip:hover{border-color:#CFCBC2;color:var(--ink)}
+  #catFilter .tchip[aria-pressed="true"]{background:#142131;border-color:#142131;color:#FFFFFF}
+  #catFilter .tchip .catn{margin-left:5px;font-family:var(--mono);font-size:10.5px;font-weight:700;opacity:.55}
+  #catFilter .tchip[aria-pressed="true"] .catn{opacity:.8}
+  #catFilter .tchip.dealchip{background:#FFF7F5;border-color:#F6C9C4;color:#B91C1C}
+  #catFilter .tchip.dealchip:not(.has){opacity:.72}
+  #catFilter .tchip.dealchip[aria-pressed="true"]{background:linear-gradient(135deg,#DC2626,#EA580C);border-color:#DC2626;color:#fff}
+  @media (min-width:700px){ #catFilter.catwrap{flex-wrap:wrap;overflow:visible} }
+  @media (max-width:699px){ #catFilter.catwrap{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:1px 14px 3px 1px;margin-right:-12px} }
+  .ctrl-sub{margin-top:6px}
+  #quickFilter{gap:6px;margin-bottom:7px;flex-wrap:wrap;overflow:visible}
+  #quickFilter .tchip{height:30px;padding:0 11px;border-radius:999px;background:#FFFFFF;border:1px solid var(--line);color:var(--ink2);font-size:11px;display:inline-flex;align-items:center;gap:3px}
+  #quickFilter .tchip[aria-pressed="true"]{background:#142131;border-color:#142131;color:#fff}
+  #quickFilter .tchip.favchip[aria-pressed="true"]{background:#B8800D;border-color:#B8800D;color:#fff}
+  #quickFilter .tchip[data-dp="provide"][aria-pressed="true"]{background:#0B4A8F;border-color:#0B4A8F;color:#fff}
+  .toolrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 2px}
+  .toolrow #sortBar{flex:1 1 auto;min-width:0;flex-wrap:wrap;overflow:visible;gap:6px;margin-bottom:0;row-gap:6px}
+  #sortBar .sortlabel{align-self:center;font-size:11px;font-weight:800;color:var(--ink3);margin-right:2px}
+  #sortBar .tchip{height:31px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);background:#FFFFFF;color:var(--ink2);font-size:11.5px;font-weight:600}
+  #sortBar .tchip[aria-pressed="true"]{background:#142131;border-color:#142131;color:#FFFFFF;font-weight:700}
+  .filterbtn{height:31px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#FFFFFF;color:var(--ink2);font-size:11.5px;font-weight:700}
+  .filterbtn[aria-expanded="true"], .filterbtn[data-active="1"]{border-color:var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink)}
+  #moreFilters .tchips{flex-wrap:wrap;overflow:visible;gap:6px;margin-bottom:6px}
+  #moreFilters .tchip{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:#FFFFFF;color:var(--ink2);font-size:11px}
+  #moreFilters .tchip[aria-pressed="true"]{background:#142131;border-color:#142131;color:#fff}
+  #moreFilters .tchip.exp-ck[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1204}
+  #moreFilters .tchip.exp-sh[aria-pressed="true"]{background:#0B5D74;border-color:#0B5D74;color:#eaf8fd}
+  #pmNote{margin:8px 2px 0;font-size:10px;color:var(--ink3);line-height:1.55}
+  .statline{margin:10px 2px 12px;font-size:10.5px;color:var(--ink3);gap:9px}
+  .statline b{color:var(--ink2)}
+  .tiny-btn{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;text-decoration:none;font-size:10.5px;font-weight:700;color:var(--ink2)}
+
+  /* ── 안내·임박 특가 안내 (밝은 카드 톤) ── */
+  .dealidle{border:1px dashed var(--deal-line);background:#FFF8F6;color:#7F1D1D;border-radius:11px;padding:7px 11px;font-size:11px;margin-bottom:10px}
+  .guide{border:1px solid var(--line);background:#FFFFFF;border-radius:16px;padding:14px 16px 13px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,33,49,.03)}
+  @media (prefers-color-scheme:dark){ .guide{background:var(--surface)} }
+  .guide .gx{background:#F4F2EC;color:var(--ink3)}
+  .g-title{color:var(--emerald-ink)}
+  .gsteps .n{background:var(--emerald);color:#fff}
+  .g-foot{border-top-color:var(--line)}
+
+  /* ── 리스트형 행 (기본 뷰) — 1행 1품목 · 마영 스타일 ── */
+  #list{display:block}
+  #list.as-card{display:block}
+  .irow{
+    position:relative; display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; gap:12px;
+    margin:0 0 8px; padding:11px 14px; border-radius:14px; border:1px solid var(--line);
+    background:var(--surface); cursor:pointer; overflow:hidden;
+    box-shadow:0 1px 2px rgba(20,33,49,.03);
+    transition:border-color .12s, box-shadow .12s, transform .08s;
+  }
+  .irow:hover{border-color:#CFCBC2;box-shadow:0 5px 16px rgba(20,33,49,.06)}
+  .irow:active{transform:none;border-color:var(--emerald)}
+  .irow:focus-visible{outline:2px solid var(--emerald);outline-offset:1px}
+  .ir-thumb{width:44px;height:44px;border-radius:11px;background:#F4F2EC;display:grid;place-items:center;font-size:20px;line-height:1;flex:none;user-select:none}
+  @media (prefers-color-scheme:dark){ .ir-thumb{background:var(--surface2)} }
+  .ir-main{min-width:0}
+  .ir-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .ir-name{font-size:14.5px;font-weight:700;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
+  .ir-badges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .ir-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:10.5px;color:var(--ink3);line-height:1.4;min-width:0}
+  .ir-spec{min-width:0;overflow-wrap:anywhere}
+  .ir-foot{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap;margin-top:4px;min-width:0}
+  .ir-cmp{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#F3F1EC;border:1px solid var(--line);color:var(--ink2);font-size:10px;font-weight:700;white-space:nowrap;line-height:1.5}
+  .ir-cmp.multi{background:var(--emerald-bg);border-color:#BFE6E2;color:var(--emerald-ink)}
+  @media (prefers-color-scheme:dark){ .ir-cmp{background:var(--surface2)} .ir-cmp.multi{border-color:#1d4c46} }
+  .ir-shiprow{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.35}
+  .ir-ship{font-size:11px;font-weight:800;letter-spacing:-.01em}
+  .ir-ship.amount{color:#A1651B}
+  .ir-ship.free{color:var(--emerald-ink)}
+  .ir-ship.unknown{color:var(--ink2)}
+  @media (prefers-color-scheme:dark){ .ir-ship.amount{color:#E7B26A} }
+  .ir-shipbase{font-size:10px;font-weight:600;color:var(--ink3)}
+  .ir-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+  .ir-side .favbtn{width:28px;height:28px;font-size:14px;border-radius:9px;background:transparent;border-color:transparent;color:#C2BDB2}
+  .ir-side .favbtn:hover{border-color:var(--line);background:var(--surface2)}
+  .ir-side .favbtn[aria-pressed="true"]{color:#B8800D;border-color:#E8D4A8;background:var(--amber-bg)}
+  .ir-price{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+  .ir-price em{font-style:normal;font-size:10px;font-weight:700;color:var(--ink3);white-space:nowrap}
+  .ir-priceline{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap}
+  .ir-priceline b{font-family:var(--mono);font-size:18px;font-weight:800;letter-spacing:-.04em;color:var(--emerald-ink)}
+  .ir-priceline i{font-style:normal;font-size:11px;font-weight:800;color:var(--emerald-ink)}
+  .ir-priceline small{font-family:var(--sans);font-size:10.5px;font-weight:600;color:var(--ink3)}
+  .ir-none{color:var(--ink3)!important;font-weight:700!important}
+
+  /* ── 카드 보기 (기존 그리드를 밝은 카드 톤으로) ── */
+  @media (min-width:760px){
+    #list{display:block}
+    #list.as-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+    #list.as-card .ccard{margin-bottom:0}
+  }
+  @media (min-width:1040px){
+    #list{grid-template-columns:none}
+    #list.as-card{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  .ccard{border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 2px rgba(20,33,49,.03);margin:0 0 8px}
+  .ccard:hover{border-color:#CFCBC2;box-shadow:0 6px 18px rgba(20,33,49,.07)}
+  .ccard:active{transform:none;border-color:var(--emerald)}
+  .cc-name{font-size:15px}
+  .cc-price b{font-size:17px}
+  .cc-top .favbtn{background:transparent;border-color:transparent;color:#C2BDB2}
+  .cc-top .favbtn:hover{border-color:var(--line);background:var(--surface2)}
+  .cc-top .favbtn[aria-pressed="true"]{color:#B8800D;border-color:#E8D4A8;background:var(--amber-bg)}
+
+  /* ── 모바일 390px 최적화 ── */
+  @media (max-width:560px){
+    main{padding:12px 12px calc(34px + env(safe-area-inset-bottom))}
+    .pagehead{margin:2px 2px 10px}
+    .ph-title{font-size:22px}
+    .ph-sub{font-size:11.5px}
+    .search{flex:1 1 100%;max-width:none;height:44px}
+    .ctrl-meta{margin-left:0;width:100%;justify-content:space-between;gap:6px}
+    .sum-badge{height:32px;padding:0 10px;font-size:11px}
+    .tchip.shipchip{height:32px;padding:0 10px;font-size:11px}
+    .viewtoggle button{height:28px;padding:0 9px;font-size:11px}
+    #catFilter .tchip{height:31px;padding:0 11px;font-size:11.5px}
+    #sortBar .tchip{height:30px;padding:0 10px;font-size:11px}
+    #quickFilter .tchip{height:29px;padding:0 10px;font-size:10.5px}
+    .irow{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;padding:10px 11px;border-radius:13px}
+    .ir-thumb{width:38px;height:38px;border-radius:10px;font-size:17px}
+    .ir-name{font-size:13.5px}
+    .ir-meta{font-size:10px;gap:4px;margin-top:3px}
+    .ir-foot{font-size:10px;margin-top:3px;gap:4px 6px}
+    .ir-priceline b{font-size:16.5px}
+    .ir-price em{font-size:9.5px}
+    .ir-side{gap:2px}
+    .ir-side .favbtn{width:26px;height:26px;font-size:13px}
+    .statline{margin:8px 2px 9px}
+    .dealstrip{margin-bottom:8px}
+  }
 </style>
 </head>
 <body>
@@ -1337,27 +1566,27 @@
         </div>
         <div class="lsub"><span class="lline" aria-hidden="true"></span><span class="t2">B2B 식자재 최저가 비교 · 거래 연결 요청</span></div>
       </div>
-      <button type="button" class="admin-btn" id="adminBtn" aria-pressed="false" aria-label="전체 관리 (실제 상호 확인)" title="전체 관리 · 실제 상호 확인">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <rect x="2" y="3.2" width="12" height="1.7" rx=".85" fill="currentColor"/>
-          <rect x="2" y="7.15" width="12" height="1.7" rx=".85" fill="currentColor" opacity=".7"/>
-          <rect x="2" y="11.1" width="7" height="1.7" rx=".85" fill="currentColor" opacity=".45"/>
-        </svg>
-      </button>
-    </div>
-    <div class="rolebar">
-      <button type="button" class="acct-btn" id="acctBtn" data-on="0" aria-haspopup="dialog" title="로그인 · 회원가입"><span id="acctIc" aria-hidden="true">👤</span><span id="acctTx">로그인</span></button>
-      <button type="button" class="rolebadge" id="roleBadge" data-role="buyer" aria-haspopup="dialog" title="역할 바꾸기 · 구매처 / 납품처">
-        <span class="rb-ic" id="roleBadgeIc" aria-hidden="true">🛒</span>
-        <span id="roleBadgeTx">구매처 모드</span>
-        <span class="rb-sw">전환</span>
-      </button>
+      <div class="hd-actions">
+        <a id="tabJoin" class="hd-join" href="/join/" title="공급사 무료 입점 신청 · 입점/단가표 등록"><b>입점/단가표 등록</b></a>
+        <button type="button" class="rolebadge" id="roleBadge" data-role="buyer" aria-haspopup="dialog" title="역할 바꾸기 · 구매처 / 납품처">
+          <span class="rb-ic" id="roleBadgeIc" aria-hidden="true">🛒</span>
+          <span id="roleBadgeTx">구매처 모드</span>
+          <span class="rb-sw">전환</span>
+        </button>
+        <button type="button" class="acct-btn" id="acctBtn" data-on="0" aria-haspopup="dialog" title="로그인 · 회원가입"><span id="acctIc" aria-hidden="true">👤</span><span id="acctTx">로그인</span></button>
+        <button type="button" class="admin-btn" id="adminBtn" aria-pressed="false" aria-label="전체 관리 (실제 상호 확인)" title="전체 관리 · 실제 상호 확인">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="3.2" width="12" height="1.7" rx=".85" fill="currentColor"/>
+            <rect x="2" y="7.15" width="12" height="1.7" rx=".85" fill="currentColor" opacity=".7"/>
+            <rect x="2" y="11.1" width="7" height="1.7" rx=".85" fill="currentColor" opacity=".45"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <nav class="modes" id="modes" data-role="buyer">
       <button type="button" id="tabBuyer" data-view="buyer" aria-selected="true"><b>단가 비교</b><span>구매처 · 살 때</span></button>
       <button type="button" id="tabSupplier" data-view="supplier" aria-selected="false" hidden><b>견적 등록</b><span>납품처 · 팔 때</span></button>
       <button type="button" id="tabDeal" aria-pressed="false" title="임박·특가 상품 보기"><b>임박·특가</b><span>오픈 예정 · 대량 특가</span></button>
-      <a id="tabJoin" href="/join/" title="공급사 무료 입점 신청"><b>공급사 무료 입점</b><span>제조사 · 입점비 0원</span></a>
     </nav>
   </div>
 </header>
@@ -1365,6 +1594,13 @@
 <main>
   <!-- ───────── 구매처: 단가 비교 ───────── -->
   <section id="view-buyer">
+
+    <!-- 페이지 타이틀 (2026-12-22 마영 스타일 개편) -->
+    <div class="pagehead">
+      <div class="ph-over">SSALSUROK · B2B 식자재</div>
+      <h1 class="ph-title">식자재 단가 비교</h1>
+      <p class="ph-sub">공급사별 공급가와 수량별 택배비를 한눈에 — 품목을 누르면 공급사 비교 창이 열립니다.</p>
+    </div>
 
     <!-- 🔥 임박·특가 상단 배너 (공개 is_deal=true 견적 1건 이상일 때만 펼쳐짐 · 0건이면 1줄 안내) -->
     <div class="dealstrip" id="dealStrip" hidden aria-label="임박·특가">
@@ -1407,78 +1643,92 @@
       </div>
     </div>
 
-    <div class="search">
-      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-        <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-      <input type="text" id="q" placeholder="품목·스펙 검색 (예: 갈치, 새우, 뼈 없음)" autocomplete="off">
-    </div>
-
-    <div class="tchips" id="quickFilter">
-      <button type="button" class="tchip favchip" data-favf="1" aria-pressed="false">⭐ 내 찜 <b id="favN">0</b></button>
-      <button type="button" class="tchip" data-dp="provide" aria-pressed="false">📄 상세페이지 제공만</button>
-    </div>
-
-    <!-- 거래 방식 전환 탭 — 초기에는 사입을 제외하고 직배송·공급가 단일 모드로 보여 준다.
-         ENABLE_BULK_BUY(스크립트 맨 위)를 true로 바꾸면 이 탭과 사입 입력이 함께 돌아온다. -->
-    <div class="pmtabs" id="priceMode" hidden>
-      <button type="button" data-pm="buy" aria-pressed="true"><b>묶음 사입</b><span>여러 개 한 번에 · 사입 기준 충족 시 도매가</span></button>
-      <button type="button" data-pm="consign" aria-pressed="false"><b>직배송(위탁)</b><span>택배로 바로 받기 · 개수별 택배비</span></button>
-    </div>
-    <p class="pmnote" id="pmNote"><span id="pmNoteOff">가격은 <b>택배비를 뺀 공급가</b> 기준으로 보여 주고, <b>택배비는 바로 아래에 따로</b> 표시합니다(＋ 택배비 · 무료배송 · 택배비 별도). 위 <b>배송료 포함</b>을 체크하면 택배비까지 더한 <b>개당 최종가</b> 기준으로 바로 바뀝니다. 비교 창에서 수량을 바꾸면 개수별 택배비와 총액·개당 최종가가 바로 다시 계산돼요. <b>택배비가 확인되지 않은 견적은 '택배비 별도'</b>로 표시합니다.</span><span id="pmNoteOn" hidden><b>배송료 포함</b> 기준 — <b>택배비까지 더한 개당 최종가</b>((공급가×수량 + 택배비) ÷ 수량, 반올림)로 보여 줍니다. <b>택배비 별도</b>로 표시된 견적은 공급가 그대로 <b>택배비 별도 (미포함)</b>으로 보여 주고, 비교 창에서 수량을 바꾸면 바로 다시 계산돼요.</span></p>
-
-    <div class="tchips cat catwrap" id="catFilter">
-      <button type="button" class="tchip dealchip" data-cat="__deal" aria-pressed="false">🔥 임박·특가 <b class="catn">0</b></button>
-      <button type="button" class="tchip" data-cat="전체" aria-pressed="true">전체</button>
-      <button type="button" class="tchip" data-cat="쌀·곡물" aria-pressed="false">쌀·곡물</button>
-      <button type="button" class="tchip" data-cat="육류" aria-pressed="false">육류</button>
-      <button type="button" class="tchip" data-cat="수산물" aria-pressed="false">수산물</button>
-      <button type="button" class="tchip" data-cat="채소" aria-pressed="false">채소</button>
-      <button type="button" class="tchip" data-cat="과일" aria-pressed="false">과일</button>
-      <button type="button" class="tchip" data-cat="소스·장류" aria-pressed="false">소스·장류</button>
-      <button type="button" class="tchip" data-cat="가공·간편식" aria-pressed="false">가공·간편식</button>
-      <button type="button" class="tchip" data-cat="김치·반찬" aria-pressed="false">김치·반찬</button>
-      <button type="button" class="tchip" data-cat="유제품" aria-pressed="false">유제품</button>
-      <button type="button" class="tchip" data-cat="음료" aria-pressed="false">음료</button>
-    </div>
-
-    <div class="toolrow">
-      <div class="tchips" id="sortBar">
-        <span class="sortlabel">정렬</span>
-        <button type="button" class="tchip" data-sort="price" aria-pressed="true" title="택배비 제외 공급가가 낮은 순">최저가순</button>
-        <button type="button" class="tchip" data-sort="purchase" aria-pressed="false" title="거래 연결 요청 많은 순 · 같으면 최저가순">구매 많은 순</button>
-        <button type="button" class="tchip" data-sort="makers" aria-pressed="false" title="제품당 등록된 제조사·공급사 수 많은 순 · 같으면 최저가순">제조사 많은 순</button>
-        <button type="button" class="tchip" data-sort="fast" aria-pressed="false">빠른 도착순</button>
-        <button type="button" class="tchip" data-sort="trust" aria-pressed="false">구매평순</button>
-        <label class="tchip shipchip" id="shipIncWrap" for="shipInc" title="택배비까지 포함한 개당 최저가로 보기"><input type="checkbox" id="shipInc"><span>배송료 포함</span></label>
-      </div>
-      <button type="button" class="filterbtn" id="filterToggle" aria-expanded="false" aria-controls="moreFilters" data-active="0">상세 필터 <b id="filterCount" hidden>0</b><span class="fb-caret" aria-hidden="true">▾</span></button>
-    </div>
-
-    <div id="moreFilters" hidden>
-      <div class="tchips" id="expFilter">
-        <button type="button" class="tchip" data-exp="전체" aria-pressed="true">소비기한 전체</button>
-        <button type="button" class="tchip" data-exp="normal" aria-pressed="false">정상 6개월+</button>
-        <button type="button" class="tchip exp-sh" data-exp="short" aria-pressed="false">3개월 이내</button>
-        <button type="button" class="tchip exp-ck" data-exp="clear" aria-pressed="false">임박 특가</button>
+    <div class="ctrl">
+      <div class="ctrl-top">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <input type="text" id="q" placeholder="품목·스펙 검색 (예: 갈치, 새우, 뼈 없음)" autocomplete="off">
+        </div>
+        <div class="ctrl-meta">
+          <span class="sum-badge" id="sumBadge" title="지금 목록에 보이는 품목 수"><b id="sumCount">0</b>개 품목</span>
+          <label class="tchip shipchip" id="shipIncWrap" for="shipInc" title="택배비까지 포함한 개당 최저가로 보기"><input type="checkbox" id="shipInc"><span>배송료 포함</span></label>
+          <div class="viewtoggle" id="viewToggle" role="group" aria-label="보기 방식 전환">
+            <button type="button" data-vm="list" aria-pressed="true" title="리스트로 보기"><span class="vt-ic" aria-hidden="true">☰</span>리스트</button>
+            <button type="button" data-vm="card" aria-pressed="false" title="카드로 보기"><span class="vt-ic" aria-hidden="true">▦</span>카드</button>
+          </div>
+        </div>
       </div>
 
-      <div class="tchips" id="tempFilter">
-        <button type="button" class="tchip" data-temp="전체" aria-pressed="true">온도 전체</button>
-        <button type="button" class="tchip" data-temp="냉동" aria-pressed="false">냉동</button>
-        <button type="button" class="tchip" data-temp="냉장" aria-pressed="false">냉장</button>
-        <button type="button" class="tchip" data-temp="상온" aria-pressed="false">상온</button>
+      <div class="tchips cat catwrap" id="catFilter">
+        <button type="button" class="tchip dealchip" data-cat="__deal" aria-pressed="false">🔥 임박·특가 <b class="catn">0</b></button>
+        <button type="button" class="tchip" data-cat="전체" aria-pressed="true">전체</button>
+        <button type="button" class="tchip" data-cat="쌀·곡물" aria-pressed="false">쌀·곡물</button>
+        <button type="button" class="tchip" data-cat="육류" aria-pressed="false">육류</button>
+        <button type="button" class="tchip" data-cat="수산물" aria-pressed="false">수산물</button>
+        <button type="button" class="tchip" data-cat="채소" aria-pressed="false">채소</button>
+        <button type="button" class="tchip" data-cat="과일" aria-pressed="false">과일</button>
+        <button type="button" class="tchip" data-cat="소스·장류" aria-pressed="false">소스·장류</button>
+        <button type="button" class="tchip" data-cat="가공·간편식" aria-pressed="false">가공·간편식</button>
+        <button type="button" class="tchip" data-cat="김치·반찬" aria-pressed="false">김치·반찬</button>
+        <button type="button" class="tchip" data-cat="유제품" aria-pressed="false">유제품</button>
+        <button type="button" class="tchip" data-cat="음료" aria-pressed="false">음료</button>
       </div>
 
-      <div class="tchips" id="payFilter">
-        <button type="button" class="tchip" data-pf="전체" aria-pressed="true">결제 전체</button>
-        <button type="button" class="tchip" data-pf="credit" aria-pressed="false">주·월결제 승인</button>
-      </div>
+      <div class="ctrl-sub">
+        <div class="tchips" id="quickFilter">
+          <button type="button" class="tchip favchip" data-favf="1" aria-pressed="false">⭐ 내 찜 <b id="favN">0</b></button>
+          <button type="button" class="tchip" data-dp="provide" aria-pressed="false">📄 상세페이지 제공만</button>
+        </div>
 
-      <div class="tchips" id="trustFilter">
-        <button type="button" class="tchip" data-tf="all" aria-pressed="true">구매평 전체</button>
-        <button type="button" class="tchip" data-tf="nocaut" aria-pressed="false">CS 주의 제외</button>
+        <!-- 거래 방식 전환 탭 — 초기에는 사입을 제외하고 직배송·공급가 단일 모드로 보여 준다.
+             ENABLE_BULK_BUY(스크립트 맨 위)를 true로 바꾸면 이 탭과 사입 입력이 함께 돌아온다. -->
+        <div class="pmtabs" id="priceMode" hidden>
+          <button type="button" data-pm="buy" aria-pressed="true"><b>묶음 사입</b><span>여러 개 한 번에 · 사입 기준 충족 시 도매가</span></button>
+          <button type="button" data-pm="consign" aria-pressed="false"><b>직배송(위탁)</b><span>택배로 바로 받기 · 개수별 택배비</span></button>
+        </div>
+
+        <div class="toolrow">
+          <div class="tchips" id="sortBar">
+            <span class="sortlabel">정렬</span>
+            <button type="button" class="tchip" data-sort="price" aria-pressed="true" title="택배비 제외 공급가가 낮은 순">최저가순</button>
+            <button type="button" class="tchip" data-sort="purchase" aria-pressed="false" title="거래 연결 요청 많은 순 · 같으면 최저가순">구매 많은 순</button>
+            <button type="button" class="tchip" data-sort="makers" aria-pressed="false" title="제품당 등록된 제조사·공급사 수 많은 순 · 같으면 최저가순">제조사 많은 순</button>
+            <button type="button" class="tchip" data-sort="fast" aria-pressed="false">빠른 도착순</button>
+            <button type="button" class="tchip" data-sort="trust" aria-pressed="false">구매평순</button>
+          </div>
+          <button type="button" class="filterbtn" id="filterToggle" aria-expanded="false" aria-controls="moreFilters" data-active="0">상세 필터 <b id="filterCount" hidden>0</b><span class="fb-caret" aria-hidden="true">▾</span></button>
+        </div>
+
+        <div id="moreFilters" hidden>
+          <div class="tchips" id="expFilter">
+            <button type="button" class="tchip" data-exp="전체" aria-pressed="true">소비기한 전체</button>
+            <button type="button" class="tchip" data-exp="normal" aria-pressed="false">정상 6개월+</button>
+            <button type="button" class="tchip exp-sh" data-exp="short" aria-pressed="false">3개월 이내</button>
+            <button type="button" class="tchip exp-ck" data-exp="clear" aria-pressed="false">임박 특가</button>
+          </div>
+
+          <div class="tchips" id="tempFilter">
+            <button type="button" class="tchip" data-temp="전체" aria-pressed="true">온도 전체</button>
+            <button type="button" class="tchip" data-temp="냉동" aria-pressed="false">냉동</button>
+            <button type="button" class="tchip" data-temp="냉장" aria-pressed="false">냉장</button>
+            <button type="button" class="tchip" data-temp="상온" aria-pressed="false">상온</button>
+          </div>
+
+          <div class="tchips" id="payFilter">
+            <button type="button" class="tchip" data-pf="전체" aria-pressed="true">결제 전체</button>
+            <button type="button" class="tchip" data-pf="credit" aria-pressed="false">주·월결제 승인</button>
+          </div>
+
+          <div class="tchips" id="trustFilter">
+            <button type="button" class="tchip" data-tf="all" aria-pressed="true">구매평 전체</button>
+            <button type="button" class="tchip" data-tf="nocaut" aria-pressed="false">CS 주의 제외</button>
+          </div>
+        </div>
+
+        <p class="pmnote" id="pmNote"><span id="pmNoteOff">가격은 <b>택배비를 뺀 공급가</b> 기준으로 보여 주고, <b>택배비는 바로 아래에 따로</b> 표시합니다(＋ 택배비 · 무료배송 · 택배비 별도). 위 <b>배송료 포함</b>을 체크하면 택배비까지 더한 <b>개당 최종가</b> 기준으로 바로 바뀝니다. 비교 창에서 수량을 바꾸면 개수별 택배비와 총액·개당 최종가가 바로 다시 계산돼요. <b>택배비가 확인되지 않은 견적은 '택배비 별도'</b>로 표시합니다.</span><span id="pmNoteOn" hidden><b>배송료 포함</b> 기준 — <b>택배비까지 더한 개당 최종가</b>((공급가×수량 + 택배비) ÷ 수량, 반올림)로 보여 줍니다. <b>택배비 별도</b>로 표시된 견적은 공급가 그대로 <b>택배비 별도 (미포함)</b>으로 보여 주고, 비교 창에서 수량을 바꾸면 바로 다시 계산돼요.</span></p>
       </div>
     </div>
 
@@ -5486,7 +5736,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, shipInc:false, adminFilter:'all', appsFilter:'all'
+    dp:'all', fav:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all'
   };
 
   function loadState(){
@@ -5538,6 +5788,8 @@
       var v = parseInt(LS.getItem(PRE + 'qty:' + it.id), 10);
       if(v > 0) state.qty[it.id] = v;
     });
+    /* 보기 방식(리스트/카드) — 2026-12-22 마영 스타일 개편: 기본 리스트형, 선택은 이 기기에 기억 */
+    try{ state.viewMode = (LS.getItem(PRE + 'viewmode') === 'card') ? 'card' : 'list'; }catch(e){ state.viewMode = 'list'; }
   }
 
   function quotesFor(itemId){
@@ -6736,8 +6988,98 @@
     }).join('') + '</div>';
   }
 
-  /* 컴팩트 품목 카드 — 공급사별 견적은 담지 않고, 클릭하면 비교 모달에서 자세히 본다 */
+  /* 보기 방식별 품목 렌더 (2026-12-22 마영 스타일 개편) — 기본은 리스트형 행, '카드' 전환 시 기존 컴팩트 카드 그리드 */
+  var CAT_EMOJI = {'수산물':'🐟','채소':'🥬','육류':'🥩','가공·간편식':'🍱','김치·반찬':'🥘','과일':'🍎','소스·장류':'🧂','쌀·곡물':'🌾','유제품':'🥛','음료':'🥤'};
+  function catEmoji(c){ return CAT_EMOJI[c] || '📦'; }
   function itemHTML(item, index){
+    return state.viewMode === 'card' ? itemCardHTML(item, index) : itemRowHTML(item, index);
+  }
+
+  /* 리스트형 행 — 1행 1품목 · 좌측 품목명·규격·보관·비교 공급사 수 배지·배송 요약, 우측 선명한 최저가.
+     행을 누르면 기존 비교 모달(수량 조절·택배비·제주 추가운임·개당 최종가·공급사 OO)이 그대로 열린다. */
+  function itemRowHTML(item, index){
+    var fav = isFav(item.id);
+    var s = specOf(item);
+    var allQ = quotesFor(item.id);
+    var qs = visibleQuotes(item);
+    var pi = priceInfoOf(item);
+    var unit = item.unit || '개';
+    var lead = qs.length ? minLeadOf(item) : 9;
+    var bits = [];
+    if(s.size) bits.push(s.size);
+    if(s.cut) bits.push(s.cut);
+    if(s.origin) bits.push(s.origin);
+    if(!bits.length && s.shelf) bits.push(s.shelf);
+
+    var visMakers = makerCountOf(qs), allMakers = makerCountOf(allQ);
+    var cmpTxt, cmpCls = 'ir-cmp';
+    if(!allQ.length) cmpTxt = '견적 대기';
+    else if(!qs.length) cmpTxt = '조건 맞는 견적 없음';
+    else if(qs.length === allQ.length) cmpTxt = visMakers + '곳 비교';
+    else cmpTxt = visMakers + '/' + allMakers + '곳 비교';
+    if(qs.length && visMakers > 1) cmpCls += ' multi';
+
+    var priceTitle = state.shipInc
+      ? '배송료 포함 기준 · 택배비까지 더한 개당 최종가 ((공급가×수량+택배비)÷수량, 반올림)'
+      : '택배비를 뺀 공급가 기준 · 택배비는 왼쪽 아래에 따로 표시';
+    var priceHtml = (pi.value === null)
+      ? '<div class="ir-price"><em>최저가</em><span class="ir-priceline"><b class="ir-none">—</b></span></div>'
+      : '<div class="ir-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em>' +
+        '<span class="ir-priceline"><b>' + BY(pi.value) + '원</b><i>~</i><small>/' + esc(unit) + '</small></span></div>';
+
+    /* 대표 견적의 배송 요약 — OFF: '+ 택배비 N원' / '무료배송' / '택배비 별도'
+       ON: '+ 택배비 N원 포함' / '무료배송 · 포함' / '택배비 별도 (미포함)' */
+    var shipHtml = '';
+    if(pi.quote){
+      var pqty = itemQty(item);
+      var psi = listShipOf(pi.quote, pqty);
+      var shipTxt, shipBase = '';
+      if(state.shipInc){
+        if(psi.kind === 'amount'){
+          shipTxt = '<span class="ir-ship amount">+ 택배비 ' + won(psi.fee) + ' 포함</span>';
+          shipBase = '<span class="ir-shipbase">' + pqty + esc(unit) + ' 기준</span>';
+        }else if(psi.kind === 'free'){
+          shipTxt = '<span class="ir-ship free">무료배송 · 포함</span>';
+        }else{
+          shipTxt = '<span class="ir-ship unknown">택배비 별도 (미포함)</span>';
+        }
+      }else{
+        shipTxt = '<span class="ir-ship ' + psi.kind + '">' + esc(listShipLabel(psi)) + '</span>';
+        shipBase = (psi.kind === 'amount' ? '<span class="ir-shipbase">' + pqty + esc(unit) + ' 기준</span>' : '') +
+          (psi.included ? '<span class="ir-shipbase">택배비 포함</span>' : '');
+      }
+      shipHtml = '<span class="ir-shiprow">' + shipTxt + shipBase + '</span>';
+    }
+
+    var dname = dispName(item);
+    var dealQ = qs.filter(isDealOf)[0];
+    var badges = cardBadgesHTML(item, pi.quote);
+    return '<article class="item ccard irow' + (dealQ ? ' is-deal' : '') + '" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(dname) + ' · 공급사별 비교 열기">' +
+      '<span class="ir-thumb" aria-hidden="true">' + catEmoji(item.cat) + '</span>' +
+      '<div class="ir-main">' +
+        '<div class="ir-top"><span class="ir-name">' + esc(dname) + '</span>' +
+          (badges ? '<span class="ir-badges">' + badges + '</span>' : '') +
+        '</div>' +
+        '<div class="ir-meta">' +
+          '<span class="cat">' + esc(item.cat || '기타') + '</span>' +
+          '<span class="temp ' + tempClass(s.temp) + '">' + esc(s.temp) + '</span>' +
+          (bits.length ? '<span class="ir-spec">' + esc(bits.join(' · ')) + '</span>' : '') +
+        '</div>' +
+        '<div class="ir-foot">' +
+          '<span class="' + cmpCls + '">' + esc(cmpTxt) + '</span>' +
+          (qs.length ? '<span class="lead d' + lead + '">' + leadText(lead) + '</span>' : '') +
+          shipHtml +
+        '</div>' +
+      '</div>' +
+      '<div class="ir-side">' +
+        '<button type="button" class="favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' + (fav ? '단골 찜 해제' : '단골 품목으로 찜하기') + '">' + (fav ? '⭐' : '☆') + '</button>' +
+        priceHtml +
+      '</div>' +
+    '</article>';
+  }
+
+  /* 컴팩트 품목 카드 — 공급사별 견적은 담지 않고, 클릭하면 비교 모달에서 자세히 본다 ('카드로 보기' 전환 시) */
+  function itemCardHTML(item, index){
     var fav = isFav(item.id);
     var s = specOf(item);
     var allQ = quotesFor(item.id);
@@ -6842,12 +7184,12 @@
       }
       if(c === '전체'){
         b.style.display = '';
-        b.innerHTML = '전체 <b class="catn">' + total + '</b>';
+        b.innerHTML = '전체 <b class="catn">' + BY(total) + '</b>';
         return;
       }
       var n = cnt[c] || 0;
       b.style.display = n ? '' : 'none';
-      b.innerHTML = esc(c) + ' <b class="catn">' + n + '</b>';
+      b.innerHTML = esc(c) + ' <b class="catn">' + BY(n) + '</b>';
     });
     if(state.cat !== '전체' && state.cat !== '__deal' && !cnt[state.cat]){
       state.cat = '전체';
@@ -6855,10 +7197,25 @@
     }
   }
 
+  /* 보기 방식 전환 (2026-12-22 마영 스타일) — 기본 리스트형, 선택은 이 기기에 저장 */
+  function paintViewToggle(){
+    document.querySelectorAll('#viewToggle button[data-vm]').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-vm') === state.viewMode));
+    });
+  }
+  function setViewMode(vm){
+    state.viewMode = (vm === 'card') ? 'card' : 'list';
+    try{ LS.setItem(PRE + 'viewmode', state.viewMode); }catch(e){}
+    paintViewToggle();
+    renderBuyer();
+  }
+
   function renderBuyer(){
     paintCatChips();
     paintDealStrip();
     var list = document.getElementById('list');
+    list.className = (state.viewMode === 'card') ? 'as-card' : 'as-list';
+    paintViewToggle();
     var items = filteredItems();
     if(!items.length){
       list.innerHTML = (state.cat === '__deal')
@@ -6868,6 +7225,13 @@
       list.innerHTML = items.map(function(it, i){ return itemHTML(it, i); }).join('');
     }
     document.getElementById('stItems').textContent = items.length;
+    /* 우측 요약 배지 — 지금 목록에 보이는 품목 수 (전체 공개 품목 수와 함께 실시간 표시) */
+    var totalPub = 0;
+    state.items.forEach(function(it){ if(quotesFor(it.id).length) totalPub++; });
+    var sumBadge = document.getElementById('sumBadge');
+    if(sumBadge) sumBadge.innerHTML = (items.length === totalPub)
+      ? '<b>' + BY(items.length) + '</b>개 품목'
+      : '<b>' + BY(items.length) + '</b> / ' + BY(totalPub) + '개 품목';
     document.getElementById('pmNote').hidden = !!(ENABLE_BULK_BUY && state.pm !== 'buy');
     var pmOff = document.getElementById('pmNoteOff'), pmOn = document.getElementById('pmNoteOn');
     if(pmOff) pmOff.hidden = !!state.shipInc;
@@ -9039,10 +9403,10 @@
       (erN ? ' 오류 ' + erN + '건은 등록하지 않았으니 사유를 고쳐 다시 올려 주세요.' : '');
   }
 
-  /* ───────── 가이드 배너 ───────── */
+  /* ───────── 가이드 배너 (2026-12-22 개편: 기본 접힘 — ‘사용법 보기’를 누르면 펼침) ───────── */
   function applyGuide(){
-    var closed = false;
-    try{ closed = (LS.getItem(PRE + 'guide:closed') === '1'); }catch(e){}
+    var closed = true;
+    try{ closed = (LS.getItem(PRE + 'guide:closed') !== '0'); }catch(e){ closed = true; }
     document.getElementById('guide').hidden = closed;
     document.getElementById('guideOpen').hidden = !closed;
   }
@@ -9051,8 +9415,10 @@
     applyGuide();
   }
   function openGuide(){
-    try{ LS.removeItem(PRE + 'guide:closed'); }catch(e){}
+    try{ LS.setItem(PRE + 'guide:closed', '0'); }catch(e){}
     applyGuide();
+    var g = document.getElementById('guide');
+    if(g && !g.hidden) scrollUnderTop(g);
   }
 
   /* ───────── 역할(회원 유형) 적용 · 입장 선택 ─────────
@@ -9415,6 +9781,17 @@
         if(cmpCtx) paintCompare();
       });
     }
+
+    /* 리스트 ↔ 카드 보기 전환 (2026-12-22 마영 스타일 개편 — 기본 리스트형) */
+    var viewToggle = document.getElementById('viewToggle');
+    if(viewToggle) viewToggle.addEventListener('click', function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest('button[data-vm]') : null;
+      if(!b) return;
+      var vm = b.getAttribute('data-vm');
+      if(vm === state.viewMode) return;
+      setViewMode(vm);
+      toast(vm === 'card' ? '카드 보기로 전환했어요' : '리스트 보기로 전환했어요');
+    });
 
     /* 🛒 장바구니 바 · 시트 */
     document.getElementById('cartOpen').addEventListener('click', openCart);
