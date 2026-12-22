@@ -496,17 +496,14 @@
     .paytag.week,.paytag.month{color:#e2a94f;background:#2b2110;border-color:#4a3d1c}
   }
   .tchip[data-pf="credit"][aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1204}
-  /* 발주서 결제 방식 선택 */
-  .paypick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0 2px}
-  .paypick button{
-    min-width:0;text-align:left;padding:8px 9px;border-radius:10px;cursor:pointer;
-    border:1px solid var(--line);background:var(--surface2);color:var(--ink2);
-    font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:-.01em;line-height:1.25;
+  /* 공급사 결제조건 나열 (선택 UI 없음 · 결제는 공급사와 직접 진행) */
+  .direct-note{
+    margin:9px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+    background:var(--surface2);font-size:10.5px;color:var(--ink2);line-height:1.55;
   }
-  .paypick button b{display:block;font-size:11.5px;color:var(--ink);font-weight:800}
-  .paypick button span{display:block;font-size:9px;font-weight:600;color:var(--ink3);margin-top:2px}
-  .paypick button[aria-pressed="true"]{background:var(--surface);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-  .paypick button:disabled{opacity:.45;cursor:not-allowed}
+  .direct-note b{color:var(--ink)}
+  .sheet h3 .h3sub{font-weight:600;color:var(--ink3);font-size:11px;letter-spacing:-.01em}
+  .cg-pay{padding:5px 10px;border-top:1px solid var(--line2);font-size:10px;color:var(--ink3);line-height:1.4}
   /* 견적 등록 폼 결제 조건 */
   .payopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .payopts label{
@@ -1699,10 +1696,10 @@
         <li><span class="n">5</span><div><b>비교 창에서 [담기] → 🛒 장바구니 [카톡 발주서(거래 연결) 복사]</b>, 또는 [연결 요청] — 담당자가 확인 후 공급사와 연결해 드려요</div></li>
       </ol>
       <div class="g-foot">
-        <b>현재는 초기 구매 알선(중개수수료 0원) 단계</b>예요. 거래 연결이 확정되면 실제 입금·세금계산서는 공급사와 직접 진행합니다.<br>
+        <b>현재는 초기 구매 알선(중개수수료 0원 · 공급사 직입금) 단계</b>예요. 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.<br>
         단가 옆 표시 — <b>실단가</b> 공급사 단가표에서 확인된 가격 · <b>제안가</b> 제안서로 받은 가격(거래 연결 전 확인) · <b>참고 시세</b> 시장 참고치.<br>
         규격은 <b>중량·용량·입수</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 기본 단가는 육지 기준이고, <b>제주·도서산간 추가운임은 거래 시 협의</b>입니다. 배송 불가나 확인된 추가운임만 비교 창에 표시돼요.<br>
-        결제는 <b>선결제(직입금)</b>가 기본이고 <b>카드결제(PG 분리정산)</b>는 준비 중이에요. <b>주·월결제</b>는 공급사 여신 승인 거래처에 한해 가능해요(초기 거래 한도 적용).<br>
+        결제조건은 견적마다 <b>공급사 결제조건</b>으로 표시된 대로 공급사와 직접 진행해요 — <b>선결제(직입금)</b>가 기본이고, 카드·주·월결제는 공급사가 허용한 견적에만 표시돼요(주·월결제는 여신 승인 거래처 한도 내).<br>
         견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
         <b>📄 상세페이지 제공</b>은 위탁·공구 판매자에게 상세페이지 이미지·자료를 넘겨줄 수 있는 견적, <b>미제공</b>은 자료가 없는 견적, <b>확인 필요</b>는 아직 확인하지 못한 견적이에요(거래 연결 전 확인).<br>
         여러 견적을 한 번에 비교하려면 견적마다 <b>[담기]</b>를 눌러 <b>🛒 장바구니</b>에 모으세요. 상품가·배송비 합계와 <b>공급사별 묶음</b>을 계산해 <b>카톡 발주서(거래 연결)</b>로 바로 복사할 수 있어요. 단골 품목은 <b>☆</b>로 찜해 두면 <b>⭐ 내 찜</b>에서만 모아 봅니다.<span id="guideSupOnly"><br>
@@ -2056,11 +2053,11 @@
       <div class="step">
         <div class="step-h"><span class="step-n">3</span><div>
           <b>결제 조건은 어떻게 되나요?</b>
-          <em>구매처가 고를 수 있는 결제 방식이에요. 기본은 선결제이며, 주·월결제는 공급사가 여신을 승인한 거래처에만 열립니다.</em>
+          <em>공급사가 허용하는 결제 조건이에요. 구매처 화면에는 허용한 조건만 나열되고, 결제는 공급사와 직접 진행합니다. 기본은 선결제이며, 주·월결제는 여신을 승인한 거래처에만 열립니다.</em>
         </div></div>
         <div class="payopts">
           <label><input type="checkbox" id="fPayPre" checked><span><b>선결제</b><em>직입금 · 기본</em></span></label>
-          <label><input type="checkbox" id="fPayCard" checked><span><b>카드결제</b><em>PG 분리정산 · 준비 중</em></span></label>
+          <label><input type="checkbox" id="fPayCard" checked><span><b>카드결제</b><em>카드결제 가능 · 공급사 직접</em></span></label>
           <label><input type="checkbox" id="fPayWeek"><span><b>주결제</b><em>공급사 승인·주 1회</em></span></label>
           <label><input type="checkbox" id="fPayMonth"><span><b>월결제</b><em>공급사 승인·월 1회</em></span></label>
         </div>
@@ -2165,26 +2162,20 @@
   <div class="sheet cart">
     <div class="grab"></div>
     <h3>🛒 장바구니 · 합산 견적서</h3>
-    <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. 아래 <b>카톡 발주서(거래 연결) 복사</b>를 누르면 품목·규격·수량·단가·배송비·결제방식·총액이 문자로 정리돼요.<br>초기 구매 알선(중개수수료 0원) 단계로, 실제 입금·세금계산서는 거래 연결 확정 후 공급사와 직접 진행합니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
+    <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. 아래 <b>카톡 발주서(거래 연결) 복사</b>를 누르면 품목·규격·수량·단가·배송비·공급사 결제조건·총액이 문자로 정리돼요.<br><b>중개수수료 0원 · 공급사 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
     <div id="cartBody"></div>
     <button type="button" class="btn-primary" id="cartCopy">📋 카톡 발주서(거래 연결) 복사</button>
     <textarea class="cart-text" id="cartText" hidden readonly aria-label="카톡 발주서 내용"></textarea>
     <a class="btn-ghost" id="cartMail" href="mailto:ssalsurok@gmail.com">✉️ 메일로 보내기 (ssalsurok@gmail.com)</a>
+    <p class="direct-note">※ 거래 연결 후 결제·세금계산서는 공급사와 직접 진행 (수수료 0원)</p>
     <div class="msg" id="cartMsg"></div>
     <div class="orderbox" id="cartOrderBox">
-      <div class="rf-title">거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
+      <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
       <div class="rf-row"><input type="text" id="ordAddr" placeholder="배송지 주소 (예: 제주 서귀포시 성산읍 …)"></div>
       <div class="rf-row"><input type="tel" id="ordPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
-      <div class="rf-row">
-        <select id="ordPay" aria-label="희망 결제조건">
-          <option value="pre">희망 결제조건 · 선결제(직입금)</option>
-          <option value="card">희망 결제조건 · 카드결제(PG 분리정산)</option>
-          <option value="week">희망 결제조건 · 주결제(공급사 승인)</option>
-          <option value="month">희망 결제조건 · 월결제(공급사 승인)</option>
-        </select>
-      </div>
+      <div class="direct-note"><b>공급사별 결제조건 확인 후 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다. (중개수수료 0원)</div>
       <div class="rf-row"><input type="text" id="ordMemo" placeholder="요청사항 (선택 · 예: 12/20 오전 출고 희망)"></div>
-      <button type="button" class="btn-primary" id="cartOrderBtn">📨 거래 연결 요청하기</button>
+      <button type="button" class="btn-primary" id="cartOrderBtn">📨 직접 거래 연결 요청하기</button>
       <div class="msg" id="cartOrderMsg"></div>
     </div>
     <p class="sheet-contact">문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a></p>
@@ -2198,20 +2189,21 @@
   <div class="sheet-back" data-close="1"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>거래 연결 요청 · 결제 방식 고르기</h3>
-    <p class="shint">거래 연결 요청을 보내시면 <b>담당자가 재고·출고일 확인 후 바로 연락드려요.</b> 실제 입금·세금계산서는 거래 연결 확정 후 공급사와 직접 진행합니다.<br><b>로그인하면 바로 접수</b> · 비회원은 <b>📋 발주서 복사</b> 후 <b>ssalsurok@gmail.com</b>으로 보내주세요.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
+    <h3>직접 거래 연결 요청 <span class="h3sub">(중개수수료 0원 · 공급사 직입금)</span></h3>
+    <p class="shint"><b>결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.</b> 쌀수록은 거래 연결(중개수수료 0원)만 도와드려요 — 요청을 보내시면 담당자가 재고·출고일 확인 후 바로 연락드려요.<br><b>로그인하면 바로 접수</b> · 비회원은 <b>📋 발주서 복사</b> 후 <b>ssalsurok@gmail.com</b>으로 보내주세요.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
     <div id="sheetBody"></div>
     <button type="button" class="btn-primary" id="sheetCopy">📋 발주서 복사 (비회원도 접수 가능)</button>
     <a class="btn-ghost" id="sheetMail" href="mailto:ssalsurok@gmail.com">✉️ 메일로 보내기 (ssalsurok@gmail.com)</a>
+    <p class="direct-note">※ 거래 연결 후 결제·세금계산서는 공급사와 직접 진행 (수수료 0원)</p>
     <textarea class="cart-text" id="sheetText" hidden readonly aria-label="발주서 내용"></textarea>
     <div class="msg" id="sheetCopyMsg"></div>
     <div class="orderbox" id="sheetOrderBox">
-      <div class="rf-title">거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
+      <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
       <div class="rf-row"><input type="text" id="sOrdCompany" placeholder="구매처 상호 (선택 · 예: ○○식당)"></div>
       <div class="rf-row"><input type="text" id="sOrdAddr" placeholder="배송지 주소 (예: 제주 서귀포시 성산읍 …)"></div>
       <div class="rf-row"><input type="tel" id="sOrdPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
       <div class="rf-row"><input type="text" id="sOrdMemo" placeholder="요청사항 (선택)"></div>
-      <button type="button" class="btn-primary" id="sheetOrderBtn">📨 거래 연결 요청하기</button>
+      <button type="button" class="btn-primary" id="sheetOrderBtn">📨 직접 거래 연결 요청하기</button>
       <div class="msg" id="sheetOrderMsg"></div>
     </div>
     <p class="sheet-contact">문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a></p>
@@ -5558,7 +5550,7 @@
     var addr = (document.getElementById('ordAddr').value || '').trim();
     var phone = (document.getElementById('ordPhone').value || '').trim() || DB.profile.phone || '';
     if(!addr){ fail('배송지 주소를 입력해 주세요.'); return; }
-    var pay = document.getElementById('ordPay').value || 'pre';
+    var pay = (lines[0] && lines[0].pay) || 'pre';   /* 공급사 결제조건 중 첫 항목을 기록 (결제는 공급사와 직접) */
     var memo = (document.getElementById('ordMemo').value || '').trim();
     var t = cartTotals(lines);
     var items = lines.map(function(l){
@@ -5661,7 +5653,7 @@
         '<div class="aord-top"><span class="aord-cc ' + esc(st) + '">' + esc(ORDER_ST[st] || st) + '</span>' +
           '<span>' + esc(String(o.created_at || '').replace('T', ' ').slice(0, 16)) + '</span></div>' +
         '<div class="aord-who">' + esc(o.buyer_company || '구매처') + ' · ' + esc(o.contact_name || '-') + ' · ' + esc(o.phone || '-') + '</div>' +
-        '<div class="aord-meta">배송지: ' + esc(o.address || '-') + '<br>희망 결제: ' + esc(PAYS[o.pay] ? PAYS[o.pay].label : (o.pay || '-')) +
+        '<div class="aord-meta">배송지: ' + esc(o.address || '-') + '<br>결제조건: ' + esc(PAYS[o.pay] ? PAYS[o.pay].label : (o.pay || '-')) +
           (o.memo ? '<br>요청: ' + esc(o.memo) : '') + '</div>' +
         '<ul class="aord-items">' + its + '</ul>' +
         '<div class="aord-meta"><b>총 결제 예정 ' + won(o.total_amount) + '</b></div>' +
@@ -6201,15 +6193,17 @@
     return on;
   }
   /* ───────── 결제 조건 ─────────
-     pre   선결제(직입금)          card  카드결제(PG 분리정산)
+     pre   선결제(직입금)          card  카드결제(공급사)
      week  주결제(공급사 승인)   month 월결제(공급사 승인)
-     주·월결제는 공급사 여신 승인 거래처에 한해 가능(초기 거래 한도 적용),
+     주·월결제는 공급사 여신 승인 거래처에 한해 가능(초기 거래 한도 적용).
+     사업자등록 전에는 결제 방식 선택 UI 없이 '공급사 결제조건'을 나열만 하고
+     결제·세금계산서·배송은 연결된 공급사와 직접 진행한다(중개수수료 0원 · 공급사 직입금).
      기본은 선결제·카드. 투명한 결제 조건이 없는 견적은 기본값으로 본다.
   */
   var PAY_ORDER = ['pre', 'card', 'week', 'month'];
   var PAYS = {
     pre:  {label:'선결제(직입금)', sub:'무통장 입금 · 거래 연결 확정 시', tag:'선결제'},
-    card: {label:'카드결제(PG 분리정산)', sub:'PG 자동 분리정산 · 준비 중', tag:'카드 PG(예정)'},
+    card: {label:'카드결제(공급사)', sub:'공급사 카드결제 · 공급사와 직접 진행', tag:'카드결제 가능'},
     week: {label:'주결제(공급사 승인·한도)', sub:'승인 거래처 · 주 1회 정산', tag:'주결제(승인)'},
     month:{label:'월결제(공급사 승인·한도)', sub:'승인 거래처 · 월 1회 정산', tag:'월결제(승인)'}
   };
@@ -6220,6 +6214,27 @@
   }
   function payHasCredit(p){ return p.indexOf('week') >= 0 || p.indexOf('month') >= 0; }
   function paySummary(p){ return p.map(function(c){ return PAYS[c].tag; }).join(' · '); }
+  /* 공급사 결제조건 안내 문구 — 허용된 조건만 나열한다 (선택 UI 없음) */
+  function payTermsText(p){
+    p = p || [];
+    var out = [];
+    if(p.indexOf('pre') >= 0) out.push('선결제(직입금)');
+    if(p.indexOf('card') >= 0) out.push('카드결제 가능');
+    var cr = [];
+    if(p.indexOf('week') >= 0) cr.push('주');
+    if(p.indexOf('month') >= 0) cr.push('월');
+    if(cr.length) out.push(cr.join('·') + '결제(공급사 승인)');
+    return out.join(' · ') || '공급사 확인 필요';
+  }
+  /* 줄들의 공급사 허용 결제조건 합집합 (PAY_ORDER 순) */
+  function payUnionOf(lines){
+    var got = [];
+    (lines || []).forEach(function(l){
+      var p = (l && l.q) ? payOf(l.q) : ((l && l.pay) ? [l.pay] : []);
+      p.forEach(function(c){ if(got.indexOf(c) < 0) got.push(c); });
+    });
+    return PAY_ORDER.filter(function(c){ return got.indexOf(c) >= 0; });
+  }
   function payTagsHTML(p){
     return p.map(function(c){ return '<span class="paytag ' + c + '">' + esc(PAYS[c].tag) + '</span>'; }).join('');
   }
@@ -6228,17 +6243,6 @@
     var p = payOf(q);
     return '<div class="q-pay"><span class="pl">결제</span>' + payTagsHTML(p) +
       (payHasCredit(p) ? '<em>· 승인 거래처 한도 내</em>' : '') + '</div>';
-  }
-  /* 발주서 결제 방식 선택 버튼 (공급사가 허용한 것만 눌린다) */
-  function payPickHTML(q, chosen){
-    var allowed = payOf(q);
-    return '<div class="paypick" id="payPick">' + PAY_ORDER.map(function(c){
-      var ok = allowed.indexOf(c) >= 0;
-      return '<button type="button" data-pay="' + c + '" aria-pressed="' +
-        (c === chosen ? 'true' : 'false') + '"' + (ok ? '' : ' disabled') + '>' +
-        '<b>' + esc(PAYS[c].label) + '</b>' +
-        '<span>' + esc(ok ? PAYS[c].sub : '공급사 미허용') + '</span></button>';
-    }).join('') + '</div>';
   }
   /* ───────── 구매평 · CS/정시출고 신뢰 지표 ─────────
      구매평은 공급사 단위로 쌓는다. 실제 거래 후기가 없으면 0건 그대로 두고 '평가 대기'로 보여 준다.
@@ -6881,6 +6885,7 @@
     L.push('');
     cartGroups(lines).forEach(function(g){
       L.push('■ ' + g.label + ' (' + g.lines.length + '건 · ' + won(g.total) + ')');
+      L.push('   공급사 결제조건 ' + payTermsText(payUnionOf(g.lines)));
       g.lines.forEach(function(l, i){
         var sp = specOf(l.item);
         var unit = l.item.unit || '개';
@@ -6888,13 +6893,14 @@
         L.push((i + 1) + ') ' + l.item.name + (sp.size ? ' / ' + sp.size : ''));
         L.push('   ' + qtyTxt + ' · ' + won(Math.round(l.per)) + '/' + unit +
                ' · 상품가 ' + won(l.goods) + ' + 배송 ' + (l.ship ? won(l.ship) : (l.shipKind === 'free' ? '무료' : '별도')));
-        L.push('   결제 ' + PAYS[l.pay].tag + ' · ' + (l.mode === 'buy' ? '공급가 기준' : '직배송(위탁)') + ' · 합계 ' + won(l.total));
+        L.push('   ' + (l.mode === 'buy' ? '공급가 기준' : '직배송(위탁)') + ' · 합계 ' + won(l.total));
       });
       L.push('');
     });
     L.push('— 상품가 합계 ' + won(t.goods));
     L.push('— 배송비 합계 ' + won(t.ship) + (lines.some(function(l){ return l.shipKind === 'unknown'; }) ? ' (택배비 별도 항목은 제외)' : ''));
     L.push('— 총 결제 예정 ' + won(t.total));
+    L.push('※ 거래 연결 후 결제·세금계산서는 공급사와 직접 진행 (수수료 0원)');
     L.push('');
     L.push('— 제주·도서산간 추가운임은 거래 시 협의');
     L.push('');
@@ -7054,6 +7060,7 @@
     var html = '';
     cartGroups(lines).forEach(function(g){
       html += '<div class="cg"><div class="cg-h"><b>' + esc(g.label) + '</b><span>' + g.lines.length + '건 · ' + won(g.total) + '</span></div>';
+      html += '<div class="cg-pay">공급사 결제조건 · ' + esc(payTermsText(payUnionOf(g.lines))) + '</div>';
       g.lines.forEach(function(l){
         var sp = specOf(l.item);
         var unit = l.item.unit || '개';
@@ -8209,7 +8216,7 @@
       .catch(function(err){ t.disabled = false; toast('상태 변경 실패: ' + (err && err.message ? err.message : err)); });
   }
 
-  /* ───────── 발주 문의 시트 (발주서 · 결제 방식 선택) ───────── */
+  /* ───────── 발주 문의 시트 (발주서 · 공급사 결제조건 나열 · 직접 거래 연결) ───────── */
   var sheetCtx = null;
 
   function openSheet(itemId, quoteId){
@@ -8290,12 +8297,10 @@
     else if(jiS.kind === 'free') lines += '<div class="sline"><span>제주·도서산간 추가운임</span><span>무료</span></div>';
     else lines += '<div class="snote">제주·도서산간 추가운임은 거래 시 협의</div>';
 
-    /* 결제 방식 선택 */
-    lines += '<div class="sline"><span>결제 방식</span><span>' + esc(PAYS[payCode].label) + '</span></div>';
-    lines += payPickHTML(q, payCode);
-    lines += '<div class="snote">주·월결제는 공급사 여신 승인 거래처에 한해 가능(초기 거래 한도 적용).' +
-      (payHasCredit(allowed) ? ' 이 공급사는 승인 거래처에 주·월결제를 열어 둡니다.' : ' 이 공급사는 선결제·카드결제만 받습니다.') +
-      '</div>';
+    /* 공급사 결제조건 — 선택 UI 없이 허용된 조건만 나열. 결제·세금계산서·배송은 공급사와 직접 진행 */
+    lines += '<div class="sline"><span>공급사 결제조건</span><span>' + esc(payTermsText(allowed)) + '</span></div>';
+    if(payHasCredit(allowed)) lines += '<div class="snote">주·월결제는 공급사 여신 승인 거래처에 한해 가능합니다(초기 거래 한도 적용).</div>';
+    lines += '<div class="direct-note"><b>결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.</b><br>쌀수록은 거래 연결만 도와드려요. (중개수수료 0원 · 공급사 직입금)</div>';
 
     document.getElementById('sheetBody').innerHTML = lines;
 
@@ -8315,14 +8320,7 @@
     refreshSheetMail();
   }
 
-  /* 발주서에서 결제 방식 탭 */
-  function pickSheetPay(code){
-    if(!sheetCtx || !code) return;
-    var q = state.quotes.filter(function(x){ return x.id === sheetCtx.quoteId; })[0];
-    if(!q || payOf(q).indexOf(code) < 0) return;   /* 공급사 미허용은 무시 */
-    sheetCtx.pay = code;
-    paintSheet();
-  }
+  /* 결제 방식 선택 UI는 없앴다 — 결제조건은 공급사 결제조건 나열만 보고 공급사와 직접 진행 */
   function closeSheet(){ document.getElementById('sheetWrap').hidden = true; }
 
   /* ───────── 구매평 시트 (보기 · 남기기) ───────── */
@@ -10492,12 +10490,7 @@
       if(el) el.addEventListener('input', refreshSheetMail);
     });
 
-    /* 발주서 결제 방식 선택 */
-    document.getElementById('sheetBody').addEventListener('click', function(e){
-      var b = (e.target && e.target.closest) ? e.target.closest('[data-pay]') : null;
-      if(!b) return;
-      pickSheetPay(b.getAttribute('data-pay'));
-    });
+    /* 발주서 결제 방식 선택 UI 제거됨 — 공급사 결제조건은 안내로만 나열 */
 
     var apvHost = document.getElementById('adminPendingList');
     if(apvHost) apvHost.addEventListener('click', function(e){
