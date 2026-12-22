@@ -1481,8 +1481,9 @@
   .ir-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   .ir-name{font-size:14.5px;font-weight:700;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
   .ir-badges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
-  .ir-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:10.5px;color:var(--ink3);line-height:1.4;min-width:0}
-  .ir-spec{min-width:0;overflow-wrap:anywhere}
+  .ir-meta{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;margin-top:4px;font-size:10.5px;color:var(--ink3);line-height:1.4;min-width:0;overflow:hidden}
+  .ir-meta .cat,.ir-meta .temp{flex:none}
+  .ir-spec{display:inline-block;flex:1 1 auto;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
   .ir-foot{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap;margin-top:4px;min-width:0}
   .ir-cmp{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#F3F1EC;border:1px solid var(--line);color:var(--ink2);font-size:10px;font-weight:700;white-space:nowrap;line-height:1.5}
   .ir-cmp.multi{background:var(--emerald-bg);border-color:#BFE6E2;color:var(--emerald-ink)}
@@ -1543,7 +1544,13 @@
     .ir-thumb{width:38px;height:38px;border-radius:10px;font-size:17px}
     .ir-name{font-size:13.5px}
     .ir-meta{font-size:10px;gap:4px;margin-top:3px}
-    .ir-foot{font-size:10px;margin-top:3px;gap:4px 6px}
+    .ir-foot{font-size:10px;margin-top:3px;gap:4px 6px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+    .ir-foot .lead{display:none}
+    .ir-shipbase{display:none}
+    .ir-shiprow{display:inline-block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+    .dealidle{flex-direction:column;align-items:flex-start;gap:5px}
+    .dealidle .di-link{align-self:flex-end}
+    #pmNote{font-size:9.5px}
     .ir-priceline b{font-size:16.5px}
     .ir-price em{font-size:9.5px}
     .ir-side{gap:2px}
@@ -1728,7 +1735,7 @@
           </div>
         </div>
 
-        <p class="pmnote" id="pmNote"><span id="pmNoteOff">가격은 <b>택배비를 뺀 공급가</b> 기준으로 보여 주고, <b>택배비는 바로 아래에 따로</b> 표시합니다(＋ 택배비 · 무료배송 · 택배비 별도). 위 <b>배송료 포함</b>을 체크하면 택배비까지 더한 <b>개당 최종가</b> 기준으로 바로 바뀝니다. 비교 창에서 수량을 바꾸면 개수별 택배비와 총액·개당 최종가가 바로 다시 계산돼요. <b>택배비가 확인되지 않은 견적은 '택배비 별도'</b>로 표시합니다.</span><span id="pmNoteOn" hidden><b>배송료 포함</b> 기준 — <b>택배비까지 더한 개당 최종가</b>((공급가×수량 + 택배비) ÷ 수량, 반올림)로 보여 줍니다. <b>택배비 별도</b>로 표시된 견적은 공급가 그대로 <b>택배비 별도 (미포함)</b>으로 보여 주고, 비교 창에서 수량을 바꾸면 바로 다시 계산돼요.</span></p>
+        <p class="pmnote" id="pmNote"><span id="pmNoteOff">가격은 <b>택배비를 뺀 공급가</b> 기준으로 보여 주고, 택배비는 <b>바로 아래에 따로</b> 표시합니다(＋ 택배비 · 무료배송 · 택배비 별도). 위 <b>배송료 포함</b>을 체크하면 택배비까지 더한 <b>개당 최종가</b>로 바뀝니다.</span><span id="pmNoteOn" hidden><b>배송료 포함</b> 기준 — 택배비까지 더한 <b>개당 최종가</b>((공급가×수량 + 택배비) ÷ 수량, 반올림)로 보여 줍니다. <b>택배비 별도</b> 견적은 공급가 그대로 <b>택배비 별도 (미포함)</b>으로 표시합니다.</span></p>
       </div>
     </div>
 
