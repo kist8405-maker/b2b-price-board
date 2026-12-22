@@ -5812,7 +5812,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all'
+    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', sortTouched:false
   };
 
   function loadState(){
@@ -7148,8 +7148,21 @@
     if(inName) return 1;
     return 2;
   }
+  /* 비교 가능(2곳 이상) 품목 — 지금 필터에서 가격이 있는 견적이 2곳 이상 (배송료 포함 모드에선 택배비 확정 견적만)
+     첫 화면 기본 정렬의 1순위 기준 (2026-12-22 사용자 선택) */
+  function comparableOf(item){
+    var qty = itemQty(item);
+    var n = 0;
+    visibleQuotes(item).forEach(function(q){
+      if(valFor(q, qty) === null) return;
+      if(state.shipInc && listShipOf(q, qty).kind === 'unknown') return;
+      n++;
+    });
+    return n >= 2;
+  }
   function filteredItems(){
     var s = (state.search || '').trim().toLowerCase();
+    var defPrice = (state.sort === 'price' && !state.sortTouched);
     var arr = state.items.filter(function(it){
       if(!quotesFor(it.id).length) return false;   /* 승인된 공개 견적이 없는 품목(승인 대기 신규 브랜드·제품)은 구매처 화면에 보이지 않는다 */
       if(state.cat === '__deal'){
@@ -7174,12 +7187,21 @@
     var key = {};
     arr.forEach(function(it){
       var qs = visibleQuotes(it);
-      key[it.id] = {p:bestPriceOf(it), l:minLeadOf(it), t:bestTrustOf(it), b:bestPurchaseOf(it), m:makerCountOf(qs), sT:searchTierOf(it, s)};
+      key[it.id] = {p:bestPriceOf(it), l:minLeadOf(it), t:bestTrustOf(it), b:bestPurchaseOf(it), m:makerCountOf(qs), sT:searchTierOf(it, s), cm:(comparableOf(it) ? 0 : 1)};
     });
     arr.sort(function(a, b){
       var ka = key[a.id], kb = key[b.id];
       /* 검색어가 있으면 품목명(카테고리명 포함) 일치 상품이 스펙만 일치하는 상품보다 항상 먼저 */
       if(s && ka.sT !== kb.sT) return ka.sT - kb.sT;
+      /* 첫 화면 기본 정렬: 비교 가능(2곳 이상) 품목 먼저 · 그 안에서 저렴한 순 (배송료 포함 ON이면 확정 포함가 낮은 순)
+         사용자가 정렬 칩을 직접 누르면(sortTouched) 아래의 버튼별 정렬로 전환된다. */
+      if(defPrice){
+        if(ka.cm !== kb.cm) return ka.cm - kb.cm;
+        if(ka.p !== kb.p) return ka.p - kb.p;
+        var ca0 = catRank(a), cb0 = catRank(b);
+        if(ca0 !== cb0) return ca0 - cb0;
+        return idx[a.id] - idx[b.id];
+      }
       if(state.sort === 'makers'){
         if(ka.m !== kb.m) return kb.m - ka.m;
       }else if(state.sort === 'price'){
@@ -7575,7 +7597,9 @@
     if(pmOff) pmOff.hidden = !!state.shipInc;
     if(pmOn) pmOn.hidden = !state.shipInc;
     var sortPriceBtn = document.querySelector('#sortBar [data-sort="price"]');
-    if(sortPriceBtn) sortPriceBtn.title = state.shipInc ? '택배비 포함 개당 최종가가 낮은 순' : '택배비 제외 공급가가 낮은 순';
+    if(sortPriceBtn) sortPriceBtn.title = (state.sort === 'price' && !state.sortTouched)
+      ? (state.shipInc ? '기본 정렬 · 비교 가능(택배비 확정 2곳 이상) 품목 먼저 · 그 안에서 포함가 낮은 순' : '기본 정렬 · 비교 가능(2곳 이상) 품목 먼저 · 그 안에서 공급가 낮은 순')
+      : (state.shipInc ? '택배비 포함 개당 최종가가 낮은 순' : '택배비 제외 공급가가 낮은 순');
     /* 상단 견적 수·실단가 수도 지금 목록에 보이는 품목 기준으로 센다 (카테고리·검색·필터 반영) */
     var visIds = {};
     items.forEach(function(it){ visIds[it.id] = 1; });
@@ -10033,6 +10057,7 @@
     if(v !== 'price' && v !== 'purchase' && v !== 'makers' && v !== 'fast' && v !== 'trust') return;
     if(v === 'purchase' && !sortAvail().purchase) return;   /* 거래 0건이면 숨긴 정렬은 무시 */
     if(v === 'trust' && !sortAvail().review) return;         /* 구매평 0건이면 숨긴 정렬은 무시 */
+    state.sortTouched = true;   /* 직접 정렬 칩을 누르면 첫 화면 기본(비교 가능 우선) 대신 버튼별 정렬로 */
     state.sort = v;
     paintSortButtons();
     renderBuyer();
