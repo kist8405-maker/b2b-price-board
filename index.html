@@ -839,13 +839,16 @@
   .cc-badges{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
   .cc-badges:empty{display:none}
   /* 대표 가격은 택배비 제외 공급가 · 택배비는 바로 아래 보조 줄에 따로 표기 (2026-12-22) */
-  .cc-shiprow{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin-top:3px;line-height:1.35}
-  .cc-ship{font-size:10.5px;font-weight:800;letter-spacing:-.01em}
-  .cc-ship.amount{color:#a1651b}
-  .cc-ship.free{color:var(--emerald-ink)}
-  .cc-ship.unknown{color:var(--ink2)}
-  @media (prefers-color-scheme:dark){ .cc-ship.amount{color:#e7b26a} }
-  .cc-shipbase{font-size:9.5px;font-weight:600;color:var(--ink3)}
+  .cc-shiprow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px;line-height:1.35}
+  .cc-ship{font-size:10px;font-weight:600;letter-spacing:-.01em;color:var(--ink3)}
+  .cc-ship.amount{color:var(--ink3);font-weight:600}
+  .cc-ship.unknown{color:var(--ink3);font-weight:500}
+  .cc-ship.free{color:#046C4E;background:#D9F7E8;border:1px solid #9FE3C8;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:800;line-height:1.45}
+  @media (prefers-color-scheme:dark){
+    .cc-ship.free{color:#8ff0c8;background:#0b2a20;border-color:#1d5a44}
+  }
+  .cc-shipbase{font-size:9.5px;font-weight:500;color:var(--ink3)}
+  .cc-diff{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:var(--deal-bg);border:1px solid var(--deal-line);color:var(--deal-ink);font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1.45}
   .cc-tier{font-size:9.5px;color:var(--ink3);line-height:1.4;margin-top:1px}
 
   /* ── 공급사별 비교 모달 ── */
@@ -919,6 +922,13 @@
   .pc .pcship{font-size:10px;color:var(--ink2);line-height:1.45;margin-top:1px}
   .qc-row{font-size:10.5px;color:var(--ink2);margin-top:5px;line-height:1.5}
   .qc-row b{font-family:var(--mono);color:var(--ink)}
+  /* 2026-12-22 제주·도서산간 표기 정리 — 확정된 배송 불가·추가운임만, 미확인은 '거래 시 협의' 한 줄로 */
+  .chip.jeju-no{color:#B0392E;border-color:#F0C4BE;background:#FDF0EE;font-weight:800}
+  @media (prefers-color-scheme:dark){ .chip.jeju-no{color:#fca5a5;border-color:#7f1d1d;background:#2c1210} }
+  .qc-row.qc-jeju{color:var(--ink2)}
+  .qc-row.qc-jeju b{font-weight:700;color:var(--ink)}
+  .diffb{display:inline-flex;align-items:center;padding:2px 6px;border-radius:5px;background:var(--deal-bg);border:1px solid var(--deal-line);color:var(--deal-ink);font-size:9.5px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+  .cmp-jejunote{margin-top:10px;padding:7px 10px;border:1px dashed var(--line);border-radius:9px;background:var(--surface2);font-size:10.5px;color:var(--ink2);text-align:center;line-height:1.5;letter-spacing:-.01em}
   .qc-logi{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
   .qc-logi .logi{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--emerald-ink);background:var(--emerald-bg);border:1px solid #bfe6d6;border-radius:6px;padding:2px 6px;line-height:1.4}
   .priceblock .payhint{margin:2px 0 8px}
@@ -1399,6 +1409,15 @@
   .ph-over{font-size:10.5px;font-weight:800;letter-spacing:.16em;color:#8A8F98}
   .ph-title{margin:6px 0 5px;font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.25;color:var(--ink)}
   .ph-sub{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.55}
+  /* ── 히어로 카피 · 실시간 강조 배지 (2026-12-22) ── */
+  .ph-hero{margin:0;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.4}
+  .ph-hero b{font-family:var(--mono);font-weight:800;color:var(--emerald-ink)}
+  .hero-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .hbadge{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;border:1px solid transparent;letter-spacing:-.01em}
+  .hbadge b{font-family:var(--mono);font-size:12px}
+  .hbadge.hot{background:var(--deal-bg);border-color:var(--deal-line);color:var(--deal-ink)}
+  .hbadge.free{background:var(--emerald-bg);border-color:#9FE3C8;color:var(--emerald-ink)}
+  @media (prefers-color-scheme:dark){ .hbadge.free{border-color:#1d5a44} }
 
   /* ── 검색 · 요약 배지 · 보기 전환 · 카테고리 · 정렬 ── */
   .ctrl{margin:0 0 8px}
@@ -1436,6 +1455,13 @@
   #quickFilter .tchip[aria-pressed="true"]{background:#142131;border-color:#142131;color:#fff}
   #quickFilter .tchip.favchip[aria-pressed="true"]{background:#B8800D;border-color:#B8800D;color:#fff}
   #quickFilter .tchip[data-dp="provide"][aria-pressed="true"]{background:#0B4A8F;border-color:#0B4A8F;color:#fff}
+  #quickFilter .tchip.cheapchip{background:#FFF7E6;border-color:#F2D39B;color:#8A5A06;font-weight:700}
+  #quickFilter .tchip.cheapchip b{font-family:var(--mono);font-size:10.5px;opacity:.8}
+  #quickFilter .tchip.cheapchip[aria-pressed="true"]{background:#B45309;border-color:#B45309;color:#fff}
+  @media (prefers-color-scheme:dark){
+    #quickFilter .tchip.cheapchip{background:#2b2110;border-color:#4d3d19;color:#e8bd72}
+    #quickFilter .tchip.cheapchip[aria-pressed="true"]{background:#b45309;border-color:#b45309;color:#fff}
+  }
   .toolrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 2px}
   .toolrow #sortBar{flex:1 1 auto;min-width:0;flex-wrap:wrap;overflow:visible;gap:6px;margin-bottom:0;row-gap:6px}
   #sortBar .sortlabel{align-self:center;font-size:11px;font-weight:800;color:var(--ink3);margin-right:2px}
@@ -1489,12 +1515,15 @@
   .ir-cmp.multi{background:var(--emerald-bg);border-color:#BFE6E2;color:var(--emerald-ink)}
   @media (prefers-color-scheme:dark){ .ir-cmp{background:var(--surface2)} .ir-cmp.multi{border-color:#1d4c46} }
   .ir-shiprow{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.35}
-  .ir-ship{font-size:11px;font-weight:800;letter-spacing:-.01em}
-  .ir-ship.amount{color:#A1651B}
-  .ir-ship.free{color:var(--emerald-ink)}
-  .ir-ship.unknown{color:var(--ink2)}
-  @media (prefers-color-scheme:dark){ .ir-ship.amount{color:#E7B26A} }
-  .ir-shipbase{font-size:10px;font-weight:600;color:var(--ink3)}
+  /* 2026-12-22 가격 시선 유도: 무료배송은 초록 배지로, 유료·별도 안내는 작고 연한 회색으로 */
+  .ir-ship{font-size:10px;font-weight:600;letter-spacing:-.01em;color:var(--ink3)}
+  .ir-ship.amount{color:var(--ink3);font-weight:600}
+  .ir-ship.unknown{color:var(--ink3);font-weight:500}
+  .ir-ship.free{color:#046C4E;background:#D9F7E8;border:1px solid #9FE3C8;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:800;line-height:1.45}
+  @media (prefers-color-scheme:dark){
+    .ir-ship.free{color:#8ff0c8;background:#0b2a20;border-color:#1d5a44}
+  }
+  .ir-shipbase{font-size:9.5px;font-weight:500;color:var(--ink3)}
   .ir-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
   .ir-side .favbtn{width:28px;height:28px;font-size:14px;border-radius:9px;background:transparent;border-color:transparent;color:#C2BDB2}
   .ir-side .favbtn:hover{border-color:var(--line);background:var(--surface2)}
@@ -1506,6 +1535,7 @@
   .ir-priceline i{font-style:normal;font-size:11px;font-weight:800;color:var(--emerald-ink)}
   .ir-priceline small{font-family:var(--sans);font-size:10.5px;font-weight:600;color:var(--ink3)}
   .ir-none{color:var(--ink3)!important;font-weight:700!important}
+  .ir-diff{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;margin-top:3px;background:var(--deal-bg);border:1px solid var(--deal-line);color:var(--deal-ink);font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1.45}
 
   /* ── 카드 보기 (기존 그리드를 밝은 카드 톤으로) ── */
   @media (min-width:760px){
@@ -1532,6 +1562,8 @@
     .pagehead{margin:2px 2px 10px}
     .ph-title{font-size:22px}
     .ph-sub{font-size:11.5px}
+    .ph-hero{font-size:13.5px}
+    .hbadge{height:25px;padding:0 9px;font-size:11px}
     .search{flex:1 1 100%;max-width:none;height:44px}
     .ctrl-meta{margin-left:0;width:100%;justify-content:space-between;gap:6px}
     .sum-badge{height:32px;padding:0 10px;font-size:11px}
@@ -1606,7 +1638,12 @@
     <div class="pagehead">
       <div class="ph-over">SSALSUROK · B2B 식자재</div>
       <h1 class="ph-title">식자재 단가 비교</h1>
-      <p class="ph-sub">공급사별 공급가와 수량별 택배비를 한눈에 — 품목을 누르면 공급사 비교 창이 열립니다.</p>
+      <p class="ph-hero">공급사 <b id="heroSup">0</b>곳 직거래 단가 · 중간 마진 0원</p>
+      <div class="hero-badges" aria-label="실시간 단가 요약">
+        <span class="hbadge hot">🔥 오늘 최저 <b id="heroMin">0</b>원~</span>
+        <span class="hbadge free">🚚 무료배송 <b id="heroFree">0</b>개</span>
+      </div>
+      <p class="ph-sub" style="margin-top:7px">품목을 누르면 공급사별 공급가·수량별 택배비 비교 창이 열립니다.</p>
     </div>
 
     <!-- 🔥 임박·특가 상단 배너 (공개 is_deal=true 견적 1건 이상일 때만 펼쳐짐 · 0건이면 1줄 안내) -->
@@ -1640,7 +1677,7 @@
       <div class="g-foot">
         <b>현재는 초기 구매 알선(중개수수료 0원) 단계</b>예요. 거래 연결이 확정되면 실제 입금·세금계산서는 공급사와 직접 진행합니다.<br>
         단가 옆 표시 — <b>실단가</b> 공급사 단가표에서 확인된 가격 · <b>제안가</b> 제안서로 받은 가격(거래 연결 전 확인) · <b>참고 시세</b> 시장 참고치.<br>
-        규격은 <b>중량·용량·입수</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 기본 단가는 육지 기준이고, 제주·도서산간 추가운임이 있는 견적은 비교 창과 안내에 그대로 표시돼요.<br>
+        규격은 <b>중량·용량·입수</b> 기준이고, 공급사 이름은 <b>공급사 A·B·C…</b>처럼 가려져 있습니다. 기본 단가는 육지 기준이고, <b>제주·도서산간 추가운임은 거래 시 협의</b>입니다. 배송 불가나 확인된 추가운임만 비교 창에 표시돼요.<br>
         결제는 <b>선결제(직입금)</b>가 기본이고 <b>카드결제(PG 분리정산)</b>는 준비 중이에요. <b>주·월결제</b>는 공급사 여신 승인 거래처에 한해 가능해요(초기 거래 한도 적용).<br>
         견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
         <b>📄 상세페이지 제공</b>은 위탁·공구 판매자에게 상세페이지 이미지·자료를 넘겨줄 수 있는 견적, <b>미제공</b>은 자료가 없는 견적, <b>확인 필요</b>는 아직 확인하지 못한 견적이에요(거래 연결 전 확인).<br>
@@ -1687,6 +1724,7 @@
       <div class="ctrl-sub">
         <div class="tchips" id="quickFilter">
           <button type="button" class="tchip favchip" data-favf="1" aria-pressed="false">⭐ 내 찜 <b id="favN">0</b></button>
+          <button type="button" class="tchip cheapchip" id="cheapChip" data-cheap="1" aria-pressed="false" title="공급가 1,000원 이하 품목만 보기 · 배송료 포함 체크 시 포함가 기준">💰 1,000원 이하 <b id="cheapN">0</b></button>
           <button type="button" class="tchip" data-dp="provide" aria-pressed="false">📄 상세페이지 제공만</button>
         </div>
 
@@ -2103,7 +2141,7 @@
   <div class="sheet cart">
     <div class="grab"></div>
     <h3>🛒 장바구니 · 합산 견적서</h3>
-    <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. 아래 <b>카톡 발주서(거래 연결) 복사</b>를 누르면 품목·규격·수량·단가·배송비·결제방식·총액이 문자로 정리돼요.<br>초기 구매 알선(중개수수료 0원) 단계로, 실제 입금·세금계산서는 거래 연결 확정 후 공급사와 직접 진행합니다.</p>
+    <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. 아래 <b>카톡 발주서(거래 연결) 복사</b>를 누르면 품목·규격·수량·단가·배송비·결제방식·총액이 문자로 정리돼요.<br>초기 구매 알선(중개수수료 0원) 단계로, 실제 입금·세금계산서는 거래 연결 확정 후 공급사와 직접 진행합니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
     <div id="cartBody"></div>
     <button type="button" class="btn-primary" id="cartCopy">📋 카톡 발주서(거래 연결) 복사</button>
     <textarea class="cart-text" id="cartText" hidden readonly aria-label="카톡 발주서 내용"></textarea>
@@ -2136,7 +2174,7 @@
   <div class="sheet">
     <div class="grab"></div>
     <h3>거래 연결 요청 · 결제 방식 고르기</h3>
-    <p class="shint">거래 연결 요청을 보내시면 <b>담당자가 재고·출고일 확인 후 바로 연락드려요.</b> 실제 입금·세금계산서는 거래 연결 확정 후 공급사와 직접 진행합니다. 아래 내용 그대로 채팅으로 넘어갑니다.</p>
+    <p class="shint">거래 연결 요청을 보내시면 <b>담당자가 재고·출고일 확인 후 바로 연락드려요.</b> 실제 입금·세금계산서는 거래 연결 확정 후 공급사와 직접 진행합니다. 아래 내용 그대로 채팅으로 넘어갑니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
     <div id="sheetBody"></div>
     <a class="btn-primary" id="promptLink" href="prompt:쌀수록에서 고른 견적·결제 방식으로 거래 연결 요청 보내줘">채팅으로 거래 연결 요청 보내기</a>
     <div class="orderbox" id="sheetOrderBox">
@@ -5743,7 +5781,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all'
+    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all'
   };
 
   function loadState(){
@@ -6483,8 +6521,9 @@
   }
   function itemQty(item){
     if(state.qty[item.id]) return state.qty[item.id];
+    /* 2026-12-22 사용자 지시: 기본 수량을 10이 아닌 1부터 — MOQ가 2 이상인 견적은 그 MOQ부터 */
     var qs = quotesFor(item.id);
-    var m = 10;
+    var m = 1;
     qs.forEach(function(q){ if((q.moq||1) > m) m = q.moq||1; });
     return m;
   }
@@ -6613,6 +6652,46 @@
     /* 배송료 포함 체크 ON: 택배비 포함 개당 최종가 기준 (정렬 · 최저가 배지 공통) */
     if(state.shipInc) return perUnitInclOf(q, qty);
     return listPriceOf(q);
+  }
+
+  /* ───────── 제주·도서산간 운임 표기 (2026-12-22 사용자 선택) ─────────
+     미확인(jeju_unknown)은 화면에 문구를 내보내지 않는다 — DB 값은 그대로 두고,
+     비교 창 하단의 '제주·도서산간 추가운임은 거래 시 협의' 한 줄로 대체한다.
+     확정된 값만 표시: 배송 불가('제주 불가') · 확인된 추가운임('제주 +N원') · 확인된 무료('제주 무료'). */
+  function jejuInfo(q){
+    if(!q) return {kind:'unknown', text:''};
+    var n = String(q.note || '');
+    /* 공급사 단가표에 '제주·도서산간 배송 불가'로 적힌 견적만 불가로 본다.
+       '도서산간 불가 표기'(제주 추가운임 미확인)는 제주 불가로 확인된 것이 아니라 표시하지 않는다. */
+    if(/제주\s*[·ㆍ,]?\s*도서산간\s*(?:배송\s*)?불가/.test(n)) return {kind:'blocked', text:'제주 불가'};
+    if(!q.jejuUnknown && q.jeju > 0) return {kind:'amount', fee:q.jeju, text:'제주 +' + won(q.jeju)};
+    if(!q.jejuUnknown && !q.jeju) return {kind:'free', text:'제주 무료'};
+    return {kind:'unknown', text:''};
+  }
+
+  /* 실제 차액 배지 — 2곳 이상 비교 가능한 품목에서만, 지금 가격 기준(배송료 포함 토글 반영)으로 계산 */
+  function diffInfoOf(item){
+    var qty = itemQty(item);
+    var qs = visibleQuotes(item);
+    var lo = null, hi = null, n = 0;
+    qs.forEach(function(q){
+      var v = valFor(q, qty);
+      if(v === null) return;
+      if(state.shipInc) v = Math.round(v);
+      n++;
+      if(lo === null || v < lo) lo = v;
+      if(hi === null || v > hi) hi = v;
+    });
+    if(n < 2 || hi === null || lo === null) return null;
+    var diff = hi - lo;
+    if(diff < 1) return null;
+    return {min:lo, max:hi, diff:diff, pct:Math.round(diff / hi * 100), n:n};
+  }
+
+  /* 💰 1,000원 이하 빠른 필터 — 지금 가격 기준(배송료 포함 ON이면 포함가)의 최저가가 1,000원 이하인 품목 */
+  function isCheapItem(item){
+    var v = priceInfoOf(item).value;
+    return v !== null && v <= 1000;
   }
 
   /* ───────── 장바구니 · 합산 견적서 ─────────
@@ -6749,6 +6828,8 @@
     L.push('— 상품가 합계 ' + won(t.goods));
     L.push('— 배송비 합계 ' + won(t.ship) + (cartLines().some(function(l){ return l.shipKind === 'unknown'; }) ? ' (택배비 별도 항목은 제외)' : ''));
     L.push('— 총 결제 예정 ' + won(t.total));
+    L.push('');
+    L.push('— 제주·도서산간 추가운임은 거래 시 협의');
     L.push('');
     L.push('발주 가능 여부와 출고일 확인 부탁드립니다.');
     L.push('');
@@ -6908,6 +6989,7 @@
       if(state.temp !== '전체' && tempOf(it) !== state.temp) return false;
       if(quoteFilterOn() && !visibleQuotes(it).length) return false;
       if(state.fav && !isFav(it.id)) return false;
+      if(state.cheap && !isCheapItem(it)) return false;
       if(!s) return true;
       var sp = specOf(it);
       var hay = [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase();
@@ -7042,10 +7124,14 @@
     var priceTitle = state.shipInc
       ? '배송료 포함 기준 · 택배비까지 더한 개당 최종가 ((공급가×수량+택배비)÷수량, 반올림)'
       : '택배비를 뺀 공급가 기준 · 택배비는 왼쪽 아래에 따로 표시';
+    var dInfo = diffInfoOf(item);
+    var diffHtml = dInfo
+      ? '<span class="ir-diff" title="타 공급사 대비 ' + BY(dInfo.diff) + '원 저렴 · 최고 ' + won(dInfo.max) + ' 대비 ' + dInfo.pct + '% 낮음 (' + (state.shipInc ? '배송료 포함 기준' : '공급가 기준') + ')">-' + won(dInfo.diff) + ' 저렴</span>'
+      : '';
     var priceHtml = (pi.value === null)
       ? '<div class="ir-price"><em>최저가</em><span class="ir-priceline"><b class="ir-none">—</b></span></div>'
       : '<div class="ir-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em>' +
-        '<span class="ir-priceline"><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span></div>';
+        '<span class="ir-priceline"><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span>' + diffHtml + '</div>';
 
     /* 대표 견적의 배송 요약 — OFF: '+ 택배비 N원' / '무료배송' / '택배비 별도'
        ON: '+ 택배비 N원 포함' / '무료배송 · 포함' / '택배비 별도 (미포함)' */
@@ -7123,6 +7209,10 @@
     var priceTitle = state.shipInc
       ? '배송료 포함 기준 · 택배비까지 더한 개당 최종가 ((공급가×수량+택배비)÷수량, 반올림)'
       : '택배비를 뺀 공급가 기준 · 택배비는 바로 아래에 따로 표시';
+    var dInfo = diffInfoOf(item);
+    var diffHtml = dInfo
+      ? '<span class="cc-diff" title="타 공급사 대비 ' + BY(dInfo.diff) + '원 저렴 · 최고 ' + won(dInfo.max) + ' 대비 ' + dInfo.pct + '% 낮음 (' + (state.shipInc ? '배송료 포함 기준' : '공급가 기준') + ')">-' + won(dInfo.diff) + ' 저렴</span>'
+      : '';
     var priceHtml = (pi.value === null)
       ? '<span class="cc-price"><em>최저가</em><b class="cc-none">—</b></span>'
       : '<span class="cc-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span>';
@@ -7167,6 +7257,7 @@
       (dealQ && dealNote ? '<div><span class="cc-deal">' + esc(dealNote) + '</span></div>' : '') +
       '<div class="cc-foot">' +
         priceHtml +
+        diffHtml +
         '<span class="cc-sup">' + esc(supTxt) +
           (qs.length ? ' · <span class="lead d' + lead + '">' + leadText(lead) + '</span>' : '') +
         '</span>' +
@@ -7230,9 +7321,51 @@
     renderBuyer();
   }
 
+  /* 상단 히어로 실시간 숫자 — 전부 실제 공개 DB 계산 (배송료 포함 토글 반영) */
+  function paintHero(){
+    var supSeen = {}, supN = 0;
+    state.quotes.forEach(function(q){
+      var k = makerKeyOf(q);
+      if(k && !supSeen[k]){ supSeen[k] = 1; supN++; }
+    });
+    var byItem = {};
+    state.quotes.forEach(function(q){ (byItem[q.itemId] = byItem[q.itemId] || []).push(q); });
+    var minP = null, freeN = 0;
+    state.items.forEach(function(it){
+      var qs = byItem[it.id];
+      if(!qs || !qs.length) return;
+      var qty = itemQty(it), free = false;
+      qs.forEach(function(q){
+        var v = state.shipInc ? perUnitInclOf(q, qty) : listPriceOf(q);
+        if(v !== null){
+          if(state.shipInc) v = Math.round(v);
+          if(minP === null || v < minP) minP = v;
+        }
+        if(listShipOf(q, qty).kind === 'free') free = true;
+      });
+      if(free) freeN++;
+    });
+    var elSup = document.getElementById('heroSup'); if(elSup) elSup.textContent = BY(supN);
+    var elMin = document.getElementById('heroMin'); if(elMin) elMin.textContent = (minP === null) ? '—' : BY(minP);
+    var elFree = document.getElementById('heroFree'); if(elFree) elFree.textContent = BY(freeN);
+  }
+  /* 💰 1,000원 이하 칩 건수 (지금 가격 기준 · 배송료 포함 토글 반영) */
+  function paintCheapChip(){
+    var btn = document.getElementById('cheapChip'), nEl = document.getElementById('cheapN');
+    var n = 0;
+    state.items.forEach(function(it){
+      if(!quotesFor(it.id).length) return;
+      if(isCheapItem(it)) n++;
+    });
+    if(nEl) nEl.textContent = BY(n);
+    if(btn) btn.setAttribute('aria-pressed', String(!!state.cheap));
+  }
+
   function renderBuyer(){
     paintCatChips();
     paintDealStrip();
+    paintHero();
+    paintCheapChip();
     var list = document.getElementById('list');
     list.className = (state.viewMode === 'card') ? 'as-card' : 'as-list';
     paintViewToggle();
@@ -7349,9 +7482,17 @@
     var moq = Math.max(1, q.moq || 1);
     var expK = expKey(q);
 
+    var ji = jejuInfo(q);
     var badges = '';
     if(isLow) badges += '<span class="badge">최저가</span>';
+    /* 실제 차액 배지 — 2곳 이상 비교 가능하고 비싼 견적이 있을 때만 (지금 가격 기준) */
+    if(isLow && ctx.multi && ctx.maxVal - ctx.bestVal >= 1){
+      var dAmt = ctx.maxVal - ctx.bestVal;
+      var dPct = Math.round(dAmt / ctx.maxVal * 100);
+      badges += '<span class="diffb" title="최고가 ' + won(ctx.maxVal) + ' 대비 ' + dPct + '% 낮음 (' + (state.shipInc ? '배송료 포함 기준' : '공급가 기준') + ')">타 공급사 대비 -' + won(dAmt) + '</span>';
+    }
     badges += dealBadge(q) + srcBadge(q) + (expK === 'clear' ? '' : expChip(q)) + dpBadge(q);
+    if(ji.kind === 'blocked') badges += '<span class="chip jeju-no" title="이 공급사는 제주·도서산간 배송이 불가합니다">제주 불가</span>';
     /* 사입을 잠시 닫은 단일 모드에서는 '박스 단위 N개부터'를 주문 조건이 아니라 물류 조건으로만 보여 준다 */
     if(below && moq > 1) badges += '<span class="chip warn">박스 단위 ' + moq + esc(unit) + '부터</span>';
 
@@ -7403,15 +7544,15 @@
     var detail = '';
     if(b.ok){
       var extras = [];
-      if(b.jejuFee) extras.push('제주 추가운임 ' + won(b.jejuFee));
-      if(q.jejuUnknown) extras.push('제주 추가운임 미확인');
       if(si.kind === 'unknown') extras.push('택배비는 거래 연결 시 확인');
       if(extras.length) detail += '<div class="qc-row">' + extras.join(' · ') + '</div>';
       if(b.hasTier && si.kind !== 'unknown') detail += '<div class="qc-row">개수별 택배비 · ' + esc(tierRangesHuman({tiers:buyTiersOf(q)})) + '</div>';
     }else if(c.ok){
       detail += '<div class="qc-row">이 공급사는 직배송(위탁) 위탁가만 있습니다.' + (cs.kind === 'unknown' ? ' 택배비는 거래 연결 시 확인.' : '') + '</div>';
-      if(!q.jejuUnknown && q.jeju) detail += '<div class="qc-row">제주·도서산간 추가운임 +' + won(q.jeju) + '</div>';
     }
+    /* 제주·도서산간 — 확정된 금액·무료만 표시 (미확인은 숨김 · 비교 창 하단 '거래 시 협의' 안내로 대체) */
+    if(ji.kind === 'amount') detail += '<div class="qc-row qc-jeju">제주·도서산간 추가운임 <b>+' + won(ji.fee) + '</b></div>';
+    else if(ji.kind === 'free') detail += '<div class="qc-row qc-jeju">제주·도서산간 추가운임 <b>무료</b></div>';
     if(c.ok && (q.tiers || []).length && consignTiersOf(q).length){
       detail += '<div class="qc-row">개수별 택배비 구간 · ' + esc(tierRangesHuman(q)) + '</div>';
     }
@@ -7455,14 +7596,16 @@
       return '<div class="qempty">' + why + '</div>';
     }
 
-    var bestId = null, bestPer = Infinity, eligible = 0;
+    var bestId = null, bestPer = Infinity, maxPer = -Infinity, eligible = 0;
     vis.forEach(function(q){
       var v = valFor(q, qty);
       if(v === null) return;
+      if(state.shipInc) v = Math.round(v);
       eligible++;
       if(v < bestPer){ bestPer = v; bestId = q.id; }
+      if(v > maxPer) maxPer = v;
     });
-    var ctx = {multi: eligible > 1, bestId: bestId};
+    var ctx = {multi: eligible > 1, bestId: bestId, bestVal: bestPer, maxVal: maxPer};
     var order = sortQuotes(vis, qty);
     var html = '';
     if(vis.length < full.length){
@@ -7526,7 +7669,8 @@
     '</div>';
 
     document.getElementById('compareBody').innerHTML =
-      head + ctrl + qtyBar + '<div class="cmp-grid" id="cmpQuotes">' + compareQuotesHTML(item) + '</div>';
+      head + ctrl + qtyBar + '<div class="cmp-grid" id="cmpQuotes">' + compareQuotesHTML(item) + '</div>' +
+      '<div class="cmp-jejunote">제주·도서산간 추가운임은 거래 시 협의</div>';
   }
 
   /* ───────── 관리 뷰 ───────── */
@@ -7560,9 +7704,11 @@
         else if(e.key === 'unknown') tags += '<span class="chip">소비기한 미확인</span>';
         if(q.mine) tags += '<span class="chip">직접 등록</span>';
         tags += dpBadge(q);
-        if(q.jejuUnknown) tags += '<span class="chip warn">제주 추가운임 미확인</span>';
+        var jiA = jejuInfo(q);
+        if(jiA.kind === 'blocked') tags += '<span class="chip jeju-no">제주 불가</span>';
+        else if(jiA.kind === 'amount') tags += '<span class="chip">제주 +' + won(jiA.fee) + '</span>';
         var buyTxt = q.unit
-          ? '사입 <u>' + won(q.unit) + '</u> · 최소 ' + (q.moq||1) + '개 · 제주 +' + BY(q.jeju||0) + '원' + (buyShipOf(q) ? ' · 운임 ' + esc(buyShipOf(q)) : '')
+          ? '사입 <u>' + won(q.unit) + '</u> · 최소 ' + (q.moq||1) + '개' + (jiA.kind === 'amount' ? ' · 제주 +' + won(jiA.fee) : (jiA.kind === 'blocked' ? ' · 제주 불가' : '')) + (buyShipOf(q) ? ' · 운임 ' + esc(buyShipOf(q)) : '')
           : '사입 조건 없음';
         var conTxt = q.cUnit
           ? '위탁 <u>' + won(q.cUnit) + '</u> · ' + (q.cShip === 'sep' ? '택배 ' + won(q.cFee||0) + ' 별도' : '택배 포함')
@@ -7888,6 +8034,12 @@
     }
     if(mode === 'buy' && c.ok && ENABLE_BULK_BUY) lines += '<div class="snote">참고 · 1개 직배송(위탁) 도착가는 ' + won(c.per) + '</div>';
     if(mode === 'consign' && b.ok) lines += '<div class="snote">참고 · ' + qty + esc(unit) + ' 기준 개당 최종가는 ' + won(Math.round(b.per)) + '</div>';
+    /* 제주·도서산간 — 확정된 값만 표시, 미확인은 '거래 시 협의' 한 줄 */
+    var jiS = jejuInfo(q);
+    if(jiS.kind === 'blocked') lines += '<div class="sline"><span>제주·도서산간</span><span>배송 불가</span></div>';
+    else if(jiS.kind === 'amount') lines += '<div class="sline"><span>제주·도서산간 추가운임</span><span class="mono">+' + won(jiS.fee) + '</span></div>';
+    else if(jiS.kind === 'free') lines += '<div class="sline"><span>제주·도서산간 추가운임</span><span>무료</span></div>';
+    else lines += '<div class="snote">제주·도서산간 추가운임은 거래 시 협의</div>';
 
     /* 결제 방식 선택 */
     lines += '<div class="sline"><span>결제 방식</span><span>' + esc(PAYS[payCode].label) + '</span></div>';
@@ -9783,6 +9935,13 @@
         if(state.fav && !filteredItems().length){
           toast('찜한 품목이 아직 없어요. 품목 이름 옆 ☆를 눌러 담아 보세요.');
         }
+        return;
+      }
+      var cheap = (e.target && e.target.closest) ? e.target.closest('[data-cheap]') : null;
+      if(cheap){
+        state.cheap = !state.cheap;
+        renderBuyer();
+        if(state.cheap && !filteredItems().length) toast('1,000원 이하 품목이 지금 조건에는 없어요.');
         return;
       }
       var dp = (e.target && e.target.closest) ? e.target.closest('[data-dp]') : null;
