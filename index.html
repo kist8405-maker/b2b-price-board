@@ -1679,16 +1679,16 @@
   .ir-diff{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;margin-top:3px;background:var(--deal-bg);border:1px solid var(--deal-line);color:var(--deal-ink);font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1.45}
 
   /* ── 목록 '더 보기' 버튼 (50개씩 렌더 · 리스트형·카드형 공통) ── */
-  #listMore{display:flex;justify-content:center;margin:14px 0 6px;padding:0 2px}
-  #listMoreBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;width:100%;max-width:440px;min-height:48px;padding:10px 18px;border:1.5px solid var(--emerald);border-radius:14px;background:var(--surface);color:var(--emerald-ink);font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(20,33,49,.04)}
-  #listMoreBtn:hover{background:var(--emerald-bg)}
-  #listMoreBtn:active{transform:none;background:var(--emerald-bg)}
-  #listMoreBtn:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
-  #listMoreBtn .lm-count{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
+  #listMore,#adminListMore{display:flex;justify-content:center;margin:14px 0 6px;padding:0 2px}
+  #listMoreBtn,#adminListMoreBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;width:100%;max-width:440px;min-height:48px;padding:10px 18px;border:1.5px solid var(--emerald);border-radius:14px;background:var(--surface);color:var(--emerald-ink);font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(20,33,49,.04)}
+  #listMoreBtn:hover,#adminListMoreBtn:hover{background:var(--emerald-bg)}
+  #listMoreBtn:active,#adminListMoreBtn:active{transform:none;background:var(--emerald-bg)}
+  #listMoreBtn:focus-visible,#adminListMoreBtn:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
+  #listMoreBtn .lm-count,#adminListMoreBtn .lm-count{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
   @media (max-width:560px){
-    #listMore{margin:12px 0 4px}
-    #listMoreBtn{min-height:50px;font-size:14px;padding:11px 14px}
-    #listMoreBtn .lm-count{font-size:11px}
+    #listMore,#adminListMore{margin:12px 0 4px}
+    #listMoreBtn,#adminListMoreBtn{min-height:50px;font-size:14px;padding:11px 14px}
+    #listMoreBtn .lm-count,#adminListMoreBtn .lm-count{font-size:11px}
   }
 
   /* ── 카드 보기 (기존 그리드를 밝은 카드 톤으로) ── */
@@ -2382,6 +2382,9 @@
       <button type="button" class="tchip" data-af="deal" aria-pressed="false">🔥 임박·특가만</button>
     </div>
     <div id="adminList"></div>
+    <div id="adminListMore" hidden>
+      <button type="button" id="adminListMoreBtn" aria-controls="adminList">더 보기 <span class="lm-count" id="adminListMoreCount"></span></button>
+    </div>
   </section>
 </main>
 
@@ -5705,13 +5708,18 @@
     };
   }
 
-  /* PostgREST 는 요청당 최대 1000행만 돌려준다 → 1000행 단위로 나눠 끝까지 받는다 (품목·견적이 1000건을 넘어도 전부 표시) */
+  /* PostgREST 는 요청당 최대 1000행만 돌려준다 → 1000행 단위로 나눠 끝까지 받는다 (품목·견적이 1000건을 넘어도 전부 표시)
+     · 페이지 경계가 흔들리지 않게 orderCol 로 결정적 정렬을 준다. 중복값이 있을 수 있는 정렬(created_at 등)은 id 를 2차 정렬로 붙인다.
+     · ascending 을 false 로 주면 내림차순(최신순)으로 받는다. */
   var DB_PAGE = 1000;
-  function fetchAllRows(table, cols, orderCol){
+  function fetchAllRows(table, cols, orderCol, ascending){
     var out = [];
     function step(from){
       var b = DB.client.from(table).select(cols).range(from, from + DB_PAGE - 1);
-      if(orderCol) b = b.order(orderCol, {ascending:true});
+      if(orderCol){
+        b = b.order(orderCol, {ascending: ascending !== false});
+        if(orderCol !== 'id') b = b.order('id', {ascending:true});
+      }
       return b.then(function(res){
         if(res.error) return {error: res.error};
         var rows = res.data || [];
@@ -5731,9 +5739,10 @@
       fetchAllRows('reviews_public', 'id, quote_id, supplier_label, score, lead_days, cs_ok, text, buyer_label, created_at', 'created_at')
     ];
     if(dbIsManager()){
-      jobs.push(DB.client.from('quotes_admin').select('*'));
-      jobs.push(DB.client.from('orders').select('*').order('created_at', {ascending:false}));
-      jobs.push(DB.client.from('supplier_applications').select('*').order('created_at', {ascending:false}));
+      /* 2026-12-24: quotes_admin 도 1000행 단위 페이지로 끝까지 받는다 (이전엔 1000행에서 잘려 956품목/1,000견적만 보였음) */
+      jobs.push(fetchAllRows('quotes_admin', '*', 'id'));
+      jobs.push(fetchAllRows('orders', '*', 'created_at', false));
+      jobs.push(fetchAllRows('supplier_applications', '*', 'created_at', false));
     }
     /* 관리자 전용 — 직원(담당자) 목록·감사 로그 RPC (담당자에게는 호출·표시 모두 차단) */
     var teamIdx = -1, auditIdx = -1;
@@ -6763,7 +6772,7 @@
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
     dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', sortTouched:false,
-    visibleLimit:VIEW_PAGE_SIZE
+    visibleLimit:VIEW_PAGE_SIZE, adminLimit:0
   };
 
   /* ───────── 검색·견적 인덱스 캐시 (2026-12-23 성능 최적화) ─────────
@@ -9167,7 +9176,33 @@
   }
 
   /* ───────── 관리 뷰 ───────── */
-  function renderAdmin(){
+  /* 관리 화면 견적 목록 — 2,510품목 · 2,805견적(2026-12-24 기준)을 전부 들고 있으면서,
+     DOM 에는 앞의 ADMIN_PAGE_SIZE개 품목 카드만 그리고 나머지는 '더 보기'로 이어서 그린다. */
+  var ADMIN_PAGE_SIZE = 120;
+  var lastAdminTotal = 0;
+  function paintAdminListMore(shown, total){
+    var wrap = document.getElementById('adminListMore');
+    var btn = document.getElementById('adminListMoreBtn');
+    var cnt = document.getElementById('adminListMoreCount');
+    lastAdminTotal = total;
+    if(!wrap || !btn) return;
+    if(total <= shown){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    var remain = total - shown;
+    if(cnt){
+      cnt.textContent = '(' + BY(shown) + ' / ' + BY(total) + '개 품목 표시 중' +
+        (remain < ADMIN_PAGE_SIZE ? ' · 남은 ' + BY(remain) + '개' : '') + ')';
+    }
+    btn.setAttribute('aria-label', '더 보기 · 지금 ' + BY(shown) + '개 품목 표시 중 · 전체 ' + BY(total) + '개 품목 중 다음 ' + BY(Math.min(remain, ADMIN_PAGE_SIZE)) + '개 더 보기');
+  }
+  function showMoreAdminList(){
+    if(!lastAdminTotal) return;
+    var cur = state.adminLimit || ADMIN_PAGE_SIZE;
+    if(cur >= lastAdminTotal) return;
+    state.adminLimit = Math.min(cur + ADMIN_PAGE_SIZE, lastAdminTotal);
+    paintAdminList();
+  }
+  function paintAdminList(){
     var host = document.getElementById('adminList');
     var useAdmin = !!(dbIsManager() && DB.adminQuotes && DB.adminQuotes.length);
     /* 관리자: 승인된 견적 전체(공개 실단가 + 숨김 샘플)를 구분해 본다. 비관리자·로컬 모드에서는 공개 실단가만 */
@@ -9181,10 +9216,17 @@
       if(af === 'sample') return q.real !== true;
       return true;
     });
-    function qFor(id){ return qsrc.filter(function(q){ return q.itemId === id; }); }
-    var used = state.items.filter(function(it){ return qFor(it.id).length; });
-    var html = used.map(function(it){
-      var qs = qFor(it.id);
+    /* 품목별 견적 인덱스 — 2,805견적 × 2,510품목을 매번 filter 로 훑지 않도록 한 번에 묶는다 */
+    var byItem = {};
+    for(var qi = 0; qi < qsrc.length; qi++){
+      var qq = qsrc[qi];
+      (byItem[qq.itemId] || (byItem[qq.itemId] = [])).push(qq);
+    }
+    var used = state.items.filter(function(it){ return byItem[it.id] && byItem[it.id].length; });
+    var totalN = used.length;
+    var shownN = Math.min(state.adminLimit || ADMIN_PAGE_SIZE, totalN);
+    var html = used.slice(0, shownN).map(function(it){
+      var qs = byItem[it.id];
       var s = specOf(it);
       var rows = qs.map(function(q, i){
         var e = expOf(q);
@@ -9236,11 +9278,16 @@
       '</div>';
     }).join('');
     host.innerHTML = html || '<div class="empty">등록된 견적이 없습니다.</div>';
+    paintAdminListMore(shownN, totalN);
     document.getElementById('stAItems').textContent = used.length;
     document.getElementById('stAQuotes').textContent = allApr.length;
     document.getElementById('stAMine').textContent = allApr.filter(function(q){ return q.mine; }).length;
     var hidEl = document.getElementById('stAHidden');
     if(hidEl) hidEl.textContent = allApr.filter(function(q){ return q.real !== true; }).length;
+  }
+
+  function renderAdmin(){
+    paintAdminList();
     paintAdminOrders();
     paintAdminPending();
   }
@@ -12028,11 +12075,14 @@
       var b = e.target.closest('button[data-af]');
       if(!b) return;
       state.adminFilter = b.getAttribute('data-af');
+      state.adminLimit = 0;
       Array.prototype.forEach.call(afHost.querySelectorAll('button[data-af]'), function(x){
         x.setAttribute('aria-pressed', String(x === b));
       });
       renderAdmin();
     });
+    var alMoreBtn = document.getElementById('adminListMoreBtn');
+    if(alMoreBtn) alMoreBtn.addEventListener('click', showMoreAdminList);
 
     document.getElementById('adminList').addEventListener('click', function(e){
       var b = e.target.closest('[data-del]');
