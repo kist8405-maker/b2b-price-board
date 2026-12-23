@@ -9534,6 +9534,7 @@
     DB.client.rpc('admin_set_member_role', {p_email: em, p_role: role})
       .then(function(res){ if(res && res.error) throw res.error; return res ? res.data : null; })
       .then(function(){
+        if(btn) btn.disabled = false;
         teamMsgSet('ok', role === 'staff' ? ('담당자(staff)로 지정했습니다 · ' + em) : ('담당자 권한을 해제했습니다 · ' + em + ' (구매처로 변경)'));
         if(role === 'staff'){ var inp = document.getElementById('teamEmail'); if(inp) inp.value = ''; }
         dbSignal();
