@@ -1059,6 +1059,11 @@
   .top::after{display:none}
   .brandblock{flex:1;min-width:0}
   .lrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  /* 헤더 로고 = 첫 화면으로 (클릭 가능) */
+  a.lrow.brandhome{color:inherit;text-decoration:none;cursor:pointer;width:fit-content;max-width:100%;border-radius:8px;-webkit-tap-highlight-color:transparent}
+  a.lrow.brandhome .wm{transition:opacity .15s}
+  a.lrow.brandhome:hover .wm{opacity:.82}
+  a.lrow.brandhome:focus-visible{outline:2px solid #059669;outline-offset:3px}
   .wm{display:block;height:44px;width:auto;flex:none}
   .leng{flex:none;font-size:9px;font-weight:700;letter-spacing:.32em;color:#64748B;line-height:1;margin:1px -.32em 0 1px;white-space:nowrap}
   .lpill{display:inline-block;padding:2px 8px;border-radius:999px;background:#ECFDF5;border:1px solid #059669;color:#047857;font-size:10px;font-weight:800;letter-spacing:-.01em;line-height:1.35;white-space:nowrap}
@@ -1618,11 +1623,11 @@
   <div class="top-in">
     <div class="brandrow">
       <div class="brandblock">
-        <div class="lrow">
+        <a class="lrow brandhome" id="brandHome" href="./" aria-label="쌀수록 첫 화면으로 이동" title="첫 화면으로 (검색·필터 초기화)">
           <img class="wm" src="logo-wordmark.png" alt="쌀수록." width="800" height="253" decoding="async">
           <span class="leng" aria-hidden="true">SSALSUROK</span>
           <span class="lpill">B2B 도매</span>
-        </div>
+        </a>
         <div class="lsub"><span class="lline" aria-hidden="true"></span><span class="t2">B2B 식자재 최저가 비교 · 거래 연결 요청</span></div>
       </div>
       <div class="hd-actions">
@@ -10110,7 +10115,80 @@
     if(v === 'admin'){ try{ paintAdminOrders(); paintAdminPending(); paintAdminApplications(); }catch(e){} }
   }
 
+  /* ───────── 헤더 쌀수록 로고 클릭 → 첫 화면(단가 비교 · 기본 상태)으로 초기화 ───────── */
+  function resetToHome(){
+    /* 열린 시트·모달은 모두 닫는다 */
+    try{ closeCompare(); }catch(e){}
+    try{ closeCart(); }catch(e){}
+    try{ closeSheet(); }catch(e){}
+    try{ closeReview(); }catch(e){}
+    try{ closeAuth(); }catch(e){}
+    try{ closeMerge(); }catch(e){}
+    try{ closeDealModal(); }catch(e){}
+    try{ closeRoleSheet(); }catch(e){}
+
+    /* 첫 화면 기본 상태로 리셋 (검색·카테고리·빠른 칩·임박·특가·정렬·배송료 포함 등) */
+    state.search = '';
+    state.cat = '전체';
+    state.exp = '전체';
+    state.temp = '전체';
+    state.pay = '전체';
+    state.trust = 'all';
+    state.dp = 'all';
+    state.fav = false;
+    state.cheap = false;
+    state.shipInc = false;
+    state.sort = 'price';
+    state.sortTouched = false;
+    state.pm = 'buy';
+
+    var qEl = document.getElementById('q');
+    if(qEl) qEl.value = '';
+    var shipEl = document.getElementById('shipInc');
+    if(shipEl) shipEl.checked = false;
+    var shipWrap = document.getElementById('shipIncWrap');
+    if(shipWrap && shipWrap.classList) shipWrap.classList.remove('on');
+
+    document.querySelectorAll('#catFilter button').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === '전체'));
+    });
+    document.querySelectorAll('#quickFilter button').forEach(function(x){
+      x.setAttribute('aria-pressed', 'false');
+    });
+    [['expFilter', 'data-exp', '전체'], ['tempFilter', 'data-temp', '전체'], ['payFilter', 'data-pf', '전체'], ['trustFilter', 'data-tf', 'all']].forEach(function(spec){
+      document.querySelectorAll('#' + spec[0] + ' button').forEach(function(x){
+        x.setAttribute('aria-pressed', String(x.getAttribute(spec[1]) === spec[2]));
+      });
+    });
+    var mf = document.getElementById('moreFilters');
+    if(mf) mf.hidden = true;
+    var ft = document.getElementById('filterToggle');
+    if(ft) ft.setAttribute('aria-expanded', 'false');
+    paintSortButtons();
+    paintPmButtons();
+
+    /* 구매처 '단가 비교' 화면으로 복귀 후 다시 그리기 */
+    if(state.view !== 'buyer') setView('buyer');
+    renderBuyer();
+    paintDealModeBtn();
+
+    /* 주소에 붙은 쿼리·해시(?admin=1 · ?role= · #…) 정리 */
+    try{
+      if(location.search || location.hash) history.replaceState(null, '', location.pathname);
+    }catch(e){}
+
+    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0, 0); }
+  }
+  function onBrandHomeClick(e){
+    /* 새 탭·새 창 열기(수정키·휠 클릭)는 브라우저 기본 동작에 맡긴다 */
+    if(e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button != null && e.button !== 0))) return;
+    if(e) e.preventDefault();
+    resetToHome();
+  }
+
   function bind(){
+    var brandHomeEl = document.getElementById('brandHome');
+    if(brandHomeEl) brandHomeEl.addEventListener('click', onBrandHomeClick);
     document.getElementById('modes').addEventListener('click', function(e){
       /* 2번 임박·특가 바로가기: 구매처 화면의 상단 🔥 임박·특가 배너(준비 중이면 안내)로 스크롤 */
       if(e.target.closest('#tabDeal')){ goDealFromModes(); return; }

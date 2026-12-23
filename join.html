@@ -40,6 +40,11 @@
   .lpill{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.55);color:#A7F3D0;font-size:10px;font-weight:800;line-height:1.4}
   .hd a{color:#CBD5E1;text-decoration:none;font-size:11.5px;font-weight:700;margin-left:auto;white-space:nowrap}
   .hd a:hover{color:#fff}
+  /* 헤더 로고 = 쌀수록 첫 화면으로 */
+  .hd a.brandhome{display:inline-flex;align-items:center;gap:10px;margin-left:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hd a.brandhome .wm{transition:opacity .15s}
+  .hd a.brandhome:hover .wm{opacity:.82}
+  .hd a.brandhome:focus-visible{outline:2px solid #34D399;outline-offset:3px;border-radius:6px}
   /* hero */
   .hero{margin-top:14px;background:linear-gradient(160deg,#fff,#F1F7FB);border:1px solid var(--line);border-radius:16px;padding:16px 15px}
   .hero h1{margin:0;font-size:19px;line-height:1.32;letter-spacing:-.03em}
@@ -182,9 +187,11 @@
 <body>
 <header>
   <div class="hd">
-    <img class="wm" src="/logo-wordmark-reversed.png" alt="쌀수록." width="800" height="253" decoding="async">
-    <span class="leng" aria-hidden="true">SSALSUROK</span>
-    <span class="lpill">무료 입점</span>
+    <a class="brandhome" href="https://ssalsurok.com/" aria-label="쌀수록 첫 화면으로 이동" title="쌀수록 첫 화면으로">
+      <img class="wm" src="/logo-wordmark-reversed.png" alt="쌀수록." width="800" height="253" decoding="async">
+      <span class="leng" aria-hidden="true">SSALSUROK</span>
+      <span class="lpill">무료 입점</span>
+    </a>
     <a href="https://ssalsurok.com/">단가판 보기 →</a>
   </div>
 </header>
