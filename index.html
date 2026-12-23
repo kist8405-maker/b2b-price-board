@@ -9505,7 +9505,12 @@
       return;
     }
     ah.innerHTML = logs.map(function(l){
-      var when = String(l.created_at || '').replace('T', ' ').slice(0, 16);
+      var when = '';
+      if(l.created_at){
+        var d = new Date(l.created_at);
+        if(!isNaN(d.getTime())) when = d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      }
+      if(!when) when = String(l.created_at || '').replace('T', ' ').slice(0, 16);
       var act = AUDIT_ACT[l.action] || l.action || '';
       return '<div class="tm-log">' +
         '<span class="tm-when">' + esc(when) + '</span>' +
