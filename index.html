@@ -1379,6 +1379,8 @@
   .foot-wm img{display:block;height:22px;width:auto;margin:0 auto}
   .site-foot a{color:var(--emerald-ink);font-weight:800;text-decoration:none;border-bottom:1px solid var(--emerald);word-break:break-all}
   .site-foot a:hover{opacity:.8}
+  .auth-privacy{margin:8px 0 0;text-align:center;font-size:11px;color:var(--ink3);line-height:1.6}
+  .auth-privacy a{color:var(--emerald-ink);font-weight:800;text-decoration:none;border-bottom:1px solid var(--emerald)}
   body.has-cart .site-foot{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   /* ═════════ 2026-12-22 🎨 마영(masterc.kr) 스타일 밝은 리스트형 개편 ═════════
      · 따뜻한 오프화이트 배경(#F6F5F1) + 화이트 패널 + 얇은 테두리(#E7E5E0) + 딥 네이비/차콜 텍스트
@@ -2182,7 +2184,7 @@
 <footer class="site-foot" aria-label="쌀수록 문의">
   <picture class="foot-wm"><source srcset="logo-wordmark-reversed.png" media="(prefers-color-scheme:dark)"><img src="logo-wordmark.png" alt="쌀수록." width="800" height="253" loading="lazy"></picture>
   <b>쌀수록.</b> — 가격의 마침표 · B2B 식자재 단가 비교<br>
-  문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a>
+  문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a> · <a href="/privacy/">개인정보처리방침</a>
 </footer>
 
 <div class="cartbar" id="cartBar" hidden>
@@ -2316,6 +2318,7 @@
     <h3 id="authTitle">회원가입 · 로그인</h3>
     <p class="shint" id="authLead">구매처는 거래 연결 요청·구매평을, 납품처는 견적 등록을 DB에 올릴 수 있어요.</p>
     <div id="authBody"></div>
+    <p class="auth-privacy">수집·이용 정보는 <a href="/privacy/">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
     <button type="button" class="btn-ghost" data-aclose="1">닫기</button>
   </div>
 </div>
