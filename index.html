@@ -994,6 +994,11 @@
   .acct-btn[data-on="1"]{background:var(--emerald-bg);border-color:var(--emerald);color:var(--emerald-ink)}
   .acct-btn:active{transform:scale(.98)}
   .orderbox{margin-top:12px;border-top:1px solid var(--line2);padding-top:11px}
+  /* 비회원 거래 연결 요청 게이트 — 안내 한 줄 + 무료 가입/로그인 버튼 */
+  .mgate{padding:2px 0 2px}
+  .mg-note{margin:0 0 9px;padding:10px 12px;border:1px solid #bfe6d6;background:var(--emerald-bg);color:var(--emerald-ink);border-radius:10px;font-size:12px;font-weight:700;line-height:1.5}
+  .mg-btn{width:100%;min-height:46px;font-size:14px;font-weight:800}
+  a.btn-ghost[data-locked="1"],button[data-locked="1"]{opacity:.72}
   .orderbox .rf-title{font-size:11.5px;font-weight:800;margin-bottom:8px}
   .orderbox .rf-title span{font-weight:600;color:var(--ink3);font-size:10.5px;margin-left:4px}
   .orderbox input[type=text],.orderbox input[type=tel],.orderbox input[type=email],.orderbox select{width:100%}
@@ -2185,18 +2190,24 @@
     <h3>🛒 장바구니 · 합산 견적서</h3>
     <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. 아래 <b>카톡 발주서(거래 연결) 복사</b>를 누르면 품목·규격·수량·단가·배송비·공급사 결제조건·총액이 문자로 정리돼요.<br><b>중개수수료 0원 · 공급사 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
     <div id="cartBody"></div>
-    <button type="button" class="btn-primary" id="cartCopy">📋 카톡 발주서(거래 연결) 복사</button>
+    <button type="button" class="btn-primary" id="cartCopy" data-locked="1">🔒 로그인 후 발주서 복사</button>
     <textarea class="cart-text" id="cartText" hidden readonly aria-label="카톡 발주서 내용"></textarea>
-    <a class="btn-ghost" id="cartMail" href="mailto:ssalsurok@gmail.com">✉️ 메일로 보내기 (ssalsurok@gmail.com)</a>
+    <a class="btn-ghost" id="cartMail" data-locked="1" role="button" tabindex="0">🔒 로그인 후 메일로 보내기</a>
     <p class="direct-note">※ 거래 연결 후 결제·세금계산서는 공급사와 직접 진행 (수수료 0원)</p>
     <div class="msg" id="cartMsg"></div>
     <div class="orderbox" id="cartOrderBox">
       <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
-      <div class="rf-row"><input type="text" id="ordAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
-      <div class="rf-row"><input type="tel" id="ordPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
-      <div class="direct-note"><b>공급사별 결제조건 확인 후 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다. (중개수수료 0원)</div>
-      <div class="rf-row"><input type="text" id="ordMemo" placeholder="요청사항 (선택 · 예: 12/20 오전 출고 희망)"></div>
-      <button type="button" class="btn-primary" id="cartOrderBtn">📨 직접 거래 연결 요청하기</button>
+      <div class="mgate" id="cartOrderGate" hidden>
+        <div class="mg-note">회원가입(무료 · 10초) 후 거래 연결 요청·발주서 복사를 이용할 수 있어요.</div>
+        <button type="button" class="btn-primary mg-btn" data-mg-open="1">무료 가입 / 로그인하고 연결 요청</button>
+      </div>
+      <div id="cartOrderFields">
+        <div class="rf-row"><input type="text" id="ordAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
+        <div class="rf-row"><input type="tel" id="ordPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
+        <div class="direct-note"><b>공급사별 결제조건 확인 후 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다. (중개수수료 0원)</div>
+        <div class="rf-row"><input type="text" id="ordMemo" placeholder="요청사항 (선택 · 예: 12/20 오전 출고 희망)"></div>
+        <button type="button" class="btn-primary" id="cartOrderBtn">📨 직접 거래 연결 요청하기</button>
+      </div>
       <div class="msg" id="cartOrderMsg"></div>
     </div>
     <p class="sheet-contact">문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a></p>
@@ -2211,20 +2222,26 @@
   <div class="sheet">
     <div class="grab"></div>
     <h3>직접 거래 연결 요청 <span class="h3sub">(중개수수료 0원 · 공급사 직입금)</span></h3>
-    <p class="shint"><b>결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.</b> 쌀수록은 거래 연결(중개수수료 0원)만 도와드려요 — 요청을 보내시면 담당자가 재고·출고일 확인 후 바로 연락드려요.<br><b>로그인하면 바로 접수</b> · 비회원은 <b>📋 발주서 복사</b> 후 <b>ssalsurok@gmail.com</b>으로 보내주세요.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
+    <p class="shint"><b>결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.</b> 쌀수록은 거래 연결(중개수수료 0원)만 도와드려요 — 요청을 보내시면 담당자가 재고·출고일 확인 후 바로 연락드려요.<br><b>거래 연결 요청·발주서 복사·메일 보내기는 무료 회원가입(로그인) 후</b> 이용할 수 있어요. 가격 비교·검색·장바구니 담기는 로그인 없이도 그대로 이용할 수 있습니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
     <div id="sheetBody"></div>
-    <button type="button" class="btn-primary" id="sheetCopy">📋 발주서 복사 (비회원도 접수 가능)</button>
-    <a class="btn-ghost" id="sheetMail" href="mailto:ssalsurok@gmail.com">✉️ 메일로 보내기 (ssalsurok@gmail.com)</a>
+    <button type="button" class="btn-primary" id="sheetCopy" data-locked="1">🔒 로그인 후 발주서 복사</button>
+    <a class="btn-ghost" id="sheetMail" data-locked="1" role="button" tabindex="0">🔒 로그인 후 메일로 보내기</a>
     <p class="direct-note">※ 거래 연결 후 결제·세금계산서는 공급사와 직접 진행 (수수료 0원)</p>
     <textarea class="cart-text" id="sheetText" hidden readonly aria-label="발주서 내용"></textarea>
     <div class="msg" id="sheetCopyMsg"></div>
     <div class="orderbox" id="sheetOrderBox">
       <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
-      <div class="rf-row"><input type="text" id="sOrdCompany" placeholder="구매처 상호 (선택 · 예: ○○식당)"></div>
-      <div class="rf-row"><input type="text" id="sOrdAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
-      <div class="rf-row"><input type="tel" id="sOrdPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
-      <div class="rf-row"><input type="text" id="sOrdMemo" placeholder="요청사항 (선택)"></div>
-      <button type="button" class="btn-primary" id="sheetOrderBtn">📨 직접 거래 연결 요청하기</button>
+      <div class="mgate" id="sheetOrderGate" hidden>
+        <div class="mg-note">회원가입(무료 · 10초) 후 거래 연결 요청·발주서 복사를 이용할 수 있어요.</div>
+        <button type="button" class="btn-primary mg-btn" data-mg-open="1">무료 가입 / 로그인하고 연결 요청</button>
+      </div>
+      <div id="sheetOrderFields">
+        <div class="rf-row"><input type="text" id="sOrdCompany" placeholder="구매처 상호 (선택 · 예: ○○식당)"></div>
+        <div class="rf-row"><input type="text" id="sOrdAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
+        <div class="rf-row"><input type="tel" id="sOrdPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
+        <div class="rf-row"><input type="text" id="sOrdMemo" placeholder="요청사항 (선택)"></div>
+        <button type="button" class="btn-primary" id="sheetOrderBtn">📨 직접 거래 연결 요청하기</button>
+      </div>
       <div class="msg" id="sheetOrderMsg"></div>
     </div>
     <p class="sheet-contact">문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a></p>
@@ -5415,6 +5432,7 @@
       paintAdminPending();
       paintAdminApplications();
       paintAuthBtn();
+      paintMemberUI();
       if(cmpCtx) paintCompare();
       return true;
     }).catch(function(e){ DB.initError = String(e && e.message || e); return false; });
@@ -5452,6 +5470,45 @@
     document.getElementById('authWrap').hidden = false;
   }
   function closeAuth(){ document.getElementById('authWrap').hidden = true; }
+
+  /* ── 비회원 구매/거래 연결 차단 — 가격 열람·검색·비교·장바구니 담기는 자유, 거래 연결 요청·발주서 복사·메일 보내기만 회원 전용 ── */
+  var MEMBER_GATE_MSG = '회원가입(무료 · 10초) 후 거래 연결 요청·발주서 복사를 이용할 수 있어요.';
+  function isMember(){ return !!(DB.user); }
+  /* 비회원이면 안내 토스트 + 무료 가입/로그인 모달을 연다 (고른 품목·장바구니·수량은 그대로 유지) */
+  function gateMember(){
+    if(DB.user) return true;
+    toast(MEMBER_GATE_MSG);
+    openAuth('signup');
+    return false;
+  }
+  /* 로그인 상태에 따라 요청 폼/잠긴 버튼·메일 링크 표시를 맞춘다 */
+  function paintMemberUI(){
+    var on = !!DB.user;
+    [['cartOrderFields','cartOrderGate'], ['sheetOrderFields','sheetOrderGate']].forEach(function(ids){
+      var f = document.getElementById(ids[0]), g = document.getElementById(ids[1]);
+      if(f) f.hidden = !on;
+      if(g) g.hidden = on;
+    });
+    var cc = document.getElementById('cartCopy'), sc = document.getElementById('sheetCopy');
+    if(cc){ cc.textContent = on ? '📋 카톡 발주서(거래 연결) 복사' : '🔒 로그인 후 발주서 복사'; cc.setAttribute('data-locked', on ? '0' : '1'); }
+    if(sc){ sc.textContent = on ? '📋 발주서 복사' : '🔒 로그인 후 발주서 복사'; sc.setAttribute('data-locked', on ? '0' : '1'); }
+    var cm = document.getElementById('cartMail'), sm = document.getElementById('sheetMail');
+    [cm, sm].forEach(function(a){
+      if(!a) return;
+      if(on){
+        a.textContent = '✉️ 메일로 보내기 (ssalsurok@gmail.com)';
+        a.removeAttribute('data-locked');
+        a.removeAttribute('role'); a.removeAttribute('tabindex');
+        a.setAttribute('href', 'mailto:' + MAIL_TO);
+      }else{
+        a.textContent = '🔒 로그인 후 메일로 보내기';
+        a.setAttribute('data-locked', '1');
+        a.setAttribute('role', 'button'); a.setAttribute('tabindex', '0');
+        a.removeAttribute('href');
+      }
+    });
+    if(on){ refreshCartMail(); refreshSheetMail(); }
+  }
   function paintAuthBtn(){
     var tx = document.getElementById('acctTx'), ic = document.getElementById('acctIc'), b = document.getElementById('acctBtn');
     if(!tx) return;
@@ -5469,6 +5526,7 @@
       ic.textContent = '👤';
       if(b) b.setAttribute('data-on', '0');
     }
+    paintMemberUI();
   }
   function paintAuthSheet(){
     var host = document.getElementById('authBody');
@@ -5476,7 +5534,7 @@
     var lead = document.getElementById('authLead');
     if(!supaConfigured() || !window.supabase){
       if(lead) lead.textContent = '지금은 오프라인 모드입니다.';
-      host.innerHTML = '<div class="au-prof">이 기기에서는 로그인·거래 연결 요청 접수가 꺼져 있어요(오프라인 빌드 또는 Pickle 미니앱).<br>단가 비교·장바구니·카톡 발주서는 그대로 쓸 수 있고, 공개 사이트(GitHub Pages)에서는 회원가입 후 거래 연결 요청이 접수됩니다.</div>';
+      host.innerHTML = '<div class="au-prof">이 기기에서는 로그인·거래 연결 요청 접수가 꺼져 있어요(오프라인 빌드 또는 Pickle 미니앱).<br>가격 비교·검색·장바구니 담기는 그대로 쓸 수 있고, 공개 사이트(GitHub Pages)에서는 무료 회원가입 후 거래 연결 요청·발주서 복사를 이용할 수 있습니다.</div>';
       return;
     }
     if(DB.user){
@@ -5498,8 +5556,8 @@
       '<button type="button" data-act="tab" data-mode="login" aria-selected="' + (authMode !== 'signup') + '">로그인</button>' +
       '<button type="button" data-act="tab" data-mode="signup" aria-selected="' + (authMode === 'signup') + '">회원가입</button>' +
       '</div>';
-    /* 2026-12-22: 로그인 창 상단에 접수 방법 안내 — 비회원은 발주서 복사·메일로 바로 접수 가능 */
-    var note = '<div class="au-note">로그인하면 바로 접수 · 비회원은 위 발주서 복사 후 ssalsurok@gmail.com으로 보내주세요</div>';
+    /* 로그인 창 상단 안내 — 거래 연결 요청·발주서 복사·메일 보내기는 무료 회원 전용 (가격 열람·비교·장바구니 담기는 비회원 자유) */
+    var note = '<div class="au-note">회원가입(무료 · 10초) 후 거래 연결 요청·발주서 복사를 이용할 수 있어요.<br>가격 비교·검색·장바구니 담기는 로그인 없이도 그대로 이용할 수 있어요.</div>';
     var form;
     if(authMode === 'signup'){
       form = '<div class="au-field"><label for="suRole">회원 유형</label><select id="suRole">' +
@@ -5563,8 +5621,8 @@
   function submitCartOrder(){
     var msg = document.getElementById('cartOrderMsg');
     function fail(t){ msg.className = 'msg err'; msg.textContent = t; }
-    if(!dbOn() || !DB.client){ fail('지금은 오프라인 모드예요. DB 연결 후 거래 연결 요청이 접수됩니다. 카톡 발주서 복사를 이용해 주세요.'); return; }
-    if(!DB.user){ fail('거래 연결 요청은 로그인 후 가능해요. 로그인 창을 열어 드릴게요.'); openAuth('login'); return; }
+    if(!dbOn() || !DB.client){ fail('지금은 오프라인 모드예요. DB 연결 후 거래 연결 요청이 접수됩니다.'); return; }
+    if(!DB.user){ fail(MEMBER_GATE_MSG); gateMember(); return; }
     if(!DB.profile){ fail('프로필을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
     var lines = cartLines();
     if(!lines.length){ fail('담은 견적이 없습니다.'); return; }
@@ -5600,8 +5658,8 @@
   function submitSheetOrder(){
     var msg = document.getElementById('sheetOrderMsg');
     function fail(t){ msg.className = 'msg err'; msg.textContent = t; }
-    if(!dbOn() || !DB.client){ fail('지금은 오프라인 모드예요. DB 연결 후 거래 연결 요청이 접수됩니다. 카톡 발주서 복사를 이용해 주세요.'); return; }
-    if(!DB.user){ fail('거래 연결 요청은 로그인 후 가능해요. 로그인 창을 열어 드릴게요.'); openAuth('login'); return; }
+    if(!dbOn() || !DB.client){ fail('지금은 오프라인 모드예요. DB 연결 후 거래 연결 요청이 접수됩니다.'); return; }
+    if(!DB.user){ fail(MEMBER_GATE_MSG); gateMember(); return; }
     if(!DB.profile){ fail('프로필을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
     if(!sheetCtx) return;
     var item = state.items.filter(function(i){ return i.id === sheetCtx.itemId; })[0];
@@ -6979,6 +7037,7 @@
   function refreshSheetMail(){
     var a = document.getElementById('sheetMail');
     if(!a) return;
+    if(!DB.user){ a.removeAttribute('href'); return; }   /* 비회원은 메일 링크 잠금 (클릭 시 가입/로그인 모달) */
     var text = sheetOrderText();
     var item = sheetCtx ? state.items.filter(function(i){ return i.id === sheetCtx.itemId; })[0] : null;
     a.href = text ? mailtoHref('쌀수록 거래 연결 요청' + (item ? ' — ' + dispName(item) : ''), text) : ('mailto:' + MAIL_TO);
@@ -6991,12 +7050,14 @@
   function refreshCartMail(){
     var a = document.getElementById('cartMail');
     if(!a) return;
+    if(!DB.user){ a.removeAttribute('href'); return; }   /* 비회원은 메일 링크 잠금 (클릭 시 가입/로그인 모달) */
     var text = cartOrderText(cartBuyerInfo());
     a.href = text ? mailtoHref('쌀수록 장바구니 발주서', text) : ('mailto:' + MAIL_TO);
   }
   function copySheetOrder(){
     var msg = document.getElementById('sheetCopyMsg');
     var ta = document.getElementById('sheetText');
+    if(!DB.user){ if(msg){ msg.className = 'msg err'; msg.textContent = MEMBER_GATE_MSG; } if(ta){ ta.value = ''; ta.hidden = true; } gateMember(); return ''; }
     var text = sheetOrderText();
     if(!text){
       if(msg){ msg.className = 'msg err'; msg.textContent = '발주서를 만들 수 없어요. 잠시 후 다시 시도해 주세요.'; }
@@ -7042,6 +7103,7 @@
   function copyCartOrder(){
     var msg = document.getElementById('cartMsg');
     var ta = document.getElementById('cartText');
+    if(!DB.user){ if(msg){ msg.className = 'msg err'; msg.textContent = MEMBER_GATE_MSG; } if(ta){ ta.value = ''; ta.hidden = true; } gateMember(); return ''; }
     var text = cartOrderText(cartBuyerInfo());
     if(!text){
       if(msg){ msg.className = 'msg err'; msg.textContent = '담은 견적이 없습니다. 견적 카드에서 [담기]를 눌러 주세요.'; }
@@ -7122,6 +7184,7 @@
   }
   function openCart(){
     paintCart();
+    paintMemberUI();
     var msg = document.getElementById('cartMsg');
     if(msg){ msg.className = 'msg'; msg.textContent = ''; }
     var __com = document.getElementById('cartOrderMsg'); if(__com){ __com.className = 'msg'; __com.textContent = ''; }
@@ -8288,6 +8351,7 @@
     /* 기본 결제 방식: 공급사가 허용한 것 중 첫 번째(보통 선결제) */
     sheetCtx = {itemId:itemId, quoteId:quoteId, idx:idx, mode:mode, pay:payOf(q)[0]};
     paintSheet();
+    paintMemberUI();
     var __som = document.getElementById('sheetOrderMsg'); if(__som){ __som.className = 'msg'; __som.textContent = ''; }
     document.getElementById('sheetWrap').hidden = false;
   }
@@ -10377,6 +10441,8 @@
       if(del){ cartRemove(del.getAttribute('data-cdel')); }
     });
     document.getElementById('cartCopy').addEventListener('click', copyCartOrder);
+    var cartMailEl = document.getElementById('cartMail');
+    if(cartMailEl) cartMailEl.addEventListener('click', function(e){ if(!DB.user){ e.preventDefault(); gateMember(); } });
     ['ordAddr','ordPhone','ordMemo'].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.addEventListener('input', refreshCartMail);
@@ -10627,6 +10693,11 @@
     /* 단품 발주서: 복사 · 메일로 보내기 · 입력값(상호·연락처) 바뀌면 메일 링크 갱신 */
     var scBtn = document.getElementById('sheetCopy');
     if(scBtn) scBtn.addEventListener('click', copySheetOrder);
+    var sheetMailEl = document.getElementById('sheetMail');
+    if(sheetMailEl) sheetMailEl.addEventListener('click', function(e){ if(!DB.user){ e.preventDefault(); gateMember(); } });
+    document.querySelectorAll('[data-mg-open]').forEach(function(b){
+      b.addEventListener('click', function(){ openAuth('signup'); });
+    });
     ['sOrdCompany','sOrdAddr','sOrdPhone','sOrdMemo'].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.addEventListener('input', refreshSheetMail);
