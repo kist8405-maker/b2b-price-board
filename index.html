@@ -1002,6 +1002,31 @@
   .orderbox .rf-title{font-size:11.5px;font-weight:800;margin-bottom:8px}
   .orderbox .rf-title span{font-weight:600;color:var(--ink3);font-size:10.5px;margin-left:4px}
   .orderbox input[type=text],.orderbox input[type=tel],.orderbox input[type=email],.orderbox select{width:100%}
+  /* 2026-12-23 발주 편의: 통합 버튼 1개(접수+발주서 자동복사) · 보조 링크 · 완료 배너 · CSV · 내 요청 내역 */
+  .alt-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px;margin:4px 0 2px}
+  .alt-links .sep{color:var(--ink3);font-size:10px}
+  .linkbtn{border:0;background:none;padding:4px 2px;font:inherit;font-size:11px;font-weight:700;color:var(--ink3);cursor:pointer;text-decoration:underline;text-underline-offset:2px;border-radius:6px;line-height:1.4}
+  .linkbtn:active{color:var(--emerald-ink)}
+  .linkbtn[disabled]{opacity:.45;cursor:default}
+  .linkbtn[data-locked="1"]{opacity:.72}
+  a.linkbtn{display:inline;text-decoration:underline}
+  .myreq-bar{display:flex;justify-content:flex-end;margin:-5px 0 8px}
+  .order-done{margin:10px 0 2px;padding:12px 12px 11px;border:1px solid #bfe6d6;border-radius:12px;background:var(--emerald-bg);color:var(--emerald-ink)}
+  .od-head{font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+  .od-sub{font-size:11px;font-weight:600;color:var(--ink2);margin-top:4px;line-height:1.5}
+  .od-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .od-btn{flex:1 1 30%;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;border:1px solid var(--emerald);border-radius:9px;background:var(--surface);color:var(--emerald-ink);font:inherit;font-size:11.5px;font-weight:800;text-decoration:none;cursor:pointer;text-align:center;line-height:1.25}
+  .od-btn:active{transform:scale(.98)}
+  @media (prefers-color-scheme:dark){
+    .order-done{border-color:#1d4c3c;background:#0c2a20;color:#8ff0c8}
+    .od-btn{background:#10233d;border-color:#1d4c3c}
+  }
+  .cart-reorder-note{margin:8px 0 2px;padding:8px 10px;border:1px solid #e8d4a8;border-radius:9px;background:var(--amber-bg);color:var(--amber);font-size:10.5px;font-weight:700;line-height:1.55}
+  .mo-top{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px;color:var(--ink2)}
+  .mo-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .mo-acts button{min-height:34px;padding:5px 12px;border-radius:9px;border:1px solid var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+  .mo-acts button.alt{border-color:var(--line);background:var(--surface2);color:var(--ink2)}
+  .mo-empty{padding:22px 10px;text-align:center;color:var(--ink3);font-size:11.5px;line-height:1.65}
   .au-note{margin:0 0 9px;padding:7px 9px;border:1px solid #bfe6d6;background:var(--emerald-bg);color:var(--emerald-ink);border-radius:9px;font-size:11px;font-weight:700;line-height:1.5}
   /* 카카오 소셜 로그인 버튼 (공식 노란색 #FEE500 · 글자 #191919) */
   .kakao-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;padding:10px 14px;margin:0 0 2px;border:0;border-radius:12px;background:#FEE500;color:#191919;font:inherit;font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.3;cursor:pointer}
@@ -1736,7 +1761,7 @@
         <li><span class="n">2</span><div><b>목록에서 품목을 누르면 공급사별 비교 창이 열림</b> — 목록에는 택배비 제외 최저 공급가·공급사 수만 컴팩트하게 보여요</div></li>
         <li><span class="n">3</span><div><b>비교 창에서 공급사별 공급가 · 개수별 택배비를 비교</b> — 가격은 택배비 제외 공급가, 수량을 맞추면 공급가 + 택배비 = 총액(개당 최종가) 자동 계산</div></li>
         <li><span class="n">4</span><div><b>정렬을 바꿔 고르기</b> — 최저가순 · 구매 많은 순 · 제조사 많은 순 · 빠른 도착순 · 구매평순, 견적마다 <b>출고 소요일</b>과 <b>구매평·CS 지표</b>가 함께 보여요</div></li>
-        <li><span class="n">5</span><div><b>비교 창에서 [담기] → 🛒 장바구니 [카톡 발주서(거래 연결) 복사]</b>, 또는 [연결 요청] — 담당자가 확인 후 공급사와 연결해 드려요</div></li>
+        <li><span class="n">5</span><div><b>비교 창에서 [담기] → 🛒 장바구니 [직거래 연결 요청하기 (발주서 자동복사)]</b>, 또는 [연결 요청] — 버튼 한 번으로 접수 + 발주서 복사까지 되고 담당자가 확인 후 공급사와 연결해 드려요</div></li>
       </ol>
       <div class="g-foot">
         <b>현재는 초기 구매 알선(중개수수료 0원 · 공급사 직입금) 단계</b>예요. 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.<br>
@@ -1745,7 +1770,7 @@
         결제조건은 견적마다 <b>공급사 결제조건</b>으로 표시된 대로 공급사와 직접 진행해요 — <b>선결제(직입금)</b>가 기본이고, 카드·주·월결제는 공급사가 허용한 견적에만 표시돼요(주·월결제는 여신 승인 거래처 한도 내).<br>
         견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
         <b>📄 상세페이지 제공</b>은 위탁·공구 판매자에게 상세페이지 이미지·자료를 넘겨줄 수 있는 견적, <b>미제공</b>은 자료가 없는 견적, <b>확인 필요</b>는 아직 확인하지 못한 견적이에요(거래 연결 전 확인).<br>
-        여러 견적을 한 번에 비교하려면 견적마다 <b>[담기]</b>를 눌러 <b>🛒 장바구니</b>에 모으세요. 상품가·배송비 합계와 <b>공급사별 묶음</b>을 계산해 <b>카톡 발주서(거래 연결)</b>로 바로 복사할 수 있어요. 단골 품목은 <b>☆</b>로 찜해 두면 <b>⭐ 내 찜</b>에서만 모아 봅니다.<span id="guideSupOnly"><br>
+        여러 견적을 한 번에 비교하려면 견적마다 <b>[담기]</b>를 눌러 <b>🛒 장바구니</b>에 모으세요. 상품가·배송비 합계와 <b>공급사별 묶음</b>을 계산해 <b>직거래 연결 요청하기 (발주서 자동복사)</b> 버튼 한 번으로 접수와 발주서 복사가 함께 돼요. 단골 품목은 <b>☆</b>로 찜해 두면 <b>⭐ 내 찜</b>에서만 모아 봅니다.<span id="guideSupOnly"><br>
         단가표가 여러 장이면 <b>견적 등록</b> 탭의 <b>표준 CSV 양식</b>으로 한 번에 올릴 수 있어요.<br>
         <b>CS 접수 시 필수</b> — 발주일 · 주문자 성명 · 운송장번호 · 운송장 보이는 박스 사진 1장 · 문제 상품 사진 2장(수령 후 2일 이내 전달). 임의 폐기 시 환불·재발송 불가.</span>
       </div>
@@ -2208,15 +2233,25 @@
   <div class="sheet cart">
     <div class="grab"></div>
     <h3>🛒 장바구니 · 합산 견적서</h3>
-    <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. 아래 <b>카톡 발주서(거래 연결) 복사</b>를 누르면 품목·규격·수량·단가·배송비·공급사 결제조건·총액이 문자로 정리돼요.<br><b>중개수수료 0원 · 공급사 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
+    <p class="shint">담은 견적을 <b>공급사별로 묶어</b> 상품가·배송비·총 결제 예정액을 계산합니다. <b>📨 직거래 연결 요청하기 (발주서 자동복사)</b> 버튼 한 번으로 접수와 발주서 복사가 함께 돼요.<br><b>중개수수료 0원 · 공급사 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
+    <div class="myreq-bar"><button type="button" class="linkbtn" data-myorders-open="1">📋 내 요청 내역 · 지난번 그대로 재주문</button></div>
     <div id="cartBody"></div>
-    <button type="button" class="btn-primary" id="cartCopy" data-locked="1">🔒 로그인 후 발주서 복사</button>
+    <div class="cart-reorder-note" id="cartReorderNote" hidden></div>
     <textarea class="cart-text" id="cartText" hidden readonly aria-label="카톡 발주서 내용"></textarea>
-    <a class="btn-ghost" id="cartMail" data-locked="1" role="button" tabindex="0">🔒 로그인 후 메일로 보내기</a>
     <p class="direct-note">※ 거래 연결 후 결제·세금계산서는 공급사와 직접 진행 (수수료 0원)</p>
     <div class="msg" id="cartMsg"></div>
+    <div class="order-done" id="cartDone" hidden>
+      <div class="od-head" id="cartDoneTitle">✅ 요청 접수 + 발주서가 복사됐어요!</div>
+      <div class="od-sub"><span id="cartDoneNo"></span>카톡·문자에 바로 붙여넣으세요.</div>
+      <div class="od-sub" id="cartDoneStatus"></div>
+      <div class="od-acts">
+        <a class="od-btn" id="cartDoneMail" role="button" tabindex="0">✉️ 메일로도 보내기</a>
+        <button type="button" class="od-btn" id="cartDoneCopy">📋 다시 복사</button>
+        <button type="button" class="od-btn" id="cartDoneCsv">📊 CSV 다운로드</button>
+      </div>
+    </div>
     <div class="orderbox" id="cartOrderBox">
-      <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
+      <div class="rf-title">직접 거래 연결 요청 <span>버튼 한 번으로 접수 + 발주서 자동복사</span></div>
       <div class="mgate" id="cartOrderGate" hidden>
         <div class="mg-note">회원가입(무료 · 10초) 후 거래 연결 요청·발주서 복사를 이용할 수 있어요.</div>
         <button type="button" class="btn-primary mg-btn" data-mg-open="1">무료 가입 / 로그인하고 연결 요청</button>
@@ -2226,7 +2261,12 @@
         <div class="rf-row"><input type="tel" id="ordPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
         <div class="direct-note"><b>공급사별 결제조건 확인 후 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다. (중개수수료 0원)</div>
         <div class="rf-row"><input type="text" id="ordMemo" placeholder="요청사항 (선택 · 예: 12/20 오전 출고 희망)"></div>
-        <button type="button" class="btn-primary" id="cartOrderBtn">📨 직접 거래 연결 요청하기</button>
+        <button type="button" class="btn-primary" id="cartOrderBtn">📨 직거래 연결 요청하기 (발주서 자동복사)</button>
+        <div class="alt-links">
+          <button type="button" class="linkbtn" id="cartCopy" data-locked="1">🔒 로그인 후 발주서 복사</button><span class="sep">·</span>
+          <a class="linkbtn" id="cartMail" data-locked="1" role="button" tabindex="0">🔒 로그인 후 메일로 보내기</a><span class="sep">·</span>
+          <button type="button" class="linkbtn" id="cartCsvBtn">📥 CSV 발주서</button>
+        </div>
       </div>
       <div class="msg" id="cartOrderMsg"></div>
     </div>
@@ -2243,14 +2283,23 @@
     <div class="grab"></div>
     <h3>직접 거래 연결 요청 <span class="h3sub">(중개수수료 0원 · 공급사 직입금)</span></h3>
     <p class="shint"><b>결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다.</b> 쌀수록은 거래 연결(중개수수료 0원)만 도와드려요 — 요청을 보내시면 담당자가 재고·출고일 확인 후 바로 연락드려요.<br><b>거래 연결 요청·발주서 복사·메일 보내기는 무료 회원가입(로그인) 후</b> 이용할 수 있어요. 가격 비교·검색·장바구니 담기는 로그인 없이도 그대로 이용할 수 있습니다.<br><b>제주·도서산간 추가운임은 거래 시 협의</b>합니다.</p>
+    <div class="myreq-bar"><button type="button" class="linkbtn" data-myorders-open="1">📋 내 요청 내역 · 지난번 그대로 재주문</button></div>
     <div id="sheetBody"></div>
-    <button type="button" class="btn-primary" id="sheetCopy" data-locked="1">🔒 로그인 후 발주서 복사</button>
-    <a class="btn-ghost" id="sheetMail" data-locked="1" role="button" tabindex="0">🔒 로그인 후 메일로 보내기</a>
     <p class="direct-note">※ 거래 연결 후 결제·세금계산서는 공급사와 직접 진행 (수수료 0원)</p>
     <textarea class="cart-text" id="sheetText" hidden readonly aria-label="발주서 내용"></textarea>
     <div class="msg" id="sheetCopyMsg"></div>
+    <div class="order-done" id="sheetDone" hidden>
+      <div class="od-head" id="sheetDoneTitle">✅ 요청 접수 + 발주서가 복사됐어요!</div>
+      <div class="od-sub"><span id="sheetDoneNo"></span>카톡·문자에 바로 붙여넣으세요.</div>
+      <div class="od-sub" id="sheetDoneStatus"></div>
+      <div class="od-acts">
+        <a class="od-btn" id="sheetDoneMail" role="button" tabindex="0">✉️ 메일로도 보내기</a>
+        <button type="button" class="od-btn" id="sheetDoneCopy">📋 다시 복사</button>
+        <button type="button" class="od-btn" id="sheetDoneCsv">📊 CSV 다운로드</button>
+      </div>
+    </div>
     <div class="orderbox" id="sheetOrderBox">
-      <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
+      <div class="rf-title">직접 거래 연결 요청 <span>버튼 한 번으로 접수 + 발주서 자동복사</span></div>
       <div class="mgate" id="sheetOrderGate" hidden>
         <div class="mg-note">회원가입(무료 · 10초) 후 거래 연결 요청·발주서 복사를 이용할 수 있어요.</div>
         <button type="button" class="btn-primary mg-btn" data-mg-open="1">무료 가입 / 로그인하고 연결 요청</button>
@@ -2260,12 +2309,28 @@
         <div class="rf-row"><input type="text" id="sOrdAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
         <div class="rf-row"><input type="tel" id="sOrdPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
         <div class="rf-row"><input type="text" id="sOrdMemo" placeholder="요청사항 (선택)"></div>
-        <button type="button" class="btn-primary" id="sheetOrderBtn">📨 직접 거래 연결 요청하기</button>
+        <button type="button" class="btn-primary" id="sheetOrderBtn">📨 직거래 연결 요청하기 (발주서 자동복사)</button>
+        <div class="alt-links">
+          <button type="button" class="linkbtn" id="sheetCopy" data-locked="1">🔒 로그인 후 발주서 복사</button><span class="sep">·</span>
+          <a class="linkbtn" id="sheetMail" data-locked="1" role="button" tabindex="0">🔒 로그인 후 메일로 보내기</a>
+        </div>
       </div>
       <div class="msg" id="sheetOrderMsg"></div>
     </div>
     <p class="sheet-contact">문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a></p>
     <button type="button" class="btn-ghost" data-close="1">닫기</button>
+  </div>
+</div>
+
+<!-- ───────── 내 요청 내역 · 지난번 그대로 재주문 · CSV (회원) ───────── -->
+<div class="sheet-wrap" id="myOrdersWrap" hidden>
+  <div class="sheet-back" data-mo-close="1"></div>
+  <div class="sheet mo" role="dialog" aria-modal="true" aria-labelledby="myOrdersTitle">
+    <div class="grab"></div>
+    <h3 id="myOrdersTitle">📋 내 요청 내역 <span class="h3sub">과거 거래 연결 요청 · 지난번 그대로 재주문</span></h3>
+    <p class="shint">내가 접수한 거래 연결 요청입니다. <b>🔁 지난번 그대로 재주문</b>을 누르면 같은 품목·수량을 장바구니에 담아 바로 요청할 수 있어요. <b>📊 CSV</b>는 엑셀에서 바로 열리는 발주서 파일(UTF-8)로 내려받습니다.</p>
+    <div id="myOrdersBody"></div>
+    <button type="button" class="btn-ghost" data-mo-close="1">닫기</button>
   </div>
 </div>
 
@@ -5268,7 +5333,7 @@
   var SUPA_CFG = {url:"https://cskmfnjcafphbhgyqmaq.supabase.co", anon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNza21mbmpjYWZwaGJoZ3lxbWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzA5MjQsImV4cCI6MjExMzEwNjkyNH0.E2zeLHMLf2xJnyEhjXt5Jobkg-mPiH1G2YUTDCySIh8"};
   var DB = {
     client:null, ready:false, user:null, profile:null, supplierId:null, supplierAnon:'',
-    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, initError:'', channel:null
+    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, myOrders:null, initError:'', channel:null
   };
   var ORDER_ST = {received:'접수', confirmed:'확인', shipped:'출고완료', cancelled:'취소'};
 
@@ -5313,11 +5378,21 @@
   function onAuthChanged(user){
     DB.user = user || null;
     if(!DB.user){
-      DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null;
+      /* 로그아웃: 다른 사람에게 정보가 보이지 않도록 계정별 최근 입력값·초안·입력칸을 비운다 */
+      if(lastAuthUid){
+        clearBuyerDefaults(lastAuthUid);
+        clearPendingReq();
+        pendingDraft = null;
+        clearBuyerFormInputs();
+        lastAuthUid = null;
+      }
+      DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null; DB.myOrders = null;
+      orderDone.cart = null; orderDone.sheet = null;
       paintAuthBtn();
       if(DB.ready){ refreshFromDb(); }
       return;
     }
+    lastAuthUid = DB.user.id;
     loadProfile().then(function(){ return refreshFromDb(); });
   }
 
@@ -5327,7 +5402,7 @@
       .then(function(res){
         var md = DB.user.user_metadata || {};
         if(res && res.data){ DB.profile = res.data; }
-        else { DB.profile = {id:DB.user.id, role:'buyer', company_name:'', contact_name:(md.name || md.nickname || ''), phone:'', email:DB.user.email || ''}; }
+        else { DB.profile = {id:DB.user.id, role:'buyer', company_name:'', contact_name:userDisplayName(DB.user), phone:'', email:DB.user.email || ''}; }
         if(!DB.profile.email) DB.profile.email = DB.user.email || '';
         if(!DB.profile.contact_name && !DB.profile.company_name) DB.profile.contact_name = userDisplayName(DB.user);
         if(DB.profile.role === 'supplier'){
@@ -5420,6 +5495,12 @@
       jobs.push(DB.client.from('orders').select('*').order('created_at', {ascending:false}));
       jobs.push(DB.client.from('supplier_applications').select('*').order('created_at', {ascending:false}));
     }
+    /* 로그인 회원 본인의 거래 연결 요청 내역 (RLS: buyer_id = auth.uid()) — 내 요청 내역·재주문·최근 배송지 자동 입력용 */
+    var myOrdersIdx = -1;
+    if(DB.user){
+      myOrdersIdx = jobs.length;
+      jobs.push(DB.client.from('orders').select('*').eq('buyer_id', DB.user.id).order('created_at', {ascending:false}).limit(50));
+    }
     return Promise.all(jobs).then(function(rs){
       var qRes = rs[0], pRes = rs[1], rRes = rs[2];
       if(qRes.error || pRes.error){
@@ -5446,6 +5527,7 @@
         DB.orders = (rs[4] && rs[4].data) || [];
         DB.applications = (rs[5] && rs[5].data) || [];
       }
+      DB.myOrders = (myOrdersIdx >= 0 && rs[myOrdersIdx] && !rs[myOrdersIdx].error) ? (rs[myOrdersIdx].data || []) : [];
       DB.ready = true;
       trustCache = {};
       loadState();
@@ -5457,6 +5539,11 @@
       paintAdminApplications();
       paintAuthBtn();
       paintMemberUI();
+      /* 로그인 직후·재접속 시 요청 폼 자동 채움 + 로그인 전 초안 복원 */
+      applyBuyerDefaultsToForms();
+      restorePendingReq();
+      var moW = document.getElementById('myOrdersWrap');
+      if(moW && !moW.hidden) paintMyOrders();
       if(cmpCtx) paintCompare();
       return true;
     }).catch(function(e){ DB.initError = String(e && e.message || e); return false; });
@@ -5496,6 +5583,374 @@
     return DB.client.from('orders').update({status:status}).eq('id', id).select().maybeSingle();
   }
 
+  /* ═══════════════════════════════════════════════════════════════════
+     발주 편의 (2026-12-23) — 자동 입력 · 초안 보존 · 통합 버튼(접수+발주서 자동복사)
+     · 내 요청 내역 · 지난번 그대로 재주문 · CSV 발주서(UTF-8 BOM)
+     · localStorage에는 비민감 입력값만 저장한다 (비밀번호 등 인증정보 저장 금지).
+     ═══════════════════════════════════════════════════════════════════ */
+  var PENDING_KEY = 'ssalsurok_pending_req';      /* 로그인/가입 전 요청 초안 (비회원 → 로그인 복귀용) */
+  var DEFAULTS_PRE = 'ssalsurok_buyer_defaults_'; /* 계정별 최근 입력값 키 접두사 */
+  var PENDING_TTL = 24 * 60 * 60 * 1000;          /* 초안 유효 24시간 */
+  var pendingDraft = null;                        /* 복원 직후 메모리 초안 */
+  var lastAuthUid = null;                         /* 로그아웃 정리용 */
+  var orderDone = {cart:null, sheet:null};        /* 제출 완료 배너 상태 */
+
+  function buyerDefaultsKey(uid){ return DEFAULTS_PRE + uid; }
+  function savedBuyerDefaults(){
+    if(!DB.user || !DB.user.id) return {};
+    var v = readJSON(buyerDefaultsKey(DB.user.id));
+    return (v && typeof v === 'object') ? v : {};
+  }
+  function saveBuyerDefaults(patch){
+    if(!DB.user || !DB.user.id) return;
+    var cur = savedBuyerDefaults();
+    ['company','name','phone','email','addr'].forEach(function(k){
+      var val = String(patch && patch[k] != null ? patch[k] : '').trim();
+      if(val) cur[k] = val;
+    });
+    cur.updatedAt = new Date().toISOString();
+    writeJSON(buyerDefaultsKey(DB.user.id), cur);
+  }
+  function clearBuyerDefaults(uid){ if(!uid) return; try{ LS.removeItem(buyerDefaultsKey(uid)); }catch(e){} }
+  function clearBuyerFormInputs(){
+    ['ordAddr','ordPhone','ordMemo','sOrdCompany','sOrdAddr','sOrdPhone','sOrdMemo'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.value = '';
+    });
+  }
+  function buyerFieldVal(id){
+    var el = document.getElementById(id);
+    return el ? String(el.value || '').trim() : '';
+  }
+  function currentReqKind(){
+    var sw = document.getElementById('sheetWrap'), cw = document.getElementById('cartWrap');
+    if(sw && !sw.hidden) return 'sheet';
+    if(cw && !cw.hidden) return 'cart';
+    return '';
+  }
+  function collectBuyerDraft(kind){
+    if(kind === 'sheet'){
+      return {kind:'sheet', company:buyerFieldVal('sOrdCompany'), addr:buyerFieldVal('sOrdAddr'),
+        phone:buyerFieldVal('sOrdPhone'), memo:buyerFieldVal('sOrdMemo'), at:Date.now()};
+    }
+    return {kind:'cart', addr:buyerFieldVal('ordAddr'), phone:buyerFieldVal('ordPhone'), memo:buyerFieldVal('ordMemo'), at:Date.now()};
+  }
+  /* 로그인/가입으로 넘어가기 직전: 보던 시트의 품목·수량·입력값을 초안으로 저장 (OAuth 리다이렉트에도 유지) */
+  function savePendingReq(kind){
+    if(DB.user) return;
+    kind = kind || currentReqKind();
+    if(!kind) return;
+    var rec = collectBuyerDraft(kind);
+    if(kind === 'sheet' && sheetCtx){
+      rec.itemId = sheetCtx.itemId; rec.quoteId = sheetCtx.quoteId; rec.mode = sheetCtx.mode; rec.pay = sheetCtx.pay;
+      var it = itemById(sheetCtx.itemId);
+      if(it) rec.qty = itemQty(it);
+    }
+    if(kind === 'cart'){ rec.cartCount = cartLines().length; }
+    writeJSON(PENDING_KEY, rec);
+  }
+  function clearPendingReq(){ try{ LS.removeItem(PENDING_KEY); }catch(e){} }
+  function readPendingReq(){
+    var rec = readJSON(PENDING_KEY);
+    if(!rec || !rec.kind) return null;
+    if(!rec.at || (Date.now() - rec.at) > PENDING_TTL){ clearPendingReq(); return null; }
+    return rec;
+  }
+  /* 빈 입력칸만 채운다 — ① 초안 → ② 계정별 최근 입력값 → ③ profiles DB → ④ OAuth user_metadata → (배송지) 최근 접수 발주 */
+  function applyBuyerDefaultsToForms(draft){
+    if(!DB.user) return;
+    draft = draft || pendingDraft || readPendingReq();
+    var p = DB.profile || {};
+    var md = (DB.user && DB.user.user_metadata) || {};
+    var def = savedBuyerDefaults();
+    var last = (DB.myOrders && DB.myOrders.length) ? DB.myOrders[0] : null;
+    var src = {
+      company: [draft && draft.company, def.company, p.company_name, last && last.buyer_company, md.company_name],
+      name: [draft && draft.name, def.name, p.contact_name, last && last.contact_name, md.name || md.full_name || md.nickname || md.preferred_username],
+      phone: [draft && draft.phone, def.phone, p.phone, last && last.phone, md.phone],
+      addr: [draft && draft.addr, def.addr, last && last.address],
+      email: [p.email, def.email, md.email, DB.user.email]
+    };
+    function pick(field){
+      var arr = src[field] || [];
+      for(var i=0;i<arr.length;i++){
+        var v = String(arr[i] == null ? '' : arr[i]).trim();
+        if(v) return v;
+      }
+      return '';
+    }
+    function fill(id, field){
+      var el = document.getElementById(id);
+      if(!el) return;
+      if(el.value && String(el.value).trim()) return;   /* 사용자가 이미 입력한 값은 유지 */
+      var v = pick(field);
+      if(v) el.value = v;
+    }
+    fill('sOrdCompany', 'company'); fill('sOrdPhone', 'phone'); fill('sOrdAddr', 'addr');
+    fill('ordPhone', 'phone'); fill('ordAddr', 'addr');
+    /* 메모는 요청마다 다른 내용이라 '최근 입력값'으로는 채우지 않고, 로그인 전 초안이 있을 때만 복원 */
+    if(draft && draft.memo){
+      var sm = document.getElementById('sOrdMemo'); if(sm && !sm.value) sm.value = draft.memo;
+      var cm = document.getElementById('ordMemo'); if(cm && !cm.value) cm.value = draft.memo;
+    }
+    refreshCartMail(); refreshSheetMail();
+  }
+  /* 로그인 성공(이메일 가입/로그인·카카오/구글 OAuth 복귀) 직후 초안이 있으면 보던 시트를 다시 연다 */
+  function restorePendingReq(){
+    if(!DB.user || !DB.profile || !dbOn()) return;
+    var rec = pendingDraft || readPendingReq();
+    if(!rec) return;
+    pendingDraft = rec;
+    if(rec.kind === 'sheet' && rec.itemId && rec.quoteId){
+      var item = itemById(rec.itemId), q = quoteById(rec.quoteId);
+      if(item && q){
+        if(rec.qty) setQty(item.id, rec.qty);
+        openSheet(rec.itemId, rec.quoteId);
+        if(sheetCtx){
+          if(rec.mode && (rec.mode === 'consign' ? calcConsign(q, itemQty(item)).ok : calcBuy(q, itemQty(item)).ok)) sheetCtx.mode = rec.mode;
+          if(rec.pay && payOf(q).indexOf(rec.pay) >= 0) sheetCtx.pay = rec.pay;
+          applyBuyerDefaultsToForms(rec);
+          paintSheet();
+        }
+        pendingDraft = null; clearPendingReq();
+        toast('로그인 완료 · 입력하던 요청을 이어서 보내세요');
+        return;
+      }
+    }
+    if(rec.kind === 'cart'){
+      openCart();
+      applyBuyerDefaultsToForms(rec);
+      pendingDraft = null; clearPendingReq();
+      toast('로그인 완료 · 장바구니 요청을 이어서 보내세요');
+      return;
+    }
+    pendingDraft = null; clearPendingReq();
+  }
+  /* 클립보드 자동 복사 (실패하면 execCopy → 안내) */
+  function autoCopyText(text, cb){
+    var ok = false;
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        var pr = navigator.clipboard.writeText(text);
+        if(pr && pr.then){ pr.then(function(){ cb(true); }, function(){ cb(execCopy(text)); }); return; }
+        ok = true;
+      }
+    }catch(e){}
+    cb(ok ? true : execCopy(text));
+  }
+  /* 제출 완료 배너: ✅ 접수 + 발주서 자동복사 안내 · ✉️ 메일 · 📋 다시 복사 · 📊 CSV */
+  function paintOrderDone(kind){
+    var d = orderDone[kind];
+    var panel = document.getElementById(kind + 'Done');
+    if(!panel) return;
+    if(!d){ panel.hidden = true; return; }
+    panel.hidden = false;
+    var title = document.getElementById(kind + 'DoneTitle');
+    var no = document.getElementById(kind + 'DoneNo');
+    var st = document.getElementById(kind + 'DoneStatus');
+    var mail = document.getElementById(kind + 'DoneMail');
+    var ta = document.getElementById(kind === 'cart' ? 'cartText' : 'sheetText');
+    if(title) title.textContent = d.copied === null ? '✅ 요청 접수 완료! 발주서를 복사하는 중…'
+      : (d.copied === false ? '✅ 요청 접수 완료! 발주서는 [📋 다시 복사]로' : '✅ 요청 접수 + 발주서가 복사됐어요!');
+    if(no) no.textContent = d.no ? ('접수번호 ' + d.no + ' · ') : '';
+    if(st) st.textContent = d.copied === false
+      ? '자동 복사가 막혔어요. [📋 다시 복사]를 누르거나 아래 칸을 길게 눌러 복사하세요.'
+      : '카톡·문자에 바로 붙여넣으세요. 결제·세금계산서는 연결된 공급사와 직접 진행해요. (수수료 0원)';
+    if(mail && d.mailto) mail.href = d.mailto;
+    if(ta){ ta.value = d.text || ''; ta.hidden = !(d.copied === false); }
+  }
+  function finishOrderDone(kind, order, text, mailto){
+    var d = {order:order, text:text, mailto:mailto, no:(order && order.id) ? String(order.id).slice(0, 8) : '', copied:null};
+    orderDone[kind] = d;
+    paintMemberUI();
+    autoCopyText(text, function(ok){
+      if(orderDone[kind] !== d) return;
+      d.copied = ok;
+      paintOrderDone(kind);
+    });
+  }
+  /* ── 내 요청 내역 · 지난번 그대로 재주문 · CSV 발주서 ── */
+  function fmtOrderWhen(o){
+    var s = String((o && o.created_at) || '');
+    if(!s) return '';
+    var d = new Date(s);
+    if(isNaN(d.getTime())) return s.replace('T', ' ').slice(0, 16);
+    function p2(n){ return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function orderById(id){
+    var os = DB.myOrders || [];
+    for(var i=0;i<os.length;i++){ if(String(os[i].id) === String(id)) return os[i]; }
+    return null;
+  }
+  function paintMyOrders(){
+    var host = document.getElementById('myOrdersBody');
+    if(!host) return;
+    if(!DB.user){ host.innerHTML = '<div class="mo-empty">로그인 후 내 요청 내역을 볼 수 있어요.</div>'; return; }
+    var os = DB.myOrders;
+    if(os === null || os === undefined){ host.innerHTML = '<div class="mo-empty">내 요청 내역을 불러오는 중이에요…</div>'; return; }
+    if(!os.length){ host.innerHTML = '<div class="mo-empty">아직 접수한 거래 연결 요청이 없습니다.<br>단가 비교에서 [연결 요청] 또는 장바구니 [직거래 연결 요청하기]로 첫 요청을 보내 보세요.</div>'; return; }
+    host.innerHTML = os.map(function(o){
+      var st = o.status || 'received';
+      var its = (o.items || []).map(function(it){
+        return '<li>' + esc(it.name || '') + (it.spec ? ' / ' + esc(it.spec) : '') + ' · ' + esc(it.qty != null ? it.qty : '') + esc(it.unit || '개') +
+          ' · ' + esc(anonSupplierOf(it)) + ' · ' + won(it.total || 0) + '</li>';
+      }).join('');
+      return '<div class="aord">' +
+        '<div class="aord-top"><span class="aord-cc ' + esc(st) + '">' + esc(ORDER_ST[st] || st) + '</span>' +
+          '<span>' + esc(fmtOrderWhen(o)) + '</span></div>' +
+        '<div class="aord-who">' + esc(o.buyer_company || '구매처') + ' · ' + esc(o.contact_name || '-') + ' · ' + esc(o.phone || '-') + '</div>' +
+        '<div class="aord-meta">배송지: ' + esc(o.address || '-') + (o.memo ? '<br>요청: ' + esc(o.memo) : '') + '</div>' +
+        '<ul class="aord-items">' + its + '</ul>' +
+        '<div class="aord-meta"><b>총 결제 예정 ' + won(o.total_amount || 0) + '</b></div>' +
+        '<div class="mo-acts">' +
+          '<button type="button" data-reorder="' + esc(o.id) + '">🔁 지난번 그대로 재주문</button>' +
+          '<button type="button" class="alt" data-order-csv="' + esc(o.id) + '">📥 CSV</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function openMyOrders(){
+    if(!DB.user){ gateMember(); return; }
+    paintMyOrders();
+    document.getElementById('myOrdersWrap').hidden = false;
+    if(DB.client){
+      DB.client.from('orders').select('*').eq('buyer_id', DB.user.id).order('created_at', {ascending:false}).limit(50)
+        .then(function(r){ if(r && !r.error && DB.user){ DB.myOrders = r.data || []; paintMyOrders(); } }, function(){});
+    }
+  }
+  function closeMyOrders(){ var w = document.getElementById('myOrdersWrap'); if(w) w.hidden = true; }
+  function paintReorderNote(lines){
+    var el = document.getElementById('cartReorderNote');
+    if(!el) return;
+    if(!lines || !lines.length){ el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = lines.map(function(t){ return '<div>• ' + esc(t) + '</div>'; }).join('');
+  }
+  function cartPutLine(line){
+    var arr = readCart();
+    var key = cartKey(line);
+    var hit = null;
+    arr.forEach(function(c){ if(cartKey(c) === key) hit = c; });
+    if(hit){ hit.qty = line.qty; hit.pay = line.pay; }
+    else arr.push(line);
+    writeCart(arr);
+  }
+  /* 과거 요청의 품목·수량을 현재 활성 견적에 맞게 장바구니 줄로 바꾼다 */
+  function reorderCartLine(it, q){
+    var qty = Math.max(1, parseInt(it.qty, 10) || 1);
+    var pay = (it.pay && payOf(q).indexOf(it.pay) >= 0) ? it.pay : payOf(q)[0];
+    var mode = (it.mode === 'consign') ? 'consign' : 'buy';
+    if(mode === 'buy'){
+      var b = calcBuy(q, qty);
+      if(b.ok && !b.belowMoq) return {qid:q.id, iid:q.itemId, mode:'buy', qty:qty, pay:pay};
+      var mq = Math.max(1, q.moq || 1);
+      if(b.ok && qty < mq){ if(calcBuy(q, mq).ok) return {qid:q.id, iid:q.itemId, mode:'buy', qty:mq, pay:pay}; }
+    }
+    var cq = calcConsign(q, qty);
+    if(cq.ok) return {qid:q.id, iid:q.itemId, mode:'consign', qty:(cq.tiered ? qty : 1), pay:pay};
+    var bq = calcBuy(q, qty);
+    if(bq.ok){
+      var qn = Math.max(qty, q.moq || 1);
+      if(calcBuy(q, qn).ok) return {qid:q.id, iid:q.itemId, mode:'buy', qty:qn, pay:pay};
+    }
+    return null;
+  }
+  /* 🔁 지난번 그대로 재주문: 과거 요청 품목·수량을 현재 활성 견적과 매칭해 장바구니에 담고 합산 요청 시트를 연다 */
+  function reorderFromOrder(orderId){
+    var order = orderById(orderId);
+    if(!order){ toast('요청 내역을 찾지 못했어요'); return; }
+    var notes = [], skipped = [], added = 0;
+    (order.items || []).forEach(function(it){
+      var q = quoteById(it.quoteId);
+      var supplierChanged = false;
+      if(!q || !itemById(q.itemId)){
+        var qs = quotesFor(it.itemId).filter(function(x){ return !!itemById(x.itemId); });
+        var same = it.supplierId ? qs.filter(function(x){ return x.supplier_id === it.supplierId; }) : [];
+        if(same.length){ q = same[0]; supplierChanged = true; }
+        else if(qs.length){
+          qs.sort(function(a,b){ return ((a.unit || a.cUnit || 9999999) - (b.unit || b.cUnit || 9999999)); });
+          q = qs[0]; supplierChanged = true;
+        } else { q = null; }
+      }
+      if(!q){ skipped.push(it.name || '품목'); return; }
+      var line = reorderCartLine(it, q);
+      if(!line){ skipped.push(it.name || '품목'); return; }
+      cartPutLine(line);
+      added++;
+      if(supplierChanged) notes.push('[' + (it.name || '품목') + '] 지난 공급사 견적이 지금은 없어 현재 등록된 공급사 견적으로 담았어요.');
+      var oldPer = Math.round(parseFloat(it.unitPrice) || 0);
+      var nowPer = Math.round(line.mode === 'buy' ? calcBuy(q, line.qty).per : calcConsign(q, line.qty).per);
+      if(oldPer && nowPer && oldPer !== nowPer) notes.push('[' + (it.name || '품목') + '] 지난 공급가 ' + won(oldPer) + ' → 현재 ' + won(nowPer));
+    });
+    paintCartBar();
+    openCart();
+    if(!added){
+      paintReorderNote(['지난 요청 품목을 현재 단가판에서 찾지 못했어요.']);
+      closeMyOrders();
+      toast('지난 요청 품목을 현재 단가판에서 찾지 못했어요');
+      return;
+    }
+    var noteLines = [];
+    if(skipped.length) noteLines.push('현재 판매·노출되지 않는 품목 ' + skipped.length + '건은 장바구니에서 제외했어요: ' + skipped.join(', '));
+    noteLines = noteLines.concat(notes);
+    paintReorderNote(noteLines);
+    closeMyOrders();
+    toast('지난 요청 ' + added + '건을 장바구니에 담았어요' + (skipped.length ? ' · ' + skipped.length + '건 제외' : ''));
+  }
+  /* ── CSV 발주서: UTF-8 BOM + 고정 컬럼 + 익명 공급사 코드만 (실제 상호·개인정보 누출 금지) ── */
+  var CSV_ORDER_HEAD = ['요청일시','주문자/업체명','담당자','연락처','배송지','익명공급사코드','품목명','규격/단위','수량','공급단가(원)','예상배송비(원)','예상합계(원)','비고'];
+  function anonSupplierOf(it){
+    var lb = String((it && it.supplierLabel) || '').trim();
+    if(/^공급사\s*[A-Z]+$/.test(lb)) return lb;
+    if(it && it.quoteId){
+      var q = quoteById(it.quoteId);
+      if(q){ var qs = quotesFor(q.itemId); var i = qs.indexOf(q); return labelFor(q, i < 0 ? 0 : i); }
+    }
+    return '공급사';
+  }
+  function specUnitOfOrderItem(it){
+    var sp = String((it && it.spec) || '').trim();
+    var unit = String((it && it.unit) || '').trim();
+    if(!unit && it && it.itemId){ var item = itemById(it.itemId); if(item) unit = item.unit || ''; }
+    return [sp, unit].filter(function(x){ return !!x; }).join(' / ');
+  }
+  function orderCsvRows(order){
+    var rows = [CSV_ORDER_HEAD.slice()];
+    var when = fmtOrderWhen(order) || todayStr;
+    ((order && order.items) || []).forEach(function(it){
+      rows.push([
+        when, (order && order.buyer_company) || '', (order && order.contact_name) || '', (order && order.phone) || '', (order && order.address) || '',
+        anonSupplierOf(it), it.name || '', specUnitOfOrderItem(it),
+        (it.qty != null ? it.qty : ''), (it.unitPrice != null ? Math.round(it.unitPrice) : ''),
+        (it.ship != null ? Math.round(it.ship) : ''), (it.total != null ? Math.round(it.total) : ''),
+        (order && order.memo) || ''
+      ]);
+    });
+    return rows;
+  }
+  function orderCsvText(order){
+    return orderCsvRows(order).map(function(r){ return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function orderCsvWithBom(order){ return '\ufeff' + orderCsvText(order); }
+  function orderCsvFilename(order){
+    var d = String((order && order.created_at) || todayStr).slice(0, 10).replace(/[^0-9]/g, '');
+    if(d.length !== 8) d = todayStr.replace(/[^0-9]/g, '');
+    return 'ssalsurok_order_' + d + '.csv';
+  }
+  function currentCartOrderForCsv(){
+    var lines = cartLines();
+    var buyer = cartBuyerInfo();
+    var memo = ((document.getElementById('ordMemo') || {}).value || '').trim();
+    return {
+      created_at: new Date().toISOString(),
+      buyer_company: buyer.company, contact_name: buyer.name, phone: buyer.phone, address: buyer.addr, memo: memo,
+      items: lines.map(function(l){
+        return {quoteId:l.qid, itemId:l.iid, name:l.item.name, spec:specOf(l.item).size || '', unit:l.item.unit || '개',
+          qty:(l.mode === 'buy' ? l.qty : 1), mode:l.mode, unitPrice:Math.round(l.per), ship:l.ship, total:l.total, supplierLabel:l.label};
+      })
+    };
+  }
+
   /* ── 계정 버튼 · 회원가입/로그인 시트 ── */
   var authMode = 'login';
   function openAuth(mode){
@@ -5511,26 +5966,33 @@
   /* 비회원이면 안내 토스트 + 무료 가입/로그인 모달을 연다 (고른 품목·장바구니·수량은 그대로 유지) */
   function gateMember(){
     if(DB.user) return true;
+    savePendingReq();   /* 로그인/가입 전 보던 요청 시트의 품목·수량·입력값 초안 보존 */
     toast(MEMBER_GATE_MSG);
     openAuth('signup');
     return false;
   }
-  /* 로그인 상태에 따라 요청 폼/잠긴 버튼·메일 링크 표시를 맞춘다 */
+  /* 로그인 상태에 따라 요청 폼/잠긴 버튼·메일 링크·완료 배너 표시를 맞춘다
+     · 비회원도 품목·수량·업체명·연락처·배송지·메모를 미리 입력할 수 있고(초안으로 보관 → 가입/로그인 후 복원),
+       제출 버튼을 누르면 기존 규칙대로 안내 + 무료 가입/로그인 모달로 이어진다. */
   function paintMemberUI(){
     var on = !!DB.user;
-    [['cartOrderFields','cartOrderGate'], ['sheetOrderFields','sheetOrderGate']].forEach(function(ids){
-      var f = document.getElementById(ids[0]), g = document.getElementById(ids[1]);
-      if(f) f.hidden = !on;
-      if(g) g.hidden = on;
+    [['cart','cartOrderFields','cartOrderGate','cartOrderBox'], ['sheet','sheetOrderFields','sheetOrderGate','sheetOrderBox']].forEach(function(ids){
+      var done = !!orderDone[ids[0]];
+      var f = document.getElementById(ids[1]), g = document.getElementById(ids[2]), box = document.getElementById(ids[3]);
+      if(f) f.hidden = done;
+      if(g) g.hidden = (on || done);
+      if(box) box.hidden = done;
+      var dn = document.getElementById(ids[0] + 'Done');
+      if(dn) dn.hidden = !done;
     });
     var cc = document.getElementById('cartCopy'), sc = document.getElementById('sheetCopy');
-    if(cc){ cc.textContent = on ? '📋 카톡 발주서(거래 연결) 복사' : '🔒 로그인 후 발주서 복사'; cc.setAttribute('data-locked', on ? '0' : '1'); }
-    if(sc){ sc.textContent = on ? '📋 발주서 복사' : '🔒 로그인 후 발주서 복사'; sc.setAttribute('data-locked', on ? '0' : '1'); }
+    if(cc){ cc.textContent = on ? '📋 발주서만 복사' : '🔒 로그인 후 발주서 복사'; cc.setAttribute('data-locked', on ? '0' : '1'); }
+    if(sc){ sc.textContent = on ? '📋 발주서만 복사' : '🔒 로그인 후 발주서 복사'; sc.setAttribute('data-locked', on ? '0' : '1'); }
     var cm = document.getElementById('cartMail'), sm = document.getElementById('sheetMail');
     [cm, sm].forEach(function(a){
       if(!a) return;
       if(on){
-        a.textContent = '✉️ 메일로 보내기 (ssalsurok@gmail.com)';
+        a.textContent = '✉️ 메일로 보내기';
         a.removeAttribute('data-locked');
         a.removeAttribute('role'); a.removeAttribute('tabindex');
         a.setAttribute('href', 'mailto:' + MAIL_TO);
@@ -5547,7 +6009,7 @@
   function userDisplayName(u){
     u = u || DB.user || {};
     var md = u.user_metadata || {};
-    return md.name || md.nickname || u.email || '카카오 회원';
+    return md.name || md.full_name || md.nickname || md.preferred_username || u.email || '카카오 회원';
   }
   function paintAuthBtn(){
     var tx = document.getElementById('acctTx'), ic = document.getElementById('acctIc'), b = document.getElementById('acctBtn');
@@ -5589,6 +6051,8 @@
         '<div class="au-actions">' +
         (p.role === 'supplier' ? '<button type="button" class="btn-primary" data-act="supplier">견적 등록하러 가기</button>' : '') +
         (p.role === 'admin' ? '<button type="button" class="btn-primary" data-act="admin">관리자 화면(발주·실명) 열기</button>' : '') +
+        (p.role === 'buyer' ? '<button type="button" class="btn-primary" data-act="myorders">📋 내 요청 내역 · 지난번 그대로 재주문</button>'
+          : '<button type="button" class="btn-ghost" data-act="myorders">📋 내 요청 내역 · 재주문</button>') +
         '<button type="button" class="btn-ghost" data-act="logout">로그아웃</button>' +
         '</div><div class="msg" id="authMsg"></div>';
       return;
@@ -5641,7 +6105,7 @@
       if(res.error) throw res.error;
       authMsgSet('ok', '로그인됐습니다.');
       setTimeout(function(){ closeAuth(); }, 400);
-      return refreshFromDb();
+      return loadProfile().then(function(){ return refreshFromDb(); });
     }).catch(function(e){ authMsgSet('err', '로그인 실패: ' + (e && e.message ? e.message : e)); });
   }
   function doAuthSignup(){
@@ -5696,32 +6160,46 @@
     if(!DB.profile){ fail('프로필을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
     var lines = cartLines();
     if(!lines.length){ fail('담은 견적이 없습니다.'); return; }
+    var def = savedBuyerDefaults();
     var addr = (document.getElementById('ordAddr').value || '').trim();
-    var phone = (document.getElementById('ordPhone').value || '').trim() || DB.profile.phone || '';
+    var phone = (document.getElementById('ordPhone').value || '').trim() || DB.profile.phone || def.phone || '';
     if(!addr){ fail('배송지 주소를 입력해 주세요.'); return; }
     var pay = (lines[0] && lines[0].pay) || 'pre';   /* 공급사 결제조건 중 첫 항목을 기록 (결제는 공급사와 직접) */
     var memo = (document.getElementById('ordMemo').value || '').trim();
     var t = cartTotals(lines);
+    var company = DB.profile.company_name || def.company || '';
+    var contactName = DB.profile.contact_name || def.name || '';
     var items = lines.map(function(l){
       var sp = specOf(l.item);
-      return {quoteId:l.qid, itemId:l.iid, name:l.item.name, spec:sp.size || '', qty:(l.mode === 'buy' ? l.qty : 1),
+      return {quoteId:l.qid, itemId:l.iid, name:l.item.name, spec:sp.size || '', unit:(l.item.unit || '개'), qty:(l.mode === 'buy' ? l.qty : 1),
         mode:l.mode, unitPrice:Math.round(l.per), goods:l.goods, ship:l.ship, total:l.total,
         supplierLabel:l.label, supplierId:l.q.supplier_id || null, pay:PAYS[l.pay].tag, src:srcOf(l.q)};
     });
     var row = {
-      buyer_id:DB.user.id, buyer_company:DB.profile.company_name || '', contact_name:DB.profile.contact_name || '',
+      buyer_id:DB.user.id, buyer_company:company, contact_name:contactName,
       phone:phone, address:addr, pay:pay, memo:memo, items:items,
       total_amount:Math.round(t.total), status:'received'
     };
+    /* 통합 버튼: DB 접수와 동시에 붙여넣을 발주서 문구를 만든다 (배송지·연락처 포함) */
+    var text = orderTextFromLines(lines, {company:company, name:contactName, phone:phone, addr:addr});
+    var mailto = mailtoHref('쌀수록 장바구니 발주서', text);
     msg.className = 'msg'; msg.textContent = '거래 연결 요청 접수 중…';
     dbSubmitOrder(row).then(function(res){
       if(res.error) throw res.error;
-      msg.className = 'msg ok';
-      msg.textContent = '거래 연결 요청을 접수했습니다. 접수번호 ' + String((res.data && res.data.id) || '').slice(0, 8) + ' · 담당자 확인 후 공급사와 연결해 드려요.';
-      document.getElementById('ordAddr').value = '';
-      document.getElementById('ordMemo').value = '';
+      var saved = res.data || row;
+      if(!saved.created_at) saved.created_at = new Date().toISOString();
+      if(!saved.items) saved.items = row.items;
+      saveBuyerDefaults({company:company, name:contactName, phone:phone, email:(DB.profile.email || (DB.user && DB.user.email) || ''), addr:addr});
+      clearPendingReq();
+      msg.className = 'msg'; msg.textContent = '';
+      finishOrderDone('cart', saved, text, mailto);
       dbSignal();
       return refreshFromDb();
+    }).then(function(){
+      /* 자동 채움이 방금 비운 칸을 다시 채우지 않도록 새로고침 뒤에 비운다 */
+      var a = document.getElementById('ordAddr'); if(a) a.value = '';
+      var m = document.getElementById('ordMemo'); if(m) m.value = '';
+      var p = document.getElementById('ordPhone'); if(p && !p.value) p.value = phone;
     }).catch(function(e){ fail('거래 연결 요청 접수 실패: ' + (e && e.message ? e.message : e)); });
   }
 
@@ -5740,31 +6218,47 @@
     var b = calcBuy(q, qty), c = calcConsign(q, qty);
     var useBuy = (mode === 'buy' && b.ok && !b.belowMoq);
     if(!useBuy && !c.ok){ fail('이 견적은 거래 연결 가능한 조건이 없습니다.'); return; }
+    var def = savedBuyerDefaults();
     var addr = (document.getElementById('sOrdAddr').value || '').trim();
-    var phone = (document.getElementById('sOrdPhone').value || '').trim() || DB.profile.phone || '';
+    var phone = (document.getElementById('sOrdPhone').value || '').trim() || DB.profile.phone || def.phone || '';
     if(!addr){ fail('배송지 주소를 입력해 주세요.'); return; }
+    var company = ((document.getElementById('sOrdCompany') || {}).value || '').trim() || DB.profile.company_name || def.company || '';
+    var contactName = DB.profile.contact_name || def.name || '';
     var memo = (document.getElementById('sOrdMemo').value || '').trim();
     var total = useBuy ? b.total : c.total;
     var line = {
-      quoteId:q.id, itemId:item.id, name:item.name, spec:specOf(item).size || '',
+      quoteId:q.id, itemId:item.id, name:item.name, spec:specOf(item).size || '', unit:(item.unit || '개'),
       qty:(useBuy ? qty : (c.tiered ? qty : 1)), mode:(useBuy ? 'buy' : 'consign'), unitPrice:Math.round(useBuy ? b.per : c.per),
       goods:(useBuy ? b.goods : (c.tiered ? c.goods : c.unit)), ship:(useBuy ? (b.ship + (b.jejuFee || 0)) : c.fee), total:total,
       supplierLabel:labelFor(q, sheetCtx.idx), supplierId:q.supplier_id || null, pay:PAYS[payCode].tag, src:srcOf(q)
     };
     var row = {
-      buyer_id:DB.user.id, buyer_company:DB.profile.company_name || '', contact_name:DB.profile.contact_name || '',
+      buyer_id:DB.user.id, buyer_company:company, contact_name:contactName,
       phone:phone, address:addr, pay:payCode, memo:memo, items:[line],
       total_amount:Math.round(total), status:'received'
     };
+    var siText = useBuy ? shipInfo(q, qty) : consignShipInfo(q, qty);
+    var textLine = {qid:q.id, iid:item.id, item:item, q:q, mode:line.mode, qty:line.qty, pay:payCode,
+      label:line.supplierLabel, goods:line.goods, ship:line.ship, shipKind:siText.kind, total:line.total, per:line.unitPrice};
+    var text = orderTextFromLines([textLine], {company:company, name:contactName, phone:phone, addr:addr});
+    var mailto = mailtoHref('쌀수록 거래 연결 요청 — ' + dispName(item), text);
     msg.className = 'msg'; msg.textContent = '거래 연결 요청 접수 중…';
     dbSubmitOrder(row).then(function(res){
       if(res.error) throw res.error;
-      msg.className = 'msg ok';
-      msg.textContent = '거래 연결 요청을 접수했습니다. 접수번호 ' + String((res.data && res.data.id) || '').slice(0, 8) + ' · 담당자 확인 후 공급사와 연결해 드려요.';
-      document.getElementById('sOrdAddr').value = '';
-      document.getElementById('sOrdMemo').value = '';
+      var saved = res.data || row;
+      if(!saved.created_at) saved.created_at = new Date().toISOString();
+      if(!saved.items) saved.items = row.items;
+      saveBuyerDefaults({company:company, name:contactName, phone:phone, email:(DB.profile.email || (DB.user && DB.user.email) || ''), addr:addr});
+      clearPendingReq();
+      msg.className = 'msg'; msg.textContent = '';
+      finishOrderDone('sheet', saved, text, mailto);
       dbSignal();
       return refreshFromDb();
+    }).then(function(){
+      /* 자동 채움이 방금 비운 칸을 다시 채우지 않도록 새로고침 뒤에 비운다 */
+      var a = document.getElementById('sOrdAddr'); if(a) a.value = '';
+      var m = document.getElementById('sOrdMemo'); if(m) m.value = '';
+      var p = document.getElementById('sOrdPhone'); if(p && !p.value) p.value = phone;
     }).catch(function(e){ fail('거래 연결 요청 접수 실패: ' + (e && e.message ? e.message : e)); });
   }
 
@@ -5841,11 +6335,12 @@
       if(!t) return;
       var act = t.getAttribute('data-act');
       if(act === 'tab'){ authMode = t.getAttribute('data-mode') || 'login'; paintAuthSheet(); }
-      else if(act === 'kakao') doAuthKakao();
-      else if(act === 'google') doAuthGoogle();
+      else if(act === 'kakao'){ doAuthKakao(); }
+      else if(act === 'google'){ doAuthGoogle(); }
       else if(act === 'login') doAuthLogin();
       else if(act === 'signup') doAuthSignup();
       else if(act === 'logout') doAuthLogout();
+      else if(act === 'myorders'){ closeAuth(); openMyOrders(); }
       else if(act === 'admin'){ closeAuth(); setView('admin'); }
       else if(act === 'supplier'){ closeAuth(); setView('supplier'); }
     });
@@ -5853,6 +6348,45 @@
     if(cb) cb.addEventListener('click', submitCartOrder);
     var sb = document.getElementById('sheetOrderBtn');
     if(sb) sb.addEventListener('click', submitSheetOrder);
+    /* ── 2026-12-23 발주 편의: 완료 배너 · CSV · 내 요청 내역 · 재주문 ── */
+    ['cart','sheet'].forEach(function(kind){
+      var cp = document.getElementById(kind + 'DoneCopy');
+      if(cp) cp.addEventListener('click', function(){
+        var d = orderDone[kind]; if(!d) return;
+        autoCopyText(d.text || '', function(ok){
+          d.copied = ok; paintOrderDone(kind);
+          toast(ok ? '발주서를 다시 복사했어요' : '자동 복사가 안 돼요 · 아래 칸을 길게 눌러 복사하세요');
+        });
+      });
+      var cv = document.getElementById(kind + 'DoneCsv');
+      if(cv) cv.addEventListener('click', function(){
+        var d = orderDone[kind]; if(!d || !d.order) return;
+        downloadText(orderCsvFilename(d.order), orderCsvText(d.order), 'text/csv');
+        toast('CSV 발주서를 내려받았어요');
+      });
+    });
+    var cartCsvBtn = document.getElementById('cartCsvBtn');
+    if(cartCsvBtn) cartCsvBtn.addEventListener('click', function(){
+      if(!DB.user){ gateMember(); return; }
+      var order = currentCartOrderForCsv();
+      if(!order.items.length){ toast('담은 견적이 없습니다'); return; }
+      downloadText(orderCsvFilename(order), orderCsvText(order), 'text/csv');
+      toast('CSV 발주서를 내려받았어요');
+    });
+    var mow = document.getElementById('myOrdersWrap');
+    if(mow) mow.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('[data-mo-close]')){ closeMyOrders(); return; }
+      var rb = e.target && e.target.closest ? e.target.closest('[data-reorder]') : null;
+      if(rb){ reorderFromOrder(rb.getAttribute('data-reorder')); return; }
+      var cbtn = e.target && e.target.closest ? e.target.closest('[data-order-csv]') : null;
+      if(cbtn){
+        var o = orderById(cbtn.getAttribute('data-order-csv'));
+        if(o){ downloadText(orderCsvFilename(o), orderCsvText(o), 'text/csv'); toast('CSV 발주서를 내려받았어요'); }
+      }
+    });
+    document.querySelectorAll('[data-myorders-open]').forEach(function(b){
+      b.addEventListener('click', openMyOrders);
+    });
     var ao = document.getElementById('adminOrders');
     if(ao) ao.addEventListener('click', onAdminOrderClick);
     var ar = document.getElementById('adminOrdersRefresh');
@@ -7034,8 +7568,9 @@
     var t = cartTotals(lines);
     var L = [];
     L.push('🛒 쌀수록 발주서 · ' + todayStr.replace(/-/g, '.'));
-    if(buyer && (buyer.company || buyer.phone)){
-      L.push('구매처: ' + (buyer.company || '(상호 미입력)') + ' · 연락처: ' + (buyer.phone || '(연락처 미입력)'));
+    if(buyer && (buyer.company || buyer.name || buyer.phone || buyer.addr)){
+      L.push('구매처: ' + (buyer.company || '(상호 미입력)') + (buyer.name ? ' · 담당: ' + buyer.name : '') + ' · 연락처: ' + (buyer.phone || '(연락처 미입력)'));
+      if(buyer.addr) L.push('배송지: ' + buyer.addr);
     }
     L.push('');
     cartGroups(lines).forEach(function(g){
@@ -7091,11 +7626,16 @@
     };
   }
   function sheetBuyerInfo(){
+    var def = savedBuyerDefaults();
     var comp = ((document.getElementById('sOrdCompany') || {}).value || '').trim();
     var phone = ((document.getElementById('sOrdPhone') || {}).value || '').trim();
+    var addr = ((document.getElementById('sOrdAddr') || {}).value || '').trim();
     if(!comp && DB.profile && DB.profile.company_name) comp = DB.profile.company_name;
+    if(!comp && def.company) comp = def.company;
     if(!phone && DB.profile && DB.profile.phone) phone = DB.profile.phone;
-    return {company:comp, phone:phone};
+    if(!phone && def.phone) phone = def.phone;
+    if(!addr && def.addr) addr = def.addr;
+    return {company:comp, name:(DB.profile && DB.profile.contact_name) || def.name || '', phone:phone, addr:addr};
   }
   function sheetOrderText(){
     var l = sheetLine();
@@ -7115,9 +7655,11 @@
     a.href = text ? mailtoHref('쌀수록 거래 연결 요청' + (item ? ' — ' + dispName(item) : ''), text) : ('mailto:' + MAIL_TO);
   }
   function cartBuyerInfo(){
-    var comp = (DB.profile && DB.profile.company_name) || '';
-    var phone = ((document.getElementById('ordPhone') || {}).value || '').trim() || ((DB.profile && DB.profile.phone) || '');
-    return {company:comp, phone:phone};
+    var def = savedBuyerDefaults();
+    var comp = (DB.profile && DB.profile.company_name) || def.company || '';
+    var phone = ((document.getElementById('ordPhone') || {}).value || '').trim() || ((DB.profile && DB.profile.phone) || '') || def.phone || '';
+    var addr = ((document.getElementById('ordAddr') || {}).value || '').trim() || def.addr || '';
+    return {company:comp, name:(DB.profile && DB.profile.contact_name) || def.name || '', phone:phone, addr:addr};
   }
   function refreshCartMail(){
     var a = document.getElementById('cartMail');
@@ -7255,8 +7797,11 @@
     refreshCartMail();
   }
   function openCart(){
+    orderDone.cart = null;               /* 새 요청 시트 → 완료 배너 초기화 */
+    paintReorderNote('');
     paintCart();
     paintMemberUI();
+    applyBuyerDefaultsToForms();         /* 로그인 회원: 빈 칸에 초안·최근 입력값·프로필 자동 채움 */
     var msg = document.getElementById('cartMsg');
     if(msg){ msg.className = 'msg'; msg.textContent = ''; }
     var __com = document.getElementById('cartOrderMsg'); if(__com){ __com.className = 'msg'; __com.textContent = ''; }
@@ -8422,6 +8967,8 @@
     if(mode === 'consign' && !c.ok) mode = 'buy';
     /* 기본 결제 방식: 공급사가 허용한 것 중 첫 번째(보통 선결제) */
     sheetCtx = {itemId:itemId, quoteId:quoteId, idx:idx, mode:mode, pay:payOf(q)[0]};
+    orderDone.sheet = null;              /* 새 요청 시트 → 완료 배너 초기화 */
+    applyBuyerDefaultsToForms();         /* 로그인 회원: 빈 칸에 초안·최근 입력값·프로필 자동 채움 */
     paintSheet();
     paintMemberUI();
     var __som = document.getElementById('sheetOrderMsg'); if(__som){ __som.className = 'msg'; __som.textContent = ''; }
@@ -10768,7 +11315,7 @@
     var sheetMailEl = document.getElementById('sheetMail');
     if(sheetMailEl) sheetMailEl.addEventListener('click', function(e){ if(!DB.user){ e.preventDefault(); gateMember(); } });
     document.querySelectorAll('[data-mg-open]').forEach(function(b){
-      b.addEventListener('click', function(){ openAuth('signup'); });
+      b.addEventListener('click', function(){ savePendingReq(); openAuth('signup'); });
     });
     ['sOrdCompany','sOrdAddr','sOrdPhone','sOrdMemo'].forEach(function(id){
       var el = document.getElementById(id);
