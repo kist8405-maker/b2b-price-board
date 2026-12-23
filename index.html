@@ -1562,6 +1562,19 @@
   .ir-none{color:var(--ink3)!important;font-weight:700!important}
   .ir-diff{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;margin-top:3px;background:var(--deal-bg);border:1px solid var(--deal-line);color:var(--deal-ink);font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1.45}
 
+  /* ── 목록 '더 보기' 버튼 (50개씩 렌더 · 리스트형·카드형 공통) ── */
+  #listMore{display:flex;justify-content:center;margin:14px 0 6px;padding:0 2px}
+  #listMoreBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;width:100%;max-width:440px;min-height:48px;padding:10px 18px;border:1.5px solid var(--emerald);border-radius:14px;background:var(--surface);color:var(--emerald-ink);font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(20,33,49,.04)}
+  #listMoreBtn:hover{background:var(--emerald-bg)}
+  #listMoreBtn:active{transform:none;background:var(--emerald-bg)}
+  #listMoreBtn:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
+  #listMoreBtn .lm-count{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
+  @media (max-width:560px){
+    #listMore{margin:12px 0 4px}
+    #listMoreBtn{min-height:50px;font-size:14px;padding:11px 14px}
+    #listMoreBtn .lm-count{font-size:11px}
+  }
+
   /* ── 카드 보기 (기존 그리드를 밝은 카드 톤으로) ── */
   @media (min-width:760px){
     #list{display:block}
@@ -1815,6 +1828,9 @@
     </div>
 
     <div id="list"></div>
+    <div id="listMore" hidden>
+      <button type="button" id="listMoreBtn" aria-controls="list">더 보기 <span class="lm-count" id="listMoreCount"></span></button>
+    </div>
   </section>
 
   <!-- ───────── 납품처: 견적 등록 ───────── -->
@@ -2176,7 +2192,7 @@
     <div class="msg" id="cartMsg"></div>
     <div class="orderbox" id="cartOrderBox">
       <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
-      <div class="rf-row"><input type="text" id="ordAddr" placeholder="배송지 주소 (예: 제주 서귀포시 성산읍 …)"></div>
+      <div class="rf-row"><input type="text" id="ordAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
       <div class="rf-row"><input type="tel" id="ordPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
       <div class="direct-note"><b>공급사별 결제조건 확인 후 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다. (중개수수료 0원)</div>
       <div class="rf-row"><input type="text" id="ordMemo" placeholder="요청사항 (선택 · 예: 12/20 오전 출고 희망)"></div>
@@ -2205,7 +2221,7 @@
     <div class="orderbox" id="sheetOrderBox">
       <div class="rf-title">직접 거래 연결 요청 <span>로그인 후 누르면 접수되고 담당자가 확인합니다</span></div>
       <div class="rf-row"><input type="text" id="sOrdCompany" placeholder="구매처 상호 (선택 · 예: ○○식당)"></div>
-      <div class="rf-row"><input type="text" id="sOrdAddr" placeholder="배송지 주소 (예: 제주 서귀포시 성산읍 …)"></div>
+      <div class="rf-row"><input type="text" id="sOrdAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
       <div class="rf-row"><input type="tel" id="sOrdPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
       <div class="rf-row"><input type="text" id="sOrdMemo" placeholder="요청사항 (선택)"></div>
       <button type="button" class="btn-primary" id="sheetOrderBtn">📨 직접 거래 연결 요청하기</button>
@@ -5806,10 +5822,13 @@
   function readRole(){ try{ return normRole(LS.getItem(ROLE_KEY)); }catch(e){ return ''; } }
 
   /* ───────── state ───────── */
+  /* 1단계 성능 최적화: 화면(DOM)에는 50개씩만 그리고, 요약·건수·정렬은 전체 로드 데이터 기준 */
+  var VIEW_PAGE_SIZE = 50;
   var state = {
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', sortTouched:false
+    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', sortTouched:false,
+    visibleLimit:VIEW_PAGE_SIZE
   };
 
   function loadState(){
@@ -6079,6 +6098,7 @@
   }
   function setCatFilter(c){
     state.cat = c;
+    state.visibleLimit = VIEW_PAGE_SIZE;
     document.querySelectorAll('#catFilter button').forEach(function(x){
       x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === state.cat));
     });
@@ -7579,6 +7599,31 @@
     if(btn) btn.setAttribute('aria-pressed', String(!!state.cheap));
   }
 
+  /* ── 목록 '더 보기' (50개씩 렌더) — items = 필터·정렬된 전체, DOM 에는 앞의 visibleLimit 개만 그린다 ── */
+  var lastListTotal = 0;
+  function paintListMore(shown, total){
+    var wrap = document.getElementById('listMore');
+    var btn = document.getElementById('listMoreBtn');
+    var cnt = document.getElementById('listMoreCount');
+    lastListTotal = total;
+    if(!wrap || !btn) return;
+    if(total <= shown){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    var remain = total - shown;
+    if(cnt){
+      cnt.textContent = '(' + BY(shown) + ' / ' + BY(total) + '개 표시 중' +
+        (remain < VIEW_PAGE_SIZE ? ' · 남은 ' + BY(remain) + '개' : '') + ')';
+    }
+    btn.setAttribute('aria-label', '더 보기 · 지금 ' + BY(shown) + '개 표시 중 · 전체 ' + BY(total) + '개 중 다음 ' + BY(Math.min(remain, VIEW_PAGE_SIZE)) + '개 더 보기');
+  }
+  function showMoreList(){
+    if(!lastListTotal) return;
+    var cur = state.visibleLimit || VIEW_PAGE_SIZE;
+    if(cur >= lastListTotal) return;
+    state.visibleLimit = Math.min(cur + VIEW_PAGE_SIZE, lastListTotal);
+    renderBuyer();
+  }
+
   function renderBuyer(){
     paintCatChips();
     paintDealStrip();
@@ -7589,13 +7634,16 @@
     list.className = (state.viewMode === 'card') ? 'as-card' : 'as-list';
     paintViewToggle();
     var items = filteredItems();
-    if(!items.length){
+    var totalN = items.length;
+    var shownN = Math.min(state.visibleLimit || VIEW_PAGE_SIZE, totalN);
+    if(!totalN){
       list.innerHTML = (state.cat === '__deal')
         ? '<div class="empty">🔥 지금은 표시할 <b>임박·특가</b> 상품이 없어요.<br>제조사·공급사가 소비기한 임박 · 재고 정리 · 행사 특가 상품을 등록하면<br>이곳과 메인 상단에 먼저 보여요.</div>'
         : '<div class="empty">조건에 맞는 품목이 없어요.<br>카테고리·온도 필터나 검색어를 바꿔 보세요.</div>';
     }else{
-      list.innerHTML = items.map(function(it, i){ return itemHTML(it, i); }).join('');
+      list.innerHTML = items.slice(0, shownN).map(function(it, i){ return itemHTML(it, i); }).join('');
     }
+    paintListMore(shownN, totalN);
     document.getElementById('stItems').textContent = items.length;
     /* 우측 요약 배지 — 지금 목록에 보이는 품목 수 (전체 공개 품목 수와 함께 실시간 표시) */
     var totalPub = 0;
@@ -10047,6 +10095,7 @@
   function setPm(v){
     if(v !== 'buy' && v !== 'consign') return;
     state.pm = v;
+    state.visibleLimit = VIEW_PAGE_SIZE;
     paintPmButtons();
     renderBuyer();
     if(cmpCtx) paintCompare();
@@ -10062,6 +10111,7 @@
     if(v === 'trust' && !sortAvail().review) return;         /* 구매평 0건이면 숨긴 정렬은 무시 */
     state.sortTouched = true;   /* 직접 정렬 칩을 누르면 첫 화면 기본(비교 가능 우선) 대신 버튼별 정렬로 */
     state.sort = v;
+    state.visibleLimit = VIEW_PAGE_SIZE;
     paintSortButtons();
     renderBuyer();
     if(cmpCtx) paintCompare();
@@ -10141,6 +10191,7 @@
     state.sort = 'price';
     state.sortTouched = false;
     state.pm = 'buy';
+    state.visibleLimit = VIEW_PAGE_SIZE;
 
     var qEl = document.getElementById('q');
     if(qEl) qEl.value = '';
@@ -10259,6 +10310,7 @@
       var fav = (e.target && e.target.closest) ? e.target.closest('[data-favf]') : null;
       if(fav){
         state.fav = !state.fav;
+        state.visibleLimit = VIEW_PAGE_SIZE;
         fav.setAttribute('aria-pressed', String(state.fav));
         renderBuyer();
         if(state.fav && !filteredItems().length){
@@ -10269,6 +10321,7 @@
       var cheap = (e.target && e.target.closest) ? e.target.closest('[data-cheap]') : null;
       if(cheap){
         state.cheap = !state.cheap;
+        state.visibleLimit = VIEW_PAGE_SIZE;
         renderBuyer();
         if(state.cheap && !filteredItems().length) toast('1,000원 이하 품목이 지금 조건에는 없어요.');
         return;
@@ -10276,6 +10329,7 @@
       var dp = (e.target && e.target.closest) ? e.target.closest('[data-dp]') : null;
       if(dp){
         state.dp = (state.dp === 'provide') ? 'all' : 'provide';
+        state.visibleLimit = VIEW_PAGE_SIZE;
         dp.setAttribute('aria-pressed', String(state.dp === 'provide'));
         renderBuyer();
       }
@@ -10292,6 +10346,7 @@
       setShipChip();
       shipInc.addEventListener('change', function(){
         state.shipInc = !!shipInc.checked;
+        state.visibleLimit = VIEW_PAGE_SIZE;
         setShipChip();
         renderBuyer();
         if(cmpCtx) paintCompare();
@@ -10347,9 +10402,14 @@
     var searchTimer = null;
     document.getElementById('q').addEventListener('input', function(){
       state.search = this.value;
+      state.visibleLimit = VIEW_PAGE_SIZE;
       if(searchTimer) clearTimeout(searchTimer);
       searchTimer = setTimeout(function(){ searchTimer = null; renderBuyer(); }, 140);
     });
+
+    /* 목록 '더 보기' 버튼 — 누를 때마다 +50개 (남은 게 적으면 남은 만큼만) */
+    var listMoreBtn = document.getElementById('listMoreBtn');
+    if(listMoreBtn) listMoreBtn.addEventListener('click', showMoreList);
 
     document.getElementById('catFilter').addEventListener('click', function(e){
       var b = e.target.closest('button[data-cat]');
@@ -10390,6 +10450,7 @@
       var b = e.target.closest('button[data-temp]');
       if(!b) return;
       state.temp = b.getAttribute('data-temp');
+      state.visibleLimit = VIEW_PAGE_SIZE;
       document.querySelectorAll('#tempFilter button').forEach(function(x){
         x.setAttribute('aria-pressed', String(x.getAttribute('data-temp') === state.temp));
       });
@@ -10401,6 +10462,7 @@
       var b = e.target.closest('button[data-pf]');
       if(!b) return;
       state.pay = b.getAttribute('data-pf');
+      state.visibleLimit = VIEW_PAGE_SIZE;
       document.querySelectorAll('#payFilter button').forEach(function(x){
         x.setAttribute('aria-pressed', String(x.getAttribute('data-pf') === state.pay));
       });
@@ -10412,6 +10474,7 @@
       var b = e.target.closest('button[data-exp]');
       if(!b) return;
       state.exp = b.getAttribute('data-exp');
+      state.visibleLimit = VIEW_PAGE_SIZE;
       document.querySelectorAll('#expFilter button').forEach(function(x){
         x.setAttribute('aria-pressed', String(x.getAttribute('data-exp') === state.exp));
       });
@@ -10438,6 +10501,7 @@
       var b = e.target.closest('[data-tf]');
       if(!b) return;
       state.trust = b.getAttribute('data-tf');
+      state.visibleLimit = VIEW_PAGE_SIZE;
       document.querySelectorAll('#trustFilter button').forEach(function(x){
         x.setAttribute('aria-pressed', String(x.getAttribute('data-tf') === state.trust));
       });
