@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>모바일 미리보기 390</title>
+<style>html,body{margin:0;padding:0;background:#cbd5e1;overflow:hidden}iframe{display:block;width:390px;height:844px;border:0;background:#fff}</style></head>
+<body><iframe id="fr" src="/?v=mob390"></iframe>
+<script>
+var p = new URLSearchParams(location.search);
+var fr = document.getElementById('fr');
+if(p.get('src')) fr.src = p.get('src');
+fr.addEventListener('load', function(){
+  if(p.get('y') === 'bottom'){
+    try{ fr.contentWindow.scrollTo(0, fr.contentDocument.documentElement.scrollHeight); }catch(e){}
+  }
+});
+</script></body></html>
