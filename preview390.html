@@ -7,9 +7,11 @@
 var p = new URLSearchParams(location.search);
 var fr = document.getElementById('fr');
 if(p.get('src')) fr.src = p.get('src');
-fr.addEventListener('load', function(){
-  if(p.get('y') === 'bottom'){
+if(p.get('y') === 'bottom'){
+  var tries = 0;
+  var iv = setInterval(function(){
     try{ fr.contentWindow.scrollTo(0, fr.contentDocument.documentElement.scrollHeight); }catch(e){}
-  }
-});
+    if(++tries > 20) clearInterval(iv);
+  }, 400);
+}
 </script></body></html>
