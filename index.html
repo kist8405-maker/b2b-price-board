@@ -11158,8 +11158,9 @@
       state.visibleLimit = VIEW_PAGE_SIZE;
       paintSearchClear();
       if(!state.search.trim()){ runSearchRender(); return; }   /* 비우면 즉시 전체 목록 */
-      if(searchComposing) return;                              /* 한글 조합 중에는 조합 확정 뒤 한 번만 */
-      scheduleSearch(200);
+      /* 한글 IME 조합 중에도 잠시 멈추면 결과를 보여 준다 (렌더링은 input#q 를 건드리지 않아 조합을 방해하지 않는다).
+         빠르게 이어 치는 동안에는 타이머가 계속 초기화되어 다시 그리지 않는다. */
+      scheduleSearch(searchComposing ? 220 : 200);
     });
     qEl.addEventListener('compositionstart', function(){ searchComposing = true; });
     qEl.addEventListener('compositionend', function(){
