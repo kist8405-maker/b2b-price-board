@@ -1681,6 +1681,104 @@
     .statline{margin:8px 2px 9px}
     .dealstrip{margin-bottom:8px}
   }
+
+  /* ── ★ 단골(즐겨찾기) · 🧮 위탁 마진 계산기 (2026-12-23) ── */
+  .ir-tools{display:flex;align-items:center;gap:4px}
+  .mrgbtn{
+    flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);
+    background:var(--surface2);color:var(--ink2);border-radius:8px;padding:5px 7px;
+    font-family:var(--sans);font-size:10.5px;font-weight:800;line-height:1.1;
+    letter-spacing:-.02em;cursor:pointer;white-space:nowrap;
+  }
+  .mrgbtn:hover{border-color:var(--emerald);color:var(--emerald-ink);background:var(--emerald-bg)}
+  .mrgbtn:active{transform:scale(.97)}
+  .mrgbtn:focus-visible{outline:2px solid var(--emerald);outline-offset:1px}
+  .mrgbtn .mc-ic{font-size:12px;line-height:1}
+  .ir-side .mrgbtn{padding:4px 6px;font-size:9.5px;border-radius:8px;background:transparent;border-color:transparent;color:var(--ink3)}
+  .ir-side .mrgbtn:hover{border-color:var(--line);background:var(--surface2);color:var(--emerald-ink)}
+  .cc-top{padding-right:96px}
+  .cc-top .mrgbtn{position:absolute;top:6px;right:40px;height:30px;padding:0 7px}
+  .qc-actions .mrgbtn{margin-right:auto;padding:8px 11px;font-size:12px;border-radius:9px}
+  .empty .empty-btn{
+    display:inline-block;margin-top:12px;border:1px solid var(--emerald);background:var(--emerald-bg);
+    color:var(--emerald-ink);border-radius:10px;padding:9px 16px;font-family:var(--sans);
+    font-size:12.5px;font-weight:800;cursor:pointer;
+  }
+  .empty .empty-btn:hover{background:var(--emerald);color:#04150e}
+  #quickFilter .tchip.marginchip{background:#F3F8F5;border-color:#BFE6D6;color:#046C4E;font-weight:800}
+  @media (prefers-color-scheme:dark){ #quickFilter .tchip.marginchip{background:#0c2a20;border-color:#1d5c47;color:#8ff0c8} }
+
+  /* ── 🧮 위탁 마진 계산기 시트 ── */
+  .sheet-wrap.mrg{z-index:62}
+  .sheet.mrg{max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+  .mrg-head{display:flex;align-items:center;gap:8px;margin:0 0 2px}
+  .mrg-head h3{flex:1;min-width:0;margin:0;font-size:16px;letter-spacing:-.02em}
+  .mrg-head .cmp-x{flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--ink2);font-size:13px;line-height:1;cursor:pointer}
+  .mrg-sub{font-size:11px;color:var(--ink3);margin:4px 0 10px;line-height:1.5}
+  .mrg-sub b{color:var(--ink2)}
+  .mrg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mrg-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .mrg-field span{font-size:10.5px;font-weight:700;color:var(--ink2);letter-spacing:-.01em;line-height:1.3}
+  .mrg-field input{
+    width:100%;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);
+    color:var(--ink);font-family:var(--mono);font-size:16px;font-weight:700;padding:0 11px;
+    outline:none;letter-spacing:-.02em;box-sizing:border-box;
+  }
+  .mrg-field input:focus{border-color:var(--emerald);background:var(--surface);box-shadow:0 0 0 2px rgba(10,138,95,.14)}
+  .mrg-field input::-webkit-outer-spin-button,.mrg-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .mrg-field input[type=number]{-moz-appearance:textfield}
+  .mrg-label{font-size:11px;font-weight:800;color:var(--ink2);margin:12px 0 5px;letter-spacing:-.01em}
+  .mrg-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .mchip{
+    height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
+    color:var(--ink2);font-family:var(--sans);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  .mchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:800}
+  .mrg-custom{display:flex;align-items:center;gap:5px;margin-top:6px}
+  .mrg-custom input{width:96px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);font-family:var(--mono);font-size:14px;font-weight:700;padding:0 9px;color:var(--ink)}
+  .mrg-custom span{font-size:11.5px;font-weight:700;color:var(--ink3)}
+  .mrg-out{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);padding:11px 12px 10px}
+  .mrg-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .mrg-main .lbl{font-size:11px;font-weight:800;color:var(--ink3)}
+  .mrg-main b{font-family:var(--mono);font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.15;color:var(--ink)}
+  .mrg-main b.pos{color:var(--emerald-ink)}
+  .mrg-main b.neg{color:#C0392B}
+  .mrg-main em{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+  .mrg-main em.pos{color:var(--emerald-ink);border-color:#bfe6d6;background:var(--emerald-bg)}
+  .mrg-main em.neg{color:#C0392B;border-color:#f0c4be;background:#fdf0ee}
+  .mrg-main em:empty{display:none}
+  .mrg-kv{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .mrg-kv > div{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:7px 9px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .mrg-kv span{font-size:9.5px;font-weight:700;color:var(--ink3);line-height:1.35}
+  .mrg-kv span i{font-style:normal;font-family:var(--mono)}
+  .mrg-kv b{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
+  .mrg-reco{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  .mrg-reco > span{display:block;font-size:10px;font-weight:800;color:var(--ink3);margin-bottom:4px}
+  .mrg-reco-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:11.5px}
+  .mrg-reco-row b{font-weight:700;color:var(--ink2)}
+  .mrg-reco-row span{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--emerald-ink);letter-spacing:-.03em}
+  .mrg-break{font-size:9.5px;color:var(--ink3);line-height:1.5;margin:8px 0 0;word-break:keep-all}
+  @media (prefers-color-scheme:dark){
+    .mrg-main b.neg,.mrg-main em.neg{color:#fca5a5}
+    .mrg-main em.neg{background:#2c1210;border-color:#7f1d1d}
+  }
+  @media (min-width:760px){
+    .sheet-wrap.mrg{align-items:center;padding:20px}
+    .sheet.mrg{border-radius:18px;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+    .sheet.mrg .grab{display:none}
+  }
+  @media (max-width:560px){
+    .ir-side .ir-tools{gap:2px}
+    .ir-side .mrgbtn{width:26px;height:26px;padding:0;justify-content:center;font-size:0}
+    .ir-side .mrgbtn .mc-tx{display:none}
+    .ir-side .mrgbtn .mc-ic{font-size:13px}
+    .cc-top{padding-right:70px}
+    .cc-top .mrgbtn{right:37px;top:6px;height:26px;padding:0 5px;font-size:0}
+    .cc-top .mrgbtn .mc-tx{display:none}
+    .cc-top .mrgbtn .mc-ic{font-size:13px}
+    .mrg-field input{height:42px;font-size:15px}
+    .mrg-main b{font-size:23px}
+  }
 </style>
 </head>
 <body>
@@ -1773,7 +1871,7 @@
         결제조건은 견적마다 <b>공급사 결제조건</b>으로 표시된 대로 공급사와 직접 진행해요 — <b>선결제(직입금)</b>가 기본이고, 카드·주·월결제는 공급사가 허용한 견적에만 표시돼요(주·월결제는 여신 승인 거래처 한도 내).<br>
         견적마다 <b>구매평·정시출고·CS 지표</b>와 <b>출고 소요일</b>이 붙어요. 구매평은 실거래 후기만 쌓고, 후기가 없으면 <b>평가 대기</b>로 표시해요.<br>
         <b>📄 상세페이지 제공</b>은 위탁·공구 판매자에게 상세페이지 이미지·자료를 넘겨줄 수 있는 견적, <b>미제공</b>은 자료가 없는 견적, <b>확인 필요</b>는 아직 확인하지 못한 견적이에요(거래 연결 전 확인).<br>
-        여러 견적을 한 번에 비교하려면 견적마다 <b>[담기]</b>를 눌러 <b>🛒 장바구니</b>에 모으세요. 상품가·배송비 합계와 <b>공급사별 묶음</b>을 계산해 <b>직거래 연결 요청하기 (발주서 자동복사)</b> 버튼 한 번으로 접수와 발주서 복사가 함께 돼요. 단골 품목은 <b>☆</b>로 찜해 두면 <b>⭐ 내 찜</b>에서만 모아 봅니다.<span id="guideSupOnly"><br>
+        여러 견적을 한 번에 비교하려면 견적마다 <b>[담기]</b>를 눌러 <b>🛒 장바구니</b>에 모으세요. 상품가·배송비 합계와 <b>공급사별 묶음</b>을 계산해 <b>직거래 연결 요청하기 (발주서 자동복사)</b> 버튼 한 번으로 접수와 발주서 복사가 함께 돼요. 단골 품목은 <b>☆</b>를 눌러 <b>★</b>로 담아 두면 <b>★ 단골</b>에서만 모아 봅니다.<span id="guideSupOnly"><br>
         단가표가 여러 장이면 <b>견적 등록</b> 탭의 <b>표준 CSV 양식</b>으로 한 번에 올릴 수 있어요.<br>
         <b>CS 접수 시 필수</b> — 발주일 · 주문자 성명 · 운송장번호 · 운송장 보이는 박스 사진 1장 · 문제 상품 사진 2장(수령 후 2일 이내 전달). 임의 폐기 시 환불·재발송 불가.</span>
       </div>
@@ -1816,9 +1914,10 @@
 
       <div class="ctrl-sub">
         <div class="tchips" id="quickFilter">
-          <button type="button" class="tchip favchip" data-favf="1" aria-pressed="false">⭐ 내 찜 <b id="favN">0</b></button>
+          <button type="button" class="tchip favchip" data-favf="1" aria-pressed="false" title="★ 표시한 단골 품목만 보기">★ 단골(<b id="favN">0</b>)</button>
           <button type="button" class="tchip cheapchip" id="cheapChip" data-cheap="1" aria-pressed="false" title="공급가 1,000원 이하 품목만 보기 · 배송료 포함 체크 시 포함가 기준">💰 1,000원 이하 <b id="cheapN">0</b></button>
           <button type="button" class="tchip" data-dp="provide" aria-pressed="false">📄 상세페이지 제공만</button>
+          <button type="button" class="tchip marginchip" data-margin-open="1" title="매입 단가·택배비·판매가로 1건당 순수익과 마진율 계산">🧮 마진 계산기</button>
         </div>
 
         <!-- 거래 방식 전환 탭 — 초기에는 사입을 제외하고 직배송·공급가 단일 모드로 보여 준다.
@@ -2229,6 +2328,55 @@
   <div class="sheet cmp" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
     <div class="grab"></div>
     <div id="compareBody"></div>
+  </div>
+</div>
+
+<!-- ───────── 🧮 위탁 마진 계산기 ───────── -->
+<div class="sheet-wrap mrg" id="marginWrap" hidden>
+  <div class="sheet-back" data-mgclose="1"></div>
+  <div class="sheet mrg" role="dialog" aria-modal="true" aria-labelledby="mrgTitle">
+    <div class="grab"></div>
+    <div class="mrg-head">
+      <h3 id="mrgTitle">🧮 위탁 마진 계산기</h3>
+      <button type="button" class="cmp-x" data-mgclose="1" aria-label="마진 계산기 닫기">✕</button>
+    </div>
+    <p class="mrg-sub" id="mrgSub">매입 단가와 판매가를 넣으면 <b>1건당 순수익</b>과 <b>마진율</b>을 바로 계산해요.</p>
+    <div class="mrg-grid">
+      <label class="mrg-field"><span>매입 단가 (원)</span><input type="number" inputmode="numeric" id="mBuy" min="0" step="1" placeholder="0"></label>
+      <label class="mrg-field"><span>택배비 (원)</span><input type="number" inputmode="numeric" id="mShip" min="0" step="1" placeholder="0"></label>
+      <label class="mrg-field"><span>부가세 · 기타원가 (원)</span><input type="number" inputmode="numeric" id="mExtra" min="0" step="1" value="0" placeholder="0"></label>
+      <label class="mrg-field"><span>판매가 (원)</span><input type="number" inputmode="numeric" id="mSell" min="0" step="1" placeholder="0"></label>
+    </div>
+    <div class="mrg-label">판매 채널 수수료</div>
+    <div class="mrg-chips" id="mrgChannels" role="group" aria-label="판매 채널 수수료 프리셋">
+      <button type="button" class="mchip" data-mfee="0" aria-pressed="true">직접/카톡 0%</button>
+      <button type="button" class="mchip" data-mfee="6" aria-pressed="false">스마트스토어 6%</button>
+      <button type="button" class="mchip" data-mfee="11" aria-pressed="false">쿠팡 11%</button>
+      <button type="button" class="mchip" data-mfee="12" aria-pressed="false">오픈마켓 12%</button>
+      <button type="button" class="mchip" data-mfee="custom" aria-pressed="false">직접 입력</button>
+    </div>
+    <div class="mrg-custom" id="mrgCustom" hidden>
+      <input type="number" inputmode="decimal" id="mFee" min="0" max="100" step="0.1" placeholder="수수료" aria-label="직접 입력 수수료율 (%)"><span>%</span>
+    </div>
+    <div class="mrg-out" id="mrgOut" aria-live="polite">
+      <div class="mrg-main">
+        <span class="lbl">1건당 순수익</span>
+        <b id="mProfit">0원</b>
+        <em id="mProfitTag"></em>
+      </div>
+      <div class="mrg-kv">
+        <div><span>마진율</span><b id="mRate">—</b></div>
+        <div><span>판매 수수료 <i id="mFeeLbl">0%</i></span><b id="mFeeAmt">0원</b></div>
+      </div>
+      <div class="mrg-reco">
+        <span>권장 최소 판매가 (수수료 반영)</span>
+        <div class="mrg-reco-row"><b>마진 20% 기준</b><span id="mReco20">—</span></div>
+        <div class="mrg-reco-row"><b>마진 30% 기준</b><span id="mReco30">—</span></div>
+      </div>
+      <p class="mrg-break" id="mrgBreak"></p>
+    </div>
+    <p class="mrg-break" style="margin-top:9px">※ 순수익 = 판매가 − 판매 수수료 − 매입 단가 − 택배비 − 부가세·기타원가. 권장 판매가는 마진율이 기준에 맞도록 (매입 + 택배 + 기타) ÷ (1 − 수수료율 − 마진율)로 계산해 올림합니다.</p>
+    <button type="button" class="btn-ghost" data-mgclose="1">닫기</button>
   </div>
 </div>
 
@@ -6885,37 +7033,60 @@
     if(s === '미제공') return '<span class="dp no" title="상세페이지 자료를 넘겨주지 않는 견적">📄 상세페이지 미제공</span>';
     return '<span class="dp chk" title="상세페이지 자료 제공 여부를 아직 확인하지 못했습니다 · 거래 연결 전 공급사 확인">📄 상세페이지 확인 필요</span>';
   }
-  /* ───────── 단골 관심 품목(찜) ─────────
-     품목 id 배열을 b2b2:favs 한 칸에 담는다. 단가판 데이터가 바뀌어 없어진 id는 그냥 무시한다.
-  */
-  function readFavs(){
-    var v = readJSON(PRE + 'favs');
-    return (v && v.length) ? v : [];
+  /* ───────── ★ 단골(즐겨찾기) ─────────
+     내가 ★표시한 품목 id 배열을 localStorage 'ssalsurok_favs_v1'에 담는다.
+     비회원도 바로 쓸 수 있고, 나중에 로그인 계정 동기화를 붙일 때도
+     이 헬퍼(getFavs/saveFavs/toggleFav)만 바꾸면 된다.
+     예전 키(b2b2:favs)에 담긴 목록은 처음 한 번만 옮겨 온다. */
+  var FAV_KEY = 'ssalsurok_favs_v1';
+  var FAV_KEY_OLD = PRE + 'favs';
+  function normalizeFavs(v){
+    if(!v || !v.length) return [];
+    var out = [];
+    for(var i=0;i<v.length;i++){
+      var id = String(v[i] == null ? '' : v[i]);
+      if(id && out.indexOf(id) < 0) out.push(id);
+    }
+    return out;
   }
-  function isFav(itemId){ return readFavs().indexOf(itemId) >= 0; }
-  function favCount(){ return readFavs().length; }
+  function getFavs(){
+    var raw = null, has = false;
+    try{ has = (LS.getItem(FAV_KEY) !== null); if(has) raw = JSON.parse(LS.getItem(FAV_KEY)); }catch(e){ raw = null; }
+    if(has) return normalizeFavs(raw);
+    var old = normalizeFavs(readJSON(FAV_KEY_OLD));
+    try{ LS.setItem(FAV_KEY, JSON.stringify(old)); if(LS.getItem(FAV_KEY_OLD) !== null) LS.removeItem(FAV_KEY_OLD); }catch(e){}
+    return old;
+  }
+  function saveFavs(favs){
+    var out = normalizeFavs(favs);
+    writeJSON(FAV_KEY, out);
+    return out;
+  }
+  function readFavs(){ return getFavs(); }
+  function isFav(pid){ return getFavs().indexOf(pid) >= 0; }
+  function favCount(){ return getFavs().length; }
   function paintFavCount(){
     var el = document.getElementById('favN');
     if(el) el.textContent = String(favCount());
   }
-  function toggleFav(itemId){
-    if(!itemId) return false;
-    var favs = readFavs();
-    var i = favs.indexOf(itemId);
-    if(i >= 0) favs.splice(i, 1); else favs.push(itemId);
-    writeJSON(PRE + 'favs', favs);
+  function toggleFav(pid){
+    if(!pid) return false;
+    var favs = getFavs();
+    var i = favs.indexOf(pid);
+    if(i >= 0) favs.splice(i, 1); else favs.push(pid);
+    favs = saveFavs(favs);
     paintFavCount();
-    var on = (favs.indexOf(itemId) >= 0);
+    var on = (favs.indexOf(pid) >= 0);
     if(state.fav){ renderBuyer(); if(cmpCtx) paintCompare(); return on; }
-    var bs = (document.querySelectorAll ? document.querySelectorAll('[data-fav="' + itemId + '"]') : null) || [];
+    var bs = (document.querySelectorAll ? document.querySelectorAll('[data-fav="' + pid + '"]') : null) || [];
     for(var k=0;k<bs.length;k++){
       var b = bs[k];
-      b.textContent = on ? '⭐' : '☆';
+      b.textContent = on ? '★' : '☆';
       b.setAttribute('aria-pressed', String(on));
-      b.setAttribute('title', on ? '단골 찜 해제' : '단골 품목으로 찜하기');
+      b.setAttribute('title', on ? '★ 단골 해제' : '★ 단골 품목으로 담기');
     }
     if(cmpCtx) paintCompare();
-    toast(on ? '⭐ 단골 찜에 담았어요 · 내 찜 ' + favs.length + '개' : '찜을 해제했어요 · 내 찜 ' + favs.length + '개');
+    toast(on ? '★ 단골에 담았어요 · 단골 ' + favs.length + '개' : '★ 단골에서 뺐어요 · 단골 ' + favs.length + '개');
     return on;
   }
   /* ───────── 결제 조건 ─────────
@@ -8129,7 +8300,10 @@
         '</div>' +
       '</div>' +
       '<div class="ir-side">' +
-        '<button type="button" class="favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' + (fav ? '단골 찜 해제' : '단골 품목으로 찜하기') + '">' + (fav ? '⭐' : '☆') + '</button>' +
+        '<div class="ir-tools">' +
+          '<button type="button" class="favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + (fav ? '★ 단골 해제' : '★ 단골 담기') + '" title="' + (fav ? '★ 단골 해제' : '★ 단골 품목으로 담기') + '">' + (fav ? '★' : '☆') + '</button>' +
+          '<button type="button" class="mrgbtn" data-margin="' + item.id + '" title="이 품목 최저가로 위탁 마진 계산하기" aria-label="위탁 마진 계산기 열기"><span class="mc-ic" aria-hidden="true">🧮</span><span class="mc-tx">마진</span></button>' +
+        '</div>' +
         priceHtml +
       '</div>' +
     '</article>';
@@ -8202,7 +8376,8 @@
       '<div class="cc-top">' +
         '<span class="cat">' + esc(item.cat || '기타') + '</span>' +
         (specVal(s.temp) ? '<span class="temp ' + tempClass(s.temp) + '">' + esc(s.temp) + '</span>' : '') +
-        '<button type="button" class="favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' + (fav ? '단골 찜 해제' : '단골 품목으로 찜하기') + '">' + (fav ? '⭐' : '☆') + '</button>' +
+        '<button type="button" class="favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + (fav ? '★ 단골 해제' : '★ 단골 담기') + '" title="' + (fav ? '★ 단골 해제' : '★ 단골 품목으로 담기') + '">' + (fav ? '★' : '☆') + '</button>' +
+        '<button type="button" class="mrgbtn" data-margin="' + item.id + '" title="이 품목 최저가로 위탁 마진 계산하기" aria-label="위탁 마진 계산기 열기"><span class="mc-ic" aria-hidden="true">🧮</span><span class="mc-tx">마진</span></button>' +
       '</div>' +
       '<div class="cc-name">' + esc(dname) + '</div>' +
       (bits.length ? '<div class="cc-spec">' + esc(bits.join(' · ')) + '</div>' : '') +
@@ -8365,9 +8540,16 @@
     var totalN = items.length;
     var shownN = Math.min(state.visibleLimit || VIEW_PAGE_SIZE, totalN);
     if(!totalN){
-      list.innerHTML = (state.cat === '__deal')
-        ? '<div class="empty">🔥 지금은 표시할 <b>임박·특가</b> 상품이 없어요.<br>제조사·공급사가 소비기한 임박 · 재고 정리 · 행사 특가 상품을 등록하면<br>이곳과 메인 상단에 먼저 보여요.</div>'
-        : '<div class="empty">조건에 맞는 품목이 없어요.<br>카테고리·온도 필터나 검색어를 바꿔 보세요.</div>';
+      if(state.fav){
+        var favTotal = favCount();
+        list.innerHTML = favTotal
+          ? '<div class="empty favempty">★ 단골 품목 ' + BY(favTotal) + '개 중 지금 조건에 맞는 품목이 없어요.<br>검색어·필터를 바꾸거나 전체 품목을 봐 보세요.<br><button type="button" class="empty-btn" data-favall="1">전체 보기</button></div>'
+          : '<div class="empty favempty">★ 단골 품목이 아직 없어요.<br>품목 오른쪽 <b>☆</b>를 눌러 <b>★</b>로 담아 두면<br>다음에 <b>★ 단골</b>에서 바로 모아 볼 수 있어요.<br><button type="button" class="empty-btn" data-favall="1">전체 보기</button></div>';
+      }else{
+        list.innerHTML = (state.cat === '__deal')
+          ? '<div class="empty">🔥 지금은 표시할 <b>임박·특가</b> 상품이 없어요.<br>제조사·공급사가 소비기한 임박 · 재고 정리 · 행사 특가 상품을 등록하면<br>이곳과 메인 상단에 먼저 보여요.</div>'
+          : '<div class="empty">조건에 맞는 품목이 없어요.<br>카테고리·온도 필터나 검색어를 바꿔 보세요.</div>';
+      }
     }else{
       list.innerHTML = items.slice(0, shownN).map(function(it, i){ return itemHTML(it, i); }).join('');
     }
@@ -8445,6 +8627,148 @@
   function closeCompare(){
     document.getElementById('compareWrap').hidden = true;
     cmpCtx = null;
+  }
+
+  /* ───────── 🧮 위탁 마진 계산기 ─────────
+     품목/견적에서 열면 최저 공급가 + 1개 기준 택배비를 자동 입력한다.
+     (배송료 포함 토글 상태면 포함가 기준으로 고른 대표 견적 — priceInfoOf)
+     판매가·채널 수수료를 넣으면 1건당 순수익·마진율·권장 최소 판매가를 실시간 계산. */
+  var mrgCtx = {fee:0, custom:false, itemId:'', quoteId:''};
+  function isMarginOpen(){
+    var w = document.getElementById('marginWrap');
+    return !!(w && !w.hidden);
+  }
+  function marginNum(id){
+    var el = document.getElementById(id);
+    if(!el) return 0;
+    var n = parseFloat(String(el.value || '').replace(/[^0-9.\-]/g, ''));
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+  function clampFeePct(v){
+    if(!isFinite(v) || v < 0) return 0;
+    if(v > 100) return 100;
+    return Math.round(v * 100) / 100;
+  }
+  function marginShipOne(q){
+    if(!q) return {fee:0, kind:'unknown'};
+    var si = listShipOf(q, 1);
+    if(si.kind === 'amount' && si.fee > 0) return {fee:si.fee, kind:'amount'};
+    return {fee:0, kind:si.kind};
+  }
+  function paintMarginChips(){
+    var wrap = document.getElementById('mrgChannels');
+    if(wrap){
+      var btns = wrap.querySelectorAll('[data-mfee]');
+      for(var i=0;i<btns.length;i++){
+        var v = btns[i].getAttribute('data-mfee');
+        var on = (v === 'custom') ? !!mrgCtx.custom : (!mrgCtx.custom && Number(v) === mrgCtx.fee);
+        btns[i].setAttribute('aria-pressed', String(on));
+      }
+    }
+    var cw = document.getElementById('mrgCustom');
+    if(cw) cw.hidden = !mrgCtx.custom;
+    var fe = document.getElementById('mFee');
+    if(fe && mrgCtx.custom) fe.value = String(mrgCtx.fee);
+  }
+  function setMarginFee(btn){
+    var v = btn.getAttribute('data-mfee');
+    if(v === 'custom'){
+      mrgCtx.custom = true;
+      var fe = document.getElementById('mFee');
+      if(fe && !fe.value) fe.value = String(mrgCtx.fee || '');
+      paintMarginChips();
+      if(fe){ try{ fe.focus(); }catch(e){} }
+    }else{
+      mrgCtx.custom = false;
+      mrgCtx.fee = clampFeePct(Number(v) || 0);
+      paintMarginChips();
+    }
+    calcMargin();
+  }
+  function openMargin(opts){
+    opts = opts || {};
+    var itemId = opts.itemId || '', quoteId = opts.quoteId || '';
+    var item = itemId ? itemById(itemId) : null;
+    var q = quoteId ? quoteById(quoteId) : null;
+    var buy = 0, ship = 0, shipKind = 'unknown', sub = '';
+    if(item){
+      if(!q){
+        var pi = priceInfoOf(item);
+        q = pi.quote || null;
+      }
+      if(q){
+        var lp = listPriceOf(q);
+        buy = (lp === null || lp === undefined) ? 0 : Math.round(lp);
+        var sh = marginShipOne(q);
+        ship = sh.fee; shipKind = sh.kind;
+      }
+      var unit = item.unit || '개';
+      var label = dispName(item);
+      if(buy > 0){
+        sub = '<b>' + esc(label) + '</b> · 공급가 ' + won(buy) + ' + 택배비 ' + won(ship) + ' (' + esc(unit) + ' 1개 기준' + (state.shipInc ? ' · 배송료 포함 기준 최저 견적' : ' · 최저가 견적') + ')' +
+          (shipKind === 'unknown' ? ' — 택배비 별도(미확인)라 필요하면 직접 넣어 주세요' : (shipKind === 'free' ? ' — 무료배송' : ''));
+      }else{
+        sub = '<b>' + esc(label) + '</b> · 공급가를 확인하지 못해 직접 입력해 주세요.';
+      }
+    }else{
+      sub = '매입 단가와 판매가를 넣으면 <b>1건당 순수익</b>과 <b>마진율</b>을 바로 계산해요.';
+    }
+    mrgCtx = {fee:clampFeePct(mrgCtx && mrgCtx.fee) || 0, custom:!!(mrgCtx && mrgCtx.custom), itemId:itemId, quoteId:(q && q.id) || quoteId};
+    var elSub = document.getElementById('mrgSub');
+    if(elSub) elSub.innerHTML = sub;
+    var setVal = function(id, v){ var el = document.getElementById(id); if(el) el.value = v; };
+    setVal('mBuy', buy ? String(buy) : '');
+    setVal('mShip', ship ? String(ship) : (shipKind === 'free' ? '0' : ''));
+    setVal('mExtra', '0');
+    setVal('mSell', '');
+    paintMarginChips();
+    document.getElementById('marginWrap').hidden = false;
+    calcMargin();
+  }
+  function calcMargin(){
+    var buy = marginNum('mBuy'), ship = marginNum('mShip'), extra = marginNum('mExtra'), sell = marginNum('mSell');
+    var feePct = clampFeePct(mrgCtx.fee || 0);
+    var feeAmt = sell * feePct / 100;
+    var cost = buy + ship + extra;
+    var profit = sell - feeAmt - cost;
+    var hasSell = sell > 0;
+    var rate = hasSell ? (profit / sell * 100) : null;
+    var profEl = document.getElementById('mProfit');
+    var tagEl = document.getElementById('mProfitTag');
+    if(profEl){
+      profEl.textContent = (profit < 0 ? '-' : '') + won(Math.abs(Math.round(profit)));
+      profEl.className = (profit > 0 ? 'pos' : (profit < 0 ? 'neg' : ''));
+    }
+    if(tagEl){
+      if(!hasSell){ tagEl.textContent = '판매가 입력'; tagEl.className = ''; }
+      else if(profit > 0){ tagEl.textContent = '흑자'; tagEl.className = 'pos'; }
+      else if(profit < 0){ tagEl.textContent = '적자'; tagEl.className = 'neg'; }
+      else { tagEl.textContent = '본전'; tagEl.className = ''; }
+    }
+    var rateEl = document.getElementById('mRate');
+    if(rateEl) rateEl.textContent = (rate === null) ? '—' : (Math.round(rate * 10) / 10).toFixed(1) + '%';
+    var feeLbl = document.getElementById('mFeeLbl');
+    if(feeLbl) feeLbl.textContent = (Math.round(feePct * 10) / 10) + '%';
+    var feeEl = document.getElementById('mFeeAmt');
+    if(feeEl) feeEl.textContent = won(Math.round(feeAmt));
+    function recoFor(m){
+      var denom = 1 - feePct / 100 - m;
+      if(!(cost > 0) || denom <= 0) return null;
+      return Math.ceil(cost / denom);
+    }
+    var r20 = recoFor(0.20), r30 = recoFor(0.30);
+    var e20 = document.getElementById('mReco20'), e30 = document.getElementById('mReco30');
+    if(e20) e20.textContent = (r20 === null) ? '—' : won(r20);
+    if(e30) e30.textContent = (r30 === null) ? '—' : won(r30);
+    var br = document.getElementById('mrgBreak');
+    if(br){
+      br.textContent = '판매가 ' + won(Math.round(sell)) + ' − 수수료 ' + won(Math.round(feeAmt)) + ' − 매입 ' + won(Math.round(buy)) +
+        ' − 택배 ' + won(Math.round(ship)) + ' − 기타 ' + won(Math.round(extra)) + ' = ' + (profit < 0 ? '-' : '') + won(Math.abs(Math.round(profit)));
+    }
+  }
+  function closeMargin(){
+    var w = document.getElementById('marginWrap');
+    if(w) w.hidden = true;
   }
 
   /* 정렬 데이터 보유 여부 — 주문·구매평이 0건이면 해당 정렬 버튼은 숨기고, 쌓이면 자동으로 다시 보인다 (2026-12-22) */
@@ -8609,6 +8933,7 @@
       payLine(q) +
       expLine(q) +
       '<div class="qc-actions">' +
+        '<button type="button" class="mrgbtn" data-margin="' + item.id + '" data-mquote="' + q.id + '" title="이 견적 가격·택배비로 위탁 마진 계산하기">🧮 마진</button>' +
         '<button type="button" class="addcart" data-add="' + q.id + '" data-item="' + item.id + '" title="지금 고른 수량·거래방식으로 장바구니에 담기">🛒 담기</button>' +
         '<button type="button" class="order" data-order="' + q.id + '" data-item="' + item.id + '" title="이 견적으로 거래 연결을 요청합니다">연결 요청</button>' +
       '</div>' +
@@ -8680,7 +9005,7 @@
         '<h3 id="cmpTitle">' + esc(dispName(item)) + '</h3>' +
         (bits.length ? '<div class="cmp-spec">' + esc(bits.join(' · ')) + '</div>' : '') +
       '</div>' +
-      '<button type="button" class="cmp-fav favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' + (fav ? '단골 찜 해제' : '단골 품목으로 찜하기') + '">' + (fav ? '⭐' : '☆') + '</button>' +
+      '<button type="button" class="cmp-fav favbtn" data-fav="' + item.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + (fav ? '★ 단골 해제' : '★ 단골 담기') + '" title="' + (fav ? '★ 단골 해제' : '★ 단골 품목으로 담기') + '">' + (fav ? '★' : '☆') + '</button>' +
       '<button type="button" class="cmp-x" data-cclose="1" aria-label="비교 닫기">✕</button>' +
     '</div>';
 
@@ -10904,6 +11229,7 @@
   function resetToHome(){
     /* 열린 시트·모달은 모두 닫는다 */
     try{ closeCompare(); }catch(e){}
+    try{ closeMargin(); }catch(e){}
     try{ closeCart(); }catch(e){}
     try{ closeSheet(); }catch(e){}
     try{ closeReview(); }catch(e){}
@@ -11043,8 +11369,10 @@
     document.getElementById('guideClose').addEventListener('click', closeGuide);
     document.getElementById('guideOpen').addEventListener('click', openGuide);
 
-    /* ⭐ 내 찜 · 📄 상세페이지 제공만 (빠른 필터) */
+    /* ★ 단골 · 🧮 마진 계산기 · 💰 1,000원 이하 · 📄 상세페이지 제공만 (빠른 필터) */
     document.getElementById('quickFilter').addEventListener('click', function(e){
+      var mopen = (e.target && e.target.closest) ? e.target.closest('[data-margin-open]') : null;
+      if(mopen){ openMargin({}); return; }
       var fav = (e.target && e.target.closest) ? e.target.closest('[data-favf]') : null;
       if(fav){
         state.fav = !state.fav;
@@ -11052,7 +11380,7 @@
         fav.setAttribute('aria-pressed', String(state.fav));
         renderBuyer();
         if(state.fav && !filteredItems().length){
-          toast('찜한 품목이 아직 없어요. 품목 이름 옆 ☆를 눌러 담아 보세요.');
+          toast(favCount() ? '조건에 맞는 ★ 단골 품목이 없어요. 검색어·필터를 바꿔 보세요.' : '★ 단골 품목이 아직 없어요. 품목 옆 ☆를 눌러 담아 보세요.');
         }
         return;
       }
@@ -11290,6 +11618,21 @@
       if(cmpCtx) paintCompare();
     });
 
+    /* 🧮 위탁 마진 계산기: 닫기 · 채널 수수료 칩 · 입력값 실시간 계산 */
+    document.getElementById('marginWrap').addEventListener('click', function(e){
+      if(e.target.closest('[data-mgclose]')){ closeMargin(); return; }
+      var ch = e.target.closest('[data-mfee]');
+      if(ch){ setMarginFee(ch); return; }
+    });
+    document.getElementById('marginWrap').addEventListener('input', function(e){
+      if(e.target && e.target.id === 'mFee'){
+        mrgCtx.fee = clampFeePct(parseFloat(e.target.value));
+        calcMargin();
+        return;
+      }
+      calcMargin();
+    });
+
     document.getElementById('reviewWrap').addEventListener('click', function(e){
       if(e.target.closest('[data-close]')) closeReview();
     });
@@ -11317,11 +11660,20 @@
       updatePreview();
     });
 
-    /* 품목 카드: 찜 버튼을 뺀 곳을 누르면 공급사 비교 모달이 열린다 */
+    /* 품목 카드: 찜·마진 버튼을 뺀 곳을 누르면 공급사 비교 모달이 열린다 */
     document.getElementById('list').addEventListener('click', function(e){
+      var favAllBtn = e.target.closest('[data-favall]');
+      if(favAllBtn){ e.stopPropagation(); resetToHome(); return; }
       var favBtn = e.target.closest('[data-fav]');
       if(favBtn){
+        e.stopPropagation();
         toggleFav(favBtn.getAttribute('data-fav'));
+        return;
+      }
+      var mrgBtn = e.target.closest('[data-margin]');
+      if(mrgBtn){
+        e.stopPropagation();
+        openMargin({itemId: mrgBtn.getAttribute('data-margin'), quoteId: mrgBtn.getAttribute('data-mquote') || ''});
         return;
       }
       var open = e.target.closest('[data-open]');
@@ -11332,7 +11684,7 @@
 
     document.getElementById('list').addEventListener('keydown', function(e){
       if(e.key !== 'Enter' && e.key !== ' ') return;
-      if(e.target.closest && e.target.closest('[data-fav]')) return;   /* 찜 버튼은 제 몫의 클릭만 */
+      if(e.target.closest && (e.target.closest('[data-fav]') || e.target.closest('[data-margin]') || e.target.closest('[data-favall]'))) return;   /* 찜·마진 버튼은 제 몫의 클릭만 */
       var card = e.target.closest ? e.target.closest('.ccard') : null;
       if(card && card.getAttribute('data-card')){
         if(e.preventDefault) e.preventDefault();
@@ -11340,14 +11692,18 @@
       }
     });
     document.addEventListener('keydown', function(e){
-      if((e.key === 'Escape' || e.key === 'Esc') && cmpCtx) closeCompare();
+      if(e.key !== 'Escape' && e.key !== 'Esc') return;
+      if(isMarginOpen()){ closeMargin(); return; }
+      if(cmpCtx) closeCompare();
     });
 
-    /* 비교 모달 안: 닫기 · 찜 · 거래방식 · 정렬 · 수량 · 구매평 · 담기 · 발주 */
+    /* 비교 모달 안: 닫기 · 찜 · 마진 · 거래방식 · 정렬 · 수량 · 구매평 · 담기 · 발주 */
     document.getElementById('compareWrap').addEventListener('click', function(e){
       if(e.target.closest('[data-cclose]')){ closeCompare(); return; }
+      var mrgB = e.target.closest('[data-margin]');
+      if(mrgB){ e.stopPropagation(); openMargin({itemId: mrgB.getAttribute('data-margin'), quoteId: mrgB.getAttribute('data-mquote') || ''}); return; }
       var favB = e.target.closest('[data-fav]');
-      if(favB){ toggleFav(favB.getAttribute('data-fav')); return; }
+      if(favB){ e.stopPropagation(); toggleFav(favB.getAttribute('data-fav')); return; }
       var pmB = e.target.closest('[data-pm]');
       if(pmB){ setPm(pmB.getAttribute('data-pm')); return; }
       var sortB = e.target.closest('[data-sort]');
