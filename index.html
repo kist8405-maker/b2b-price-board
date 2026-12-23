@@ -705,6 +705,26 @@
     padding:10px 12px;font-size:11.5px;color:var(--ink2);line-height:1.65;margin-bottom:12px;
   }
   .notice b{color:var(--ink)}
+  /* ── 👥 직원·로그 (관리자 전용 패널) ── */
+  .tm-row{display:flex;gap:6px;align-items:center;margin:8px 0}
+  .tm-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 10px;font-size:12px;font-family:var(--sans)}
+  .tm-row input:focus{outline:2px solid var(--emerald);outline-offset:-1px}
+  .tm-btn{flex:none;border:1px solid var(--ink);background:var(--ink);color:var(--surface);border-radius:9px;padding:9px 11px;font-size:11.5px;font-weight:800;font-family:var(--sans);cursor:pointer;white-space:nowrap}
+  .tm-btn:disabled{opacity:.5;cursor:default}
+  .tm-item{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:11.5px;background:var(--surface)}
+  .tm-item .tm-mail{font-weight:800;word-break:break-all}
+  .tm-item .tm-nm{color:var(--ink3);font-size:10.5px}
+  .tm-role{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2)}
+  .tm-role.admin{background:var(--emerald-bg);border-color:var(--emerald);color:var(--emerald-ink)}
+  .tm-role.staff{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+  .tm-x{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink3);border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;font-family:var(--sans);cursor:pointer}
+  .tm-sub{font-size:11.5px;font-weight:800;margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+  .tm-mini{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:7px;padding:3px 8px;font-size:10px;font-weight:700;font-family:var(--sans);cursor:pointer}
+  .tm-log{border-bottom:1px solid var(--line2);padding:6px 0;font-size:10.5px;color:var(--ink2);line-height:1.55;word-break:break-word}
+  .tm-log:last-child{border-bottom:0}
+  .tm-log .tm-when{color:var(--ink3);font-family:var(--mono);font-size:9.5px;margin-right:5px}
+  .tm-log .tm-who{font-weight:700;color:var(--ink)}
+  .tm-empty{font-size:11px;color:var(--ink3);padding:6px 0}
   /* ── sheet ── */
   .sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end}
   .sheet-back{position:absolute;inset:0;background:rgba(6,14,26,.5);backdrop-filter:blur(2px)}
@@ -2312,6 +2332,19 @@
     <div class="notice">
       <b>전체 관리</b> — 실제 상호가 보이는 화면입니다. 구매처 화면에서는 <b>공급사 A·B·C</b>로 익명 처리되고 연락처는 노출되지 않습니다. <b>구매처와 함께 볼 때는 이 화면을 열지 마세요.</b><br>
       단가 구분 — <b>실단가</b> 공급사 단가표에서 확인된 가격 · <b>제안가</b> 제안서로 받은 가격 · <b>참고 시세</b> 시장 참고치(샘플). 제안가·참고 시세는 거래 연결 전 실제 단가로 확인하세요. 삭제한 견적은 되돌릴 수 없습니다.
+    </div>
+    <div class="notice" id="staffNotice" hidden><b>담당자(직원) 모드</b> — 품목·단가 등록·수정, 입점 신청·승인 대기 승인, 발주 상태 변경만 할 수 있습니다. <b>삭제 · 계정 관리 · 감사 로그는 관리자만</b> 볼 수 있습니다.</div>
+    <div class="panel" id="adminTeamPanel" style="margin-bottom:10px" hidden>
+      <h2 style="font-size:14px">👥 직원·로그 <span id="adminTeamStat" style="font-weight:600;font-size:11px;color:var(--ink3)"></span></h2>
+      <p class="apv-hint">먼저 직원이 카카오·구글·이메일로 가입한 뒤 이메일을 입력해 지정하세요. 삭제·계정관리·전체내보내기는 차단됩니다.</p>
+      <div class="tm-row">
+        <input type="email" id="teamEmail" placeholder="직원 가입 이메일" autocomplete="off" aria-label="직원 가입 이메일">
+        <button type="button" class="tm-btn" id="teamAddBtn">담당자(staff) 지정</button>
+      </div>
+      <div class="msg" id="teamMsg"></div>
+      <div id="teamList"></div>
+      <div class="tm-sub">최근 감사 로그 <span id="auditStat" style="font-weight:600;font-size:10.5px;color:var(--ink3)"></span><button type="button" class="tm-mini" id="auditRefresh">↻ 새로고침</button></div>
+      <div id="auditList"></div>
     </div>
     <div class="statline">
       <span><b id="stAItems">0</b> 품목</span>
@@ -5534,13 +5567,15 @@
   var SUPA_CFG = {url:"https://cskmfnjcafphbhgyqmaq.supabase.co", anon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNza21mbmpjYWZwaGJoZ3lxbWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzA5MjQsImV4cCI6MjExMzEwNjkyNH0.E2zeLHMLf2xJnyEhjXt5Jobkg-mPiH1G2YUTDCySIh8"};
   var DB = {
     client:null, ready:false, user:null, profile:null, supplierId:null, supplierAnon:'',
-    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, myOrders:null, initError:'', channel:null
+    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, myOrders:null, team:null, auditLogs:null, initError:'', channel:null
   };
   var ORDER_ST = {received:'접수', confirmed:'확인', shipped:'출고완료', cancelled:'취소'};
 
   function supaConfigured(){ return !!(SUPA_CFG.url && SUPA_CFG.anon); }
   function dbOn(){ return !!(DB.client && DB.ready); }
   function dbIsAdmin(){ return !!(DB.profile && DB.profile.role === 'admin'); }
+  function dbIsStaff(){ return !!(DB.profile && DB.profile.role === 'staff'); }
+  function dbIsManager(){ return dbIsAdmin() || dbIsStaff(); }   /* 관리자 또는 담당자(최소권한 운영) */
   function dbIsSupplier(){ return !!(DB.profile && DB.profile.role === 'supplier' && DB.supplierId); }
 
   function supaInit(){
@@ -5587,7 +5622,7 @@
         clearBuyerFormInputs();
         lastAuthUid = null;
       }
-      DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null; DB.myOrders = null;
+      DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null; DB.myOrders = null; DB.team = null; DB.auditLogs = null;
       orderDone.cart = null; orderDone.sheet = null;
       paintAuthBtn();
       if(DB.ready){ refreshFromDb(); }
@@ -5621,9 +5656,13 @@
     if(!DB.profile) return;
     var role = DB.profile.role === 'supplier' ? 'supplier' : 'buyer';
     if(state.role !== role){ applyRole(role, true); }
-    if(DB.profile.role === 'admin'){
+    if(dbIsManager()){
       var ab = document.getElementById('adminBtn');
-      if(ab) ab.style.display = '';
+      if(ab){
+        ab.style.display = '';
+        if(DB.profile.role === 'staff'){ ab.setAttribute('aria-label', '관리 화면 (담당자)'); ab.setAttribute('title', '관리 화면 · 담당자'); }
+        else { ab.setAttribute('aria-label', '전체 관리 (실제 상호 확인)'); ab.setAttribute('title', '전체 관리 · 실제 상호 확인'); }
+      }
     }
     if(DB.profile.role === 'supplier'){
       var fs = document.getElementById('fSup');
@@ -5691,10 +5730,18 @@
       fetchAllRows('products', 'id, cat, name, unit, specs', 'id'),
       fetchAllRows('reviews_public', 'id, quote_id, supplier_label, score, lead_days, cs_ok, text, buyer_label, created_at', 'created_at')
     ];
-    if(dbIsAdmin()){
+    if(dbIsManager()){
       jobs.push(DB.client.from('quotes_admin').select('*'));
       jobs.push(DB.client.from('orders').select('*').order('created_at', {ascending:false}));
       jobs.push(DB.client.from('supplier_applications').select('*').order('created_at', {ascending:false}));
+    }
+    /* 관리자 전용 — 직원(담당자) 목록·감사 로그 RPC (담당자에게는 호출·표시 모두 차단) */
+    var teamIdx = -1, auditIdx = -1;
+    if(dbIsAdmin()){
+      teamIdx = jobs.length;
+      jobs.push(DB.client.rpc('admin_list_team'));
+      auditIdx = jobs.length;
+      jobs.push(DB.client.rpc('admin_list_audit_logs', {p_limit: 50}));
     }
     /* 로그인 회원 본인의 거래 연결 요청 내역 (RLS: buyer_id = auth.uid()) — 내 요청 내역·재주문·최근 배송지 자동 입력용 */
     var myOrdersIdx = -1;
@@ -5718,7 +5765,7 @@
         revMap[k].push({buyer:r.buyer_label || '구매처', date:String(r.created_at || '').slice(0,10).replace(/-/g,'.'), score:r.score, csOk:r.cs_ok !== false, text:r.text || '', itemId:'', quoteId:r.quote_id});
       });
       DB.reviews = revMap;
-      if(dbIsAdmin()){
+      if(dbIsManager()){
         DB.adminQuotes = ((rs[3] && rs[3].data) || []).map(function(r){
           var o = dbQuoteFromRow(r);
           o.supplier = r.company_name || r.supplier_label || '';
@@ -5727,6 +5774,10 @@
         });
         DB.orders = (rs[4] && rs[4].data) || [];
         DB.applications = (rs[5] && rs[5].data) || [];
+      }
+      if(dbIsAdmin()){
+        DB.team = (teamIdx >= 0 && rs[teamIdx] && !rs[teamIdx].error && rs[teamIdx].data) ? rs[teamIdx].data : [];
+        DB.auditLogs = (auditIdx >= 0 && rs[auditIdx] && !rs[auditIdx].error && rs[auditIdx].data) ? rs[auditIdx].data : [];
       }
       DB.myOrders = (myOrdersIdx >= 0 && rs[myOrdersIdx] && !rs[myOrdersIdx].error) ? (rs[myOrdersIdx].data || []) : [];
       DB.ready = true;
@@ -5738,6 +5789,7 @@
       paintAdminOrders();
       paintAdminPending();
       paintAdminApplications();
+      paintAdminTeam();
       paintAuthBtn();
       paintMemberUI();
       /* 로그인 직후·재접속 시 요청 폼 자동 채움 + 로그인 전 초안 복원 */
@@ -5780,7 +5832,7 @@
     return DB.client.from('orders').insert(order).select().maybeSingle();
   }
   function dbSetOrderStatus(id, status){
-    if(!DB.client || !dbIsAdmin()) return Promise.reject(new Error('관리자만 바꿀 수 있습니다.'));
+    if(!DB.client || !dbIsManager()) return Promise.reject(new Error('관리자·담당자만 바꿀 수 있습니다.'));
     return DB.client.from('orders').update({status:status}).eq('id', id).select().maybeSingle();
   }
 
@@ -6216,10 +6268,10 @@
     var tx = document.getElementById('acctTx'), ic = document.getElementById('acctIc'), b = document.getElementById('acctBtn');
     if(!tx) return;
     if(DB.user && DB.profile){
-      var r = DB.profile.role === 'admin' ? '관리자' : (DB.profile.role === 'supplier' ? '납품처' : '구매처');
+      var r = DB.profile.role === 'admin' ? '관리자' : (DB.profile.role === 'staff' ? '담당자' : (DB.profile.role === 'supplier' ? '납품처' : '구매처'));
       var nm = DB.profile.company_name || DB.profile.contact_name || userDisplayName(DB.user);
       tx.textContent = r + ' · ' + nm;
-      ic.textContent = DB.profile.role === 'admin' ? '🛡️' : (DB.profile.role === 'supplier' ? '🏭' : '🛒');
+      ic.textContent = DB.profile.role === 'admin' ? '🛡️' : (DB.profile.role === 'staff' ? '🧑‍💼' : (DB.profile.role === 'supplier' ? '🏭' : '🛒'));
       if(b) b.setAttribute('data-on', '1');
     } else if(DB.user){
       tx.textContent = userDisplayName(DB.user);
@@ -6243,7 +6295,7 @@
     if(DB.user){
       if(lead) lead.textContent = '로그인된 계정 정보입니다.';
       var p = DB.profile || {};
-      var roleTx = p.role === 'admin' ? '관리자' : (p.role === 'supplier' ? '납품처' : '구매처');
+      var roleTx = p.role === 'admin' ? '관리자' : (p.role === 'staff' ? '담당자' : (p.role === 'supplier' ? '납품처' : '구매처'));
       var dispNm = userDisplayName(DB.user);
       var mailAddr = p.email || (DB.user && DB.user.email) || '';
       host.innerHTML = '<div class="au-prof"><b>' + esc(p.company_name || dispNm) + '</b> · ' + roleTx + '<br>' +
@@ -6252,6 +6304,7 @@
         '<div class="au-actions">' +
         (p.role === 'supplier' ? '<button type="button" class="btn-primary" data-act="supplier">견적 등록하러 가기</button>' : '') +
         (p.role === 'admin' ? '<button type="button" class="btn-primary" data-act="admin">관리자 화면(발주·실명) 열기</button>' : '') +
+        (p.role === 'staff' ? '<button type="button" class="btn-primary" data-act="admin">담당자 관리 화면 열기</button>' : '') +
         (p.role === 'buyer' ? '<button type="button" class="btn-primary" data-act="myorders">📋 내 요청 내역 · 지난번 그대로 재주문</button>'
           : '<button type="button" class="btn-ghost" data-act="myorders">📋 내 요청 내역 · 재주문</button>') +
         '<button type="button" class="btn-ghost" data-act="logout">로그아웃</button>' +
@@ -6474,9 +6527,9 @@
       host.innerHTML = '<div class="au-prof">Supabase에 연결되면 로그인한 구매처의 발주가 여기에 실시간으로 표시됩니다.</div>';
       return;
     }
-    if(!dbIsAdmin()){
+    if(!dbIsManager()){
       if(stat) stat.textContent = '';
-      host.innerHTML = '<div class="au-prof">관리자 계정으로 로그인하면 접수된 발주 목록을 보고 상태를 바꿀 수 있어요.<br>(Supabase SQL Editor에서 <b>update public.profiles set role = \'admin\' where email = \'내 이메일\'</b> 한 번 실행)</div>';
+      host.innerHTML = '<div class="au-prof">관리자·담당자 계정으로 로그인하면 접수된 발주 목록을 보고 상태를 바꿀 수 있어요.<br>(Supabase SQL Editor에서 <b>update public.profiles set role = \'admin\' where email = \'내 이메일\'</b> 한 번 실행)</div>';
       return;
     }
     var os = DB.orders || [];
@@ -6592,6 +6645,23 @@
     if(ao) ao.addEventListener('click', onAdminOrderClick);
     var ar = document.getElementById('adminOrdersRefresh');
     if(ar) ar.addEventListener('click', function(){ refreshFromDb().then(function(){ toast('발주 목록을 새로고침했습니다'); }); });
+    /* 👥 직원·로그 — 담당자 지정/해제 · 감사 로그 새로고침 (관리자 전용) */
+    var tb = document.getElementById('teamAddBtn');
+    if(tb) tb.addEventListener('click', function(){ teamSetRole((document.getElementById('teamEmail') || {}).value || '', 'staff', tb); });
+    var te = document.getElementById('teamEmail');
+    if(te) te.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); teamSetRole(te.value, 'staff', tb); }
+    });
+    var tlist = document.getElementById('teamList');
+    if(tlist) tlist.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('[data-team-revoke]') : null;
+      if(!b) return;
+      var em = b.getAttribute('data-team-revoke');
+      if(!window.confirm(em + ' 님의 담당자 권한을 해제할까요?\n구매처로 바뀌며 관리 화면에 접근할 수 없습니다.')) return;
+      teamSetRole(em, 'buyer', b);
+    });
+    var audR = document.getElementById('auditRefresh');
+    if(audR) audR.addEventListener('click', function(){ refreshAuditLogs(audR); });
     /* 관리자 품목 병합: 각 견적 행의 '⇄ 다른 품목에 병합' → 대상 품목 선택 → RPC merge_quote_product */
     var mw = document.getElementById('mergeWrap');
     if(mw) mw.addEventListener('click', function(e){
@@ -9099,7 +9169,7 @@
   /* ───────── 관리 뷰 ───────── */
   function renderAdmin(){
     var host = document.getElementById('adminList');
-    var useAdmin = !!(dbIsAdmin() && DB.adminQuotes && DB.adminQuotes.length);
+    var useAdmin = !!(dbIsManager() && DB.adminQuotes && DB.adminQuotes.length);
     /* 관리자: 승인된 견적 전체(공개 실단가 + 숨김 샘플)를 구분해 본다. 비관리자·로컬 모드에서는 공개 실단가만 */
     var allApr = useAdmin
       ? DB.adminQuotes.filter(function(q){ return (q.status || 'approved') === 'approved'; })
@@ -9149,12 +9219,12 @@
             '</div>' +
           '</div>' +
           '<div class="arow-btns">' +
-            '<button type="button" class="mg-btn" data-merge="' + esc(q.id) + '">⇄ 다른 품목에 병합</button>' +
+            (dbIsAdmin() ? '<button type="button" class="mg-btn" data-merge="' + esc(q.id) + '">⇄ 다른 품목에 병합</button>' : '') +
             (isDealOf(q)
               ? '<button type="button" class="deal-btn on" data-deal-off="' + esc(q.id) + '">🔥 특가 해제</button>' +
                 '<button type="button" class="deal-btn" data-deal-edit="' + esc(q.id) + '">✏️ 특가 편집</button>'
               : '<button type="button" class="deal-btn" data-deal-edit="' + esc(q.id) + '">🔥 특가 지정</button>') +
-            '<button type="button" class="del" data-del="' + esc(q.id) + '">삭제</button>' +
+            (dbIsAdmin() ? '<button type="button" class="del" data-del="' + esc(q.id) + '">삭제</button>' : '') +
           '</div>' +
         '</div>';
       }).join('');
@@ -9179,13 +9249,13 @@
   function paintAdminPending(){
     var host = document.getElementById('adminPendingList');
     if(!host) return;
-    var all = (dbIsAdmin() && DB.adminQuotes) ? DB.adminQuotes : [];
+    var all = (dbIsManager() && DB.adminQuotes) ? DB.adminQuotes : [];
     var pend = all.filter(function(q){ return q.status === 'pending'; });
     var rej = all.filter(function(q){ return q.status === 'rejected'; });
     var stat = document.getElementById('adminPendingStat');
     if(stat) stat.textContent = '승인 대기 ' + pend.length + '건' + (rej.length ? ' · 반려 ' + rej.length + '건' : '');
-    if(!dbIsAdmin()){
-      host.innerHTML = '<div class="empty">관리자로 로그인하면 셀프 등록된 신규 브랜드·제품을 승인/반려할 수 있습니다.</div>';
+    if(!dbIsManager()){
+      host.innerHTML = '<div class="empty">관리자·담당자로 로그인하면 셀프 등록된 신규 브랜드·제품을 승인/반려할 수 있습니다.</div>';
       return;
     }
     if(!pend.length && !rej.length){
@@ -9202,7 +9272,7 @@
         ? '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">↩ 다시 승인 공개</button>'
         : '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">✓ 승인 공개</button>' +
           '<button type="button" class="apv-no" data-rej="' + esc(q.id) + '">✕ 반려</button>';
-      btns += '<button type="button" class="apv-mg" data-merge="' + esc(q.id) + '">⇄ 다른 품목에 병합</button>';
+      btns += (dbIsAdmin() ? '<button type="button" class="apv-mg" data-merge="' + esc(q.id) + '">⇄ 다른 품목에 병합</button>' : '');
       return '<div class="apv-row"' + (rejected ? ' data-rej-row="1"' : '') + '>' +
         '<div class="apv-main">' +
           '<div class="apv-name">' + esc(nm) + ' <span class="chip">' + esc(cat) + '</span>' +
@@ -9268,7 +9338,7 @@
     return html + '</div>';
   }
   function openAppSignedFile(btn){
-    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    if(!DB.client || !dbIsManager()){ toast('관리자·담당자 로그인이 필요합니다'); return; }
     var path = btn.getAttribute('data-appsign') || '';
     if(!path) return;
     var nm = btn.getAttribute('data-appname') || '첨부파일';
@@ -9304,9 +9374,9 @@
       host.innerHTML = '<div class="au-prof">Supabase에 연결되면 자체 접수 페이지(ssalsurok.com/join)로 들어온 입점 신청이 여기에 표시됩니다.</div>';
       return;
     }
-    if(!dbIsAdmin()){
+    if(!dbIsManager()){
       if(stat) stat.textContent = '';
-      host.innerHTML = '<div class="au-prof">관리자 계정으로 로그인하면 제조사·공급사의 입점 신청(상호·담당자 연락처·단가표)을 볼 수 있습니다.</div>';
+      host.innerHTML = '<div class="au-prof">관리자·담당자 계정으로 로그인하면 제조사·공급사의 입점 신청(상호·담당자 연락처·단가표)을 볼 수 있습니다.</div>';
       return;
     }
     var all = DB.applications || [];
@@ -9326,7 +9396,7 @@
       if(st !== 'reviewed') btns += '<button type="button" data-appst="reviewed" data-aid="' + esc(a.id) + '">검토로</button>';
       if(st !== 'registered') btns += '<button type="button" class="ok" data-appst="registered" data-aid="' + esc(a.id) + '">✓ 단가 등록 완료</button>';
       if(st !== 'new') btns += '<button type="button" data-appst="new" data-aid="' + esc(a.id) + '">신규로 되돌리기</button>';
-      btns += '<button type="button" class="danger" data-appdel="' + esc(a.id) + '">삭제</button>';
+      if(dbIsAdmin()) btns += '<button type="button" class="danger" data-appdel="' + esc(a.id) + '">삭제</button>';
       return '<div class="appl" data-aid="' + esc(a.id) + '">' +
         '<div class="appl-top"><span class="appl-cc ' + esc(st) + '">' + esc(APP_ST[st] || st) + '</span>' +
           '<span>' + esc(when) + ' 접수</span></div>' +
@@ -9357,10 +9427,11 @@
     if(signBtn){ openAppSignedFile(signBtn); return; }
     var t = e.target && e.target.closest ? e.target.closest('button[data-appst],button[data-appdel]') : null;
     if(!t) return;
-    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    if(!DB.client || !dbIsManager()){ toast('관리자·담당자 로그인이 필요합니다'); return; }
     var del = t.getAttribute('data-appdel');
     var st = t.getAttribute('data-appst');
     if(del){
+      if(!dbIsAdmin()){ toast('삭제는 관리자만 할 수 있습니다'); return; }
       var appRow = (DB.applications || []).filter(function(x){ return x.id === del; })[0];
       var paths = appFilePaths(appRow);
       if(!window.confirm(paths.length ? ('이 입점 신청과 첨부파일 ' + paths.length + '개를 함께 삭제할까요? 되돌릴 수 없습니다.') : '이 입점 신청을 삭제할까요? 되돌릴 수 없습니다.')) return;
@@ -9381,6 +9452,101 @@
       .then(function(res){ if(res.error) throw res.error; return refreshFromDb(); })
       .then(function(){ toast('상태를 ' + (APP_ST[st] || st) + '(으)로 바꿨습니다'); })
       .catch(function(err){ t.disabled = false; toast('상태 변경 실패: ' + (err && err.message ? err.message : err)); });
+  }
+
+  /* ───────── 👥 직원·로그 (관리자 전용 · 담당자에게는 패널 자체가 숨겨진다) ─────────
+     · 담당자(staff) 지정/해제는 admin_set_member_role RPC(서버에서 is_admin() 재검사)
+     · 목록·감사 로그는 admin_list_team · admin_list_audit_logs RPC(관리자 전용) */
+  var AUDIT_ACT = {
+    'quote.create':'견적 등록','quote.update':'견적 수정','quote.delete':'견적 삭제',
+    'product.create':'품목 등록','product.update':'품목 수정','product.delete':'품목 삭제',
+    'application.create':'입점 신청 접수','application.status':'입점 신청 상태','application.update':'입점 신청 수정','application.delete':'입점 신청 삭제',
+    'order.create':'발주 접수','order.update':'발주 변경','order.delete':'발주 삭제',
+    'member.role':'권한 변경','member.grant':'담당자 지정','member.revoke':'담당자 해제'
+  };
+  function paintAdminTeam(){
+    var panel = document.getElementById('adminTeamPanel');
+    if(!panel) return;
+    var admin = dbIsAdmin();
+    panel.hidden = !admin;   /* 직원·로그 패널은 role==='admin' 에게만 보인다 */
+    var sn = document.getElementById('staffNotice');
+    if(sn) sn.hidden = !(dbIsManager() && !admin);
+    if(!admin){
+      var tl0 = document.getElementById('teamList'); if(tl0) tl0.innerHTML = '';
+      var al0 = document.getElementById('auditList'); if(al0) al0.innerHTML = '';
+      return;
+    }
+    var team = DB.team || [];
+    var stat = document.getElementById('adminTeamStat');
+    if(stat) stat.textContent = '— 관리자 ' + team.filter(function(x){ return x.role === 'admin'; }).length + ' · 담당자 ' + team.filter(function(x){ return x.role === 'staff'; }).length;
+    var host = document.getElementById('teamList');
+    if(!dbOn()){
+      host.innerHTML = '<div class="tm-empty">Supabase에 연결되면 직원 목록이 표시됩니다.</div>';
+    } else if(!team.length){
+      host.innerHTML = '<div class="tm-empty">아직 등록된 담당자가 없습니다. 위에 직원 가입 이메일을 입력해 지정하세요.</div>';
+    } else {
+      host.innerHTML = team.map(function(t){
+        var isAdm = t.role === 'admin';
+        var nm = t.contact_name || t.company_name || '';
+        return '<div class="tm-item">' +
+          '<span class="tm-role ' + (isAdm ? 'admin' : 'staff') + '">' + (isAdm ? '관리자' : '담당자') + '</span>' +
+          '<span class="tm-mail">' + esc(t.email || '(이메일 없음)') + '</span>' +
+          (nm ? '<span class="tm-nm">' + esc(nm) + '</span>' : '') +
+          (isAdm ? '' : '<button type="button" class="tm-x" data-team-revoke="' + esc(t.email || '') + '">권한 해제</button>') +
+        '</div>';
+      }).join('');
+    }
+    var logs = DB.auditLogs || [];
+    var astat = document.getElementById('auditStat');
+    if(astat) astat.textContent = '— ' + logs.length + '건';
+    var ah = document.getElementById('auditList');
+    if(!logs.length){
+      ah.innerHTML = '<div class="tm-empty">아직 기록된 감사 로그가 없습니다. 담당자·관리자가 품목·단가·입점 신청·발주를 바꾸면 여기에 남습니다.</div>';
+      return;
+    }
+    ah.innerHTML = logs.map(function(l){
+      var when = String(l.created_at || '').replace('T', ' ').slice(0, 16);
+      var act = AUDIT_ACT[l.action] || l.action || '';
+      return '<div class="tm-log">' +
+        '<span class="tm-when">' + esc(when) + '</span>' +
+        '<span class="tm-who">' + esc(l.actor_email || '시스템') + '</span> · ' + esc(act) +
+        (l.target_table ? ' · ' + esc(l.target_table) : '') +
+        (l.target_id ? ' · ' + esc(String(l.target_id).slice(0, 24)) : '') +
+        '<br>' + esc(l.summary || '') +
+      '</div>';
+    }).join('');
+  }
+  function teamMsgSet(cls, text){
+    var m = document.getElementById('teamMsg');
+    if(m){ m.className = 'msg ' + (cls || ''); m.textContent = text || ''; }
+  }
+  function teamSetRole(email, role, btn){
+    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    var em = String(email || '').trim();
+    if(!em || em.indexOf('@') < 1){ teamMsgSet('err', '직원 가입 이메일을 입력해 주세요.'); return; }
+    teamMsgSet('', '처리 중…');
+    if(btn) btn.disabled = true;
+    DB.client.rpc('admin_set_member_role', {p_email: em, p_role: role})
+      .then(function(res){ if(res && res.error) throw res.error; return res ? res.data : null; })
+      .then(function(){
+        teamMsgSet('ok', role === 'staff' ? ('담당자(staff)로 지정했습니다 · ' + em) : ('담당자 권한을 해제했습니다 · ' + em + ' (구매처로 변경)'));
+        if(role === 'staff'){ var inp = document.getElementById('teamEmail'); if(inp) inp.value = ''; }
+        dbSignal();
+        return refreshFromDb();
+      })
+      .then(function(){ toast(role === 'staff' ? '담당자(staff)로 지정했습니다' : '담당자 권한을 해제했습니다'); })
+      .catch(function(err){
+        if(btn) btn.disabled = false;
+        teamMsgSet('err', '실패: ' + (err && err.message ? err.message : err));
+      });
+  }
+  function refreshAuditLogs(btn){
+    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    if(btn) btn.disabled = true;
+    DB.client.rpc('admin_list_audit_logs', {p_limit: 50})
+      .then(function(res){ if(res && res.error) throw res.error; DB.auditLogs = (res && res.data) || []; paintAdminTeam(); })
+      .then(function(){ if(btn) btn.disabled = false; toast('감사 로그를 새로고침했습니다'); })
+      .catch(function(err){ if(btn) btn.disabled = false; toast('감사 로그 새로고침 실패: ' + (err && err.message ? err.message : err)); });
   }
 
   /* ───────── 발주 문의 시트 (발주서 · 공급사 결제조건 나열 · 직접 거래 연결) ───────── */
@@ -9992,11 +10158,11 @@
      제조사 메일 회신이 오면 관리자가 5초 만에 상단 배너에 올리고 내린다. */
   var dealCtx = null;
   function adminQuoteById(qid){
-    var pool = (dbIsAdmin() && DB.adminQuotes) ? DB.adminQuotes : [];
+    var pool = (dbIsManager() && DB.adminQuotes) ? DB.adminQuotes : [];
     return pool.filter(function(x){ return x.id === qid; })[0] || null;
   }
   function openDealModal(qid){
-    if(!dbIsAdmin() || !DB.adminQuotes){ toast('관리자 로그인이 필요합니다'); return; }
+    if(!dbIsManager() || !DB.adminQuotes){ toast('관리자·담당자 로그인이 필요합니다'); return; }
     var q = adminQuoteById(qid);
     if(!q){ toast('견적을 찾을 수 없습니다'); return; }
     dealCtx = {qid:qid};
@@ -10040,7 +10206,7 @@
   }
   function saveDeal(off){
     if(!dealCtx) return;
-    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    if(!DB.client || !dbIsManager()){ toast('관리자·담당자 로그인이 필요합니다'); return; }
     var qid = dealCtx.qid;
     var patch;
     if(off){
@@ -10073,7 +10239,7 @@
       });
   }
   function quickDealOff(btn){
-    if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+    if(!DB.client || !dbIsManager()){ toast('관리자·담당자 로그인이 필요합니다'); return; }
     var qid = btn.getAttribute('data-deal-off');
     if(!qid) return;
     btn.disabled = true;
@@ -11279,7 +11445,7 @@
     if(v !== 'admin'){ try{ sessionStorage.setItem(PRE + 'view', v); }catch(e){} }
     window.scrollTo(0, 0);
     paintCartBar();
-    if(v === 'admin'){ try{ paintAdminOrders(); paintAdminPending(); paintAdminApplications(); }catch(e){} }
+    if(v === 'admin'){ try{ paintAdminOrders(); paintAdminPending(); paintAdminApplications(); paintAdminTeam(); }catch(e){} }
   }
 
   /* ───────── 헤더 쌀수록 로고 클릭 → 첫 화면(단가 비교 · 기본 상태)으로 초기화 ───────── */
@@ -11840,7 +12006,7 @@
       if(!a && !r) return;
       var btn = a || r;
       var qid = btn.getAttribute(a ? 'data-apv' : 'data-rej');
-      if(!DB.client || !dbIsAdmin()){ toast('관리자 로그인이 필요합니다'); return; }
+      if(!DB.client || !dbIsManager()){ toast('관리자·담당자 로그인이 필요합니다'); return; }
       var st = a ? 'approved' : 'rejected';
       var patch = a ? {status: st, real: true, active: true} : {status: st};
       btn.disabled = true;
