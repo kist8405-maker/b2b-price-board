@@ -1427,7 +1427,22 @@
   .kakao-fab:hover{filter:brightness(.97)}
   .kakao-fab:active{transform:scale(.97)}
   .kakao-fab:focus-visible{outline:2px solid #0F2544;outline-offset:3px}
-  @media (min-width:1128px){ .kakao-fab{right:max(16px, calc((100vw - 1100px) / 2 + 14px))} }
+  /* PC 1100~1419px: 본문(1100px) 바깥 우측 여백에 컴팩트 원형(46px) 버튼 — 제품 행과 겹치지 않게 */
+  @media (min-width:1100px){
+    .kakao-fab{
+      width:46px; height:46px; min-height:46px; padding:0; gap:0; border-radius:50%;
+      font-size:19px; right:clamp(2px, calc(50vw - 586px), 16px);
+    }
+    .kakao-fab .kf-t{display:none}
+  }
+  /* 넓은 화면(1420px+): 본문 바깥 여백에 풀 알약(💬 카톡 문의) */
+  @media (min-width:1420px){
+    .kakao-fab{
+      width:auto; height:auto; min-height:44px; padding:10px 16px; gap:5px; border-radius:999px;
+      font-size:13px; right:24px;
+    }
+    .kakao-fab .kf-t{display:inline}
+  }
   body.has-cart .kakao-fab{bottom:calc(66px + env(safe-area-inset-bottom))}
   @media (prefers-color-scheme:dark){
     .kakao-fab{border-color:rgba(254,229,0,.4);box-shadow:0 5px 18px rgba(0,0,0,.5)}
@@ -2341,7 +2356,7 @@
   문의: <a href="mailto:ssalsurok@gmail.com">ssalsurok@gmail.com</a> · <a href="https://open.kakao.com/o/gUe7iH2i" target="_blank" rel="noopener noreferrer">💬 카톡 1:1 문의</a> · <a href="/privacy/">개인정보처리방침</a>
 </footer>
 
-<a class="kakao-fab" id="kakaoFab" href="https://open.kakao.com/o/gUe7iH2i" target="_blank" rel="noopener noreferrer" aria-label="카카오톡으로 쌀수록 1:1 문의하기 (새 창)">💬 카톡 문의</a>
+<a class="kakao-fab" id="kakaoFab" href="https://open.kakao.com/o/gUe7iH2i" target="_blank" rel="noopener noreferrer" title="카톡 1:1 문의" aria-label="카카오톡으로 쌀수록 1:1 문의하기 (새 창)"><span aria-hidden="true">💬</span><span class="kf-t">카톡 문의</span></a>
 
 <div class="cartbar" id="cartBar" hidden>
   <div class="cb-l">
