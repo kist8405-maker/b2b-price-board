@@ -8705,7 +8705,8 @@
       var unit = item.unit || '개';
       var label = dispName(item);
       if(buy > 0){
-        sub = '<b>' + esc(label) + '</b> · 공급가 ' + won(buy) + ' + 택배비 ' + won(ship) + ' (' + esc(unit) + ' 1개 기준' + (state.shipInc ? ' · 배송료 포함 기준 최저 견적' : ' · 최저가 견적') + ')' +
+        var basisTxt = quoteId ? '선택한 견적' : (state.shipInc ? '배송료 포함 기준 최저 견적' : '최저가 견적');
+        sub = '<b>' + esc(label) + '</b> · 공급가 ' + won(buy) + ' + 택배비 ' + won(ship) + ' (' + esc(unit) + ' 1개 기준 · ' + basisTxt + ')' +
           (shipKind === 'unknown' ? ' — 택배비 별도(미확인)라 필요하면 직접 넣어 주세요' : (shipKind === 'free' ? ' — 무료배송' : ''));
       }else{
         sub = '<b>' + esc(label) + '</b> · 공급가를 확인하지 못해 직접 입력해 주세요.';
@@ -8736,8 +8737,11 @@
     var profEl = document.getElementById('mProfit');
     var tagEl = document.getElementById('mProfitTag');
     if(profEl){
-      profEl.textContent = (profit < 0 ? '-' : '') + won(Math.abs(Math.round(profit)));
-      profEl.className = (profit > 0 ? 'pos' : (profit < 0 ? 'neg' : ''));
+      if(!hasSell){ profEl.textContent = '—'; profEl.className = ''; }
+      else{
+        profEl.textContent = (profit < 0 ? '-' : '') + won(Math.abs(Math.round(profit)));
+        profEl.className = (profit > 0 ? 'pos' : (profit < 0 ? 'neg' : ''));
+      }
     }
     if(tagEl){
       if(!hasSell){ tagEl.textContent = '판매가 입력'; tagEl.className = ''; }
@@ -8762,8 +8766,12 @@
     if(e30) e30.textContent = (r30 === null) ? '—' : won(r30);
     var br = document.getElementById('mrgBreak');
     if(br){
-      br.textContent = '판매가 ' + won(Math.round(sell)) + ' − 수수료 ' + won(Math.round(feeAmt)) + ' − 매입 ' + won(Math.round(buy)) +
-        ' − 택배 ' + won(Math.round(ship)) + ' − 기타 ' + won(Math.round(extra)) + ' = ' + (profit < 0 ? '-' : '') + won(Math.abs(Math.round(profit)));
+      if(!hasSell){
+        br.textContent = '총 원가 ' + won(Math.round(cost)) + ' (매입 ' + won(Math.round(buy)) + ' + 택배 ' + won(Math.round(ship)) + ' + 기타 ' + won(Math.round(extra)) + ') — 판매가를 입력하면 순수익이 계산돼요';
+      }else{
+        br.textContent = '판매가 ' + won(Math.round(sell)) + ' − 수수료 ' + won(Math.round(feeAmt)) + ' − 매입 ' + won(Math.round(buy)) +
+          ' − 택배 ' + won(Math.round(ship)) + ' − 기타 ' + won(Math.round(extra)) + ' = ' + (profit < 0 ? '-' : '') + won(Math.abs(Math.round(profit)));
+      }
     }
   }
   function closeMargin(){
