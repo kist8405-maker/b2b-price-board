@@ -1501,6 +1501,9 @@
   .search:focus-within{border-color:#0D9488;box-shadow:0 0 0 3px rgba(13,148,136,.12)}
   .search svg{width:17px;height:17px;opacity:.5}
   .search input{font-size:14px}
+  .search .qclear{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(20,33,49,.08);color:var(--ink2);font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .search .qclear[hidden]{display:none}
+  .search .qclear:active{background:rgba(20,33,49,.18)}
   .ctrl-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
   .sum-badge{display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;font-size:11.5px;font-weight:600;color:var(--ink3);white-space:nowrap}
   .sum-badge b{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--ink)}
@@ -1784,6 +1787,7 @@
             <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
           <input type="text" id="q" placeholder="품목·스펙 검색 (예: 삼겹, 새우, 떡볶이)" autocomplete="off">
+          <button type="button" class="qclear" id="qClear" aria-label="검색어 지우기" title="검색어 지우기" hidden>✕</button>
         </div>
         <div class="ctrl-meta">
           <span class="sum-badge" id="sumBadge" title="지금 목록에 보이는 품목 수"><b id="sumCount">0</b>개 품목</span>
@@ -6495,6 +6499,38 @@
     visibleLimit:VIEW_PAGE_SIZE
   };
 
+  /* ───────── 검색·견적 인덱스 캐시 (2026-12-23 성능 최적화) ─────────
+     검색어 한 글자마다 1,957품목 × 2,093견적을 전부 다시 훑지 않도록,
+     데이터가 바뀔 때(loadState) 한 번만 인덱스를 만들어 둔다.
+     · byItem[품목id]  → 그 품목의 견적 배열 (quotesFor 가 O(1))
+     · item[품목id] / quote[견적id] → id 조회 O(1)
+     · search[품목id]  → 기존 검색 매칭 문자열(품목명+카테고리+스펙) 소문자 캐시 */
+  var EMPTY_QUOTES = [];
+  var IDX = { item:{}, quote:{}, byItem:{}, search:{} };
+  function rebuildIndexes(){
+    var im = Object.create(null), qm = Object.create(null), qb = Object.create(null), sx = Object.create(null);
+    state.items.forEach(function(it){
+      im[it.id] = it;
+      var sp = specOf(it);
+      sx[it.id] = {
+        hay: [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase(),
+        nm: String(it.name || '').toLowerCase(),
+        cat: String(it.cat || '').toLowerCase()
+      };
+    });
+    state.quotes.forEach(function(q){
+      qm[q.id] = q;
+      var arr = qb[q.itemId];
+      if(!arr){ arr = qb[q.itemId] = []; }
+      arr.push(q);
+    });
+    IDX = { item:im, quote:qm, byItem:qb, search:sx };
+  }
+  /* 마지막 목록 렌더 소요(ms) — 성능 점검용 (화면에는 쓰지 않음) */
+  var lastRenderMs = 0;
+  /* 검색 디바운스 타이머 · 한글 IME 조합 중 여부 (bind·resetToHome 공용) */
+  var searchTimer = null, searchComposing = false;
+
   function loadState(){
     var removed = {}, users = {};
     keysWith(PRE + 'rm:').forEach(function(k){ removed[k.slice((PRE+'rm:').length)] = true; });
@@ -6546,10 +6582,11 @@
     });
     /* 보기 방식(리스트/카드) — 2026-12-22 마영 스타일 개편: 기본 리스트형, 선택은 이 기기에 기억 */
     try{ state.viewMode = (LS.getItem(PRE + 'viewmode') === 'card') ? 'card' : 'list'; }catch(e){ state.viewMode = 'list'; }
+    rebuildIndexes();   /* 품목·견적이 바뀔 때만 검색 인덱스·견적 맵을 다시 만든다 */
   }
 
   function quotesFor(itemId){
-    return state.quotes.filter(function(q){ return q.itemId === itemId; });
+    return IDX.byItem[itemId] || EMPTY_QUOTES;
   }
   function specOf(item){
     var s = item.specs || {};
@@ -7822,12 +7859,10 @@
 
   /* ───────── 구매처 뷰: 품목 컴팩트 카드 + 클릭 시 공급사 비교 모달 ───────── */
   function itemById(id){
-    for(var i=0;i<state.items.length;i++){ if(state.items[i].id === id) return state.items[i]; }
-    return null;
+    return IDX.item[id] || null;
   }
   function quoteById(id){
-    for(var i=0;i<state.quotes.length;i++){ if(state.quotes[i].id === id) return state.quotes[i]; }
-    return null;
+    return IDX.quote[id] || null;
   }
   function quoteFilterOn(){
     return state.exp !== '전체' || state.trust === 'nocaut' || state.dp === 'provide' || state.pay === 'credit';
@@ -7853,10 +7888,10 @@
   /* 검색 관련도 (2026-12-22): 품목명 + 카테고리명 일치 0 · 품목명만 일치 1 · 스펙/원재료만 일치 2 */
   function searchTierOf(it, s){
     if(!s) return 0;
-    var nm = String(it.name || '').toLowerCase();
-    var cat = String(it.cat || '').toLowerCase();
-    var inName = nm.indexOf(s) >= 0;
-    if(inName && cat.indexOf(s) >= 0) return 0;
+    var x = IDX.search[it.id];
+    if(!x) return 2;
+    var inName = x.nm.indexOf(s) >= 0;
+    if(inName && x.cat.indexOf(s) >= 0) return 0;
     if(inName) return 1;
     return 2;
   }
@@ -7885,9 +7920,8 @@
       if(state.fav && !isFav(it.id)) return false;
       if(state.cheap && !isCheapItem(it)) return false;
       if(!s) return true;
-      var sp = specOf(it);
-      var hay = [it.name, it.cat, sp.origin, sp.cut, sp.size, sp.temp, sp.shelf].join(' ').toLowerCase();
-      return hay.indexOf(s) >= 0;
+      var xs = IDX.search[it.id];
+      return !!xs && xs.hay.indexOf(s) >= 0;   /* 미리 만들어 둔 검색 문자열 캐시로 단순 부분일치 */
     });
     /* 정렬 (2026-12-21 보정: 정렬 버튼을 누르면 맨 위부터 바로 보이게)
        - 최저가순: 기존처럼 카테고리 묶음 유지, 그 안에서 택배비 제외 공급가 낮은 순 (2026-12-22)
@@ -8281,6 +8315,12 @@
 
   /* ── 목록 '더 보기' (50개씩 렌더) — items = 필터·정렬된 전체, DOM 에는 앞의 visibleLimit 개만 그린다 ── */
   var lastListTotal = 0;
+  /* 검색창 ✕ 지우기 버튼 표시 — 검색어가 있을 때만 보인다 */
+  function paintSearchClear(){
+    var c = document.getElementById('qClear');
+    var q = document.getElementById('q');
+    if(c) c.hidden = !(q && q.value.length);
+  }
   function paintListMore(shown, total){
     var wrap = document.getElementById('listMore');
     var btn = document.getElementById('listMoreBtn');
@@ -8313,6 +8353,14 @@
     var list = document.getElementById('list');
     list.className = (state.viewMode === 'card') ? 'as-card' : 'as-list';
     paintViewToggle();
+    paintBuyerList();
+  }
+
+  /* 검색어 입력으로 결과가 바뀔 때는 이 부분만 다시 그린다 (2026-12-23)
+     — 카테고리 칩·히어로·임박·특가 배너·1,000원 이하 칩은 검색어와 무관하므로 건드리지 않는다. */
+  function paintBuyerList(){
+    var __t0 = (window.performance && performance.now) ? performance.now() : 0;
+    var list = document.getElementById('list');
     var items = filteredItems();
     var totalN = items.length;
     var shownN = Math.min(state.visibleLimit || VIEW_PAGE_SIZE, totalN);
@@ -8365,6 +8413,10 @@
           ? ((state.pm === 'buy') ? '공급가 기준 (택배비 별도 표기)' : '위탁 공급가 기준 (택배비 별도 표기)')
           : '공급가 기준 (택배비 별도 표기)');
     document.getElementById('stDate').textContent = '기준 ' + todayStr.replace(/-/g, '.');
+    if(__t0){
+      lastRenderMs = Math.round((performance.now() - __t0) * 10) / 10;
+      try{ window.__ssalRenderMs = lastRenderMs; }catch(e){}
+    }
   }
 
   /* 카드 한 장만 다시 그린다 (수량 변경 등) */
@@ -10876,8 +10928,11 @@
     state.pm = 'buy';
     state.visibleLimit = VIEW_PAGE_SIZE;
 
+    if(searchTimer){ clearTimeout(searchTimer); searchTimer = null; }
+    searchComposing = false;
     var qEl = document.getElementById('q');
     if(qEl) qEl.value = '';
+    paintSearchClear();
     var shipEl = document.getElementById('shipInc');
     if(shipEl) shipEl.checked = false;
     var shipWrap = document.getElementById('shipIncWrap');
@@ -11083,14 +11138,54 @@
       setPm(b.getAttribute('data-pm'));
     });
 
-    /* 품목 300개 규모: 타자마다 730KB 목록을 다시 그리지 않도록 140ms 디바운스 */
-    var searchTimer = null;
-    document.getElementById('q').addEventListener('input', function(){
-      state.search = this.value;
-      state.visibleLimit = VIEW_PAGE_SIZE;
+    /* ───────── 검색 입력 (2026-12-23 최적화: 1,957품목 전체 재렌더 제거) ─────────
+       · 200ms 디바운스 → 입력이 멈추면 목록(paintBuyerList)만 다시 그린다.
+       · 검색어를 비우면(전체 삭제·✕ 버튼) 즉시 반영, Enter 를 누르면 디바운스 없이 바로 검색.
+       · 한글 IME 조합 중에는 조합이 끝난 뒤 반영하고, 렌더링 중 input#q 의 값은 절대 덮어쓰지 않는다. */
+    var qEl = document.getElementById('q');
+    var qClearEl = document.getElementById('qClear');
+    function runSearchRender(){
+      if(searchTimer){ clearTimeout(searchTimer); searchTimer = null; }
+      paintBuyerList();
+      paintSearchClear();
+    }
+    function scheduleSearch(delay){
       if(searchTimer) clearTimeout(searchTimer);
-      searchTimer = setTimeout(function(){ searchTimer = null; renderBuyer(); }, 140);
+      searchTimer = setTimeout(function(){ searchTimer = null; paintBuyerList(); paintSearchClear(); }, delay);
+    }
+    qEl.addEventListener('input', function(){
+      state.search = qEl.value;
+      state.visibleLimit = VIEW_PAGE_SIZE;
+      paintSearchClear();
+      if(!state.search.trim()){ runSearchRender(); return; }   /* 비우면 즉시 전체 목록 */
+      if(searchComposing) return;                              /* 한글 조합 중에는 조합 확정 뒤 한 번만 */
+      scheduleSearch(200);
     });
+    qEl.addEventListener('compositionstart', function(){ searchComposing = true; });
+    qEl.addEventListener('compositionend', function(){
+      searchComposing = false;
+      state.search = qEl.value;
+      state.visibleLimit = VIEW_PAGE_SIZE;
+      paintSearchClear();
+      if(!state.search.trim()){ runSearchRender(); return; }
+      scheduleSearch(60);   /* 조합 확정 직후 한 번만 반영 */
+    });
+    qEl.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && !e.isComposing){
+        e.preventDefault();
+        state.search = qEl.value;
+        state.visibleLimit = VIEW_PAGE_SIZE;
+        runSearchRender();
+      }
+    });
+    if(qClearEl) qClearEl.addEventListener('click', function(){
+      qEl.value = '';
+      state.search = '';
+      state.visibleLimit = VIEW_PAGE_SIZE;
+      runSearchRender();
+      try{ qEl.focus(); }catch(e){}
+    });
+    paintSearchClear();
 
     /* 목록 '더 보기' 버튼 — 누를 때마다 +50개 (남은 게 적으면 남은 만큼만) */
     var listMoreBtn = document.getElementById('listMoreBtn');
