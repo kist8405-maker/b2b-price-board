@@ -9180,6 +9180,7 @@
      DOM 에는 앞의 ADMIN_PAGE_SIZE개 품목 카드만 그리고 나머지는 '더 보기'로 이어서 그린다. */
   var ADMIN_PAGE_SIZE = 120;
   var lastAdminTotal = 0;
+  var lastAdminUsed = null, lastAdminByItem = null;
   function paintAdminListMore(shown, total){
     var wrap = document.getElementById('adminListMore');
     var btn = document.getElementById('adminListMoreBtn');
@@ -9200,7 +9201,14 @@
     var cur = state.adminLimit || ADMIN_PAGE_SIZE;
     if(cur >= lastAdminTotal) return;
     state.adminLimit = Math.min(cur + ADMIN_PAGE_SIZE, lastAdminTotal);
-    paintAdminList();
+    var host = document.getElementById('adminList');
+    if(host && lastAdminUsed && lastAdminByItem){
+      /* 이미 그린 카드는 그대로 두고 새 구간만 뒤에 붙인다 (2,510품목까지 눌러도 매번 전체를 다시 그리지 않음) */
+      host.insertAdjacentHTML('beforeend', adminCardsHTML(lastAdminUsed.slice(cur, state.adminLimit), lastAdminByItem));
+      paintAdminListMore(state.adminLimit, lastAdminTotal);
+    } else {
+      paintAdminList();
+    }
   }
   function paintAdminList(){
     var host = document.getElementById('adminList');
@@ -9225,7 +9233,20 @@
     var used = state.items.filter(function(it){ return byItem[it.id] && byItem[it.id].length; });
     var totalN = used.length;
     var shownN = Math.min(state.adminLimit || ADMIN_PAGE_SIZE, totalN);
-    var html = used.slice(0, shownN).map(function(it){
+    lastAdminUsed = used; lastAdminByItem = byItem;
+    var html = adminCardsHTML(used.slice(0, shownN), byItem);
+    host.innerHTML = html || '<div class="empty">등록된 견적이 없습니다.</div>';
+    paintAdminListMore(shownN, totalN);
+    document.getElementById('stAItems').textContent = used.length;
+    document.getElementById('stAQuotes').textContent = allApr.length;
+    document.getElementById('stAMine').textContent = allApr.filter(function(q){ return q.mine; }).length;
+    var hidEl = document.getElementById('stAHidden');
+    if(hidEl) hidEl.textContent = allApr.filter(function(q){ return q.real !== true; }).length;
+  }
+
+  /* 품목 카드 1개(견적 행 묶음) HTML — paintAdminList(첫 묶음)와 showMoreAdminList(이어 붙이기)가 같이 쓴다 */
+  function adminCardsHTML(list, byItem){
+    return list.map(function(it){
       var qs = byItem[it.id];
       var s = specOf(it);
       var rows = qs.map(function(q, i){
@@ -9277,13 +9298,6 @@
         rows +
       '</div>';
     }).join('');
-    host.innerHTML = html || '<div class="empty">등록된 견적이 없습니다.</div>';
-    paintAdminListMore(shownN, totalN);
-    document.getElementById('stAItems').textContent = used.length;
-    document.getElementById('stAQuotes').textContent = allApr.length;
-    document.getElementById('stAMine').textContent = allApr.filter(function(q){ return q.mine; }).length;
-    var hidEl = document.getElementById('stAHidden');
-    if(hidEl) hidEl.textContent = allApr.filter(function(q){ return q.real !== true; }).length;
   }
 
   function renderAdmin(){
