@@ -8608,7 +8608,10 @@
       if(state.cheap && !isCheapItem(it)) return false;
       if(!s) return true;
       var xs = IDX.search[it.id];
-      return !!xs && xs.hay.indexOf(s) >= 0;   /* 미리 만들어 둔 검색 문자열 캐시로 단순 부분일치 */
+      if(!xs) return false;
+      if(xs.hay.indexOf(s) >= 0) return true;   /* 미리 만들어 둔 검색 문자열 캐시로 단순 부분일치 */
+      /* 초성만으로 된 검색어(ㄱㅊ→김치)는 품목명 초성과 맞춰 본다 (2026-12-24) */
+      return /^[ㄱ-ㅎ\s]+$/.test(s) && xs.cho.indexOf(choNorm(s.replace(/\s+/g, ''))) >= 0;
     });
     /* 정렬 (2026-12-21 보정: 정렬 버튼을 누르면 맨 위부터 바로 보이게)
        - 최저가순: 기존처럼 카테고리 묶음 유지, 그 안에서 택배비 제외 공급가 낮은 순 (2026-12-22)
