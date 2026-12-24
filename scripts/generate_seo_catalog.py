@@ -74,6 +74,18 @@ FORBIDDEN_LITERALS = ['김선종', '010-9048-2585', '9048-2585', 'kist8405', '�
 EMAIL_RE = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
 PHONE_RE = re.compile(r'(?<!\d)0\d{1,2}[-.\s]\d{3,4}[-.\s]\d{4}(?!\d)')
 
+# Microsoft Clarity (프로젝트 zy1cn9ewwo) — 모든 공개 페이지 <head> 안에 1회 삽입 (사용자 제공 원본 그대로)
+CLARITY_MARK = 'zy1cn9ewwo'
+CLARITY_SNIPPET = (
+    '<script type="text/javascript">\n'
+    '    (function(c,l,a,r,i,t,y){\n'
+    '        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n'
+    '        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;\n'
+    '        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n'
+    '    })(window, document, "clarity", "script", "zy1cn9ewwo");\n'
+    '</script>'
+)
+
 # index.html 안의 마커 (다시 실행해도 같은 자리에 교체)
 M_JSONLD_S, M_JSONLD_E = '<!-- SEO:JSONLD:START -->', '<!-- SEO:JSONLD:END -->'
 M_CSS_S, M_CSS_E = '/* SEO:STATIC:CSS:START */', '/* SEO:STATIC:CSS:END */'
@@ -629,8 +641,9 @@ def page_shell(title, desc, canonical, css, body, ld_json):
         '<meta name="theme-color" content="#0F2544">\n'
         '<style>%s</style>\n'
         '<script type="application/ld+json">%s</script>\n'
+        '%s\n'
         '</head>\n<body>\n%s\n</body>\n</html>\n'
-    ) % (esc(title), esc(desc), esc(canonical), esc(title), esc(desc), esc(canonical), SITE, css, ld_json, body)
+    ) % (esc(title), esc(desc), esc(canonical), esc(title), esc(desc), esc(canonical), SITE, css, ld_json, CLARITY_SNIPPET, body)
 
 
 def site_header():
@@ -958,6 +971,10 @@ def patch_index_html(text, cat):
     # 2) JSON-LD (head)
     ld_block = M_JSONLD_S + '\n<script type="application/ld+json" id="seo-jsonld">' + home_jsonld(cat) + '</script>\n' + M_JSONLD_E
     text = replace_or_insert_block(text, M_JSONLD_S, M_JSONLD_E, ld_block, '</head>')
+
+    # 2-b) Microsoft Clarity — head 안에 1회만 (이미 있으면 그대로 둔다)
+    if CLARITY_MARK not in text:
+        text = text.replace('</head>', CLARITY_SNIPPET + '\n</head>', 1)
 
     # 3) 정적 요약 섹션 (main 끝)
     blk = build_home_static_block(cat)
