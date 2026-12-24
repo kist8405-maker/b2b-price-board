@@ -8361,30 +8361,26 @@
       return {v: isCho ? choNorm(t) : t, cho: isCho};
     });
   }
-  /* 후보 순위: 0 품목명이 검색어로 시작 · 1 품목명 부분일치 · 2 초성으로 시작(ㄱㅊ→김치…) · 3 초성 포함 · 4 스펙·카테고리만 일치 / -1 불일치 */
+  /* 후보 순위: 0 품목명 일치(부분일치 · 초성) · 1 스펙·카테고리만 일치 / -1 불일치 */
   function sugRankOf(it, toks){
     var x = IDX.search[it.id];
     if(!x) return -1;
-    var allName = true, hasCho = false;
+    var allName = true;
     for(var i = 0; i < toks.length; i++){
       var t = toks[i];
       if(t.cho){
-        hasCho = true;
-        if(x.cho.indexOf(t.v) < 0) return -1;
-        allName = false;
-      }else{
-        if(x.nm.indexOf(t.v) >= 0) continue;
-        allName = false;
-        if(x.hay.indexOf(t.v) >= 0) continue;
+        if(x.cho.indexOf(t.v) >= 0) continue;   /* 초성 토큰은 품목명 초성에서만 찾는다 */
         return -1;
       }
+      if(x.nm.indexOf(t.v) >= 0) continue;
+      allName = false;
+      if(x.hay.indexOf(t.v) >= 0) continue;
+      return -1;
     }
-    if(allName && x.nm.indexOf(toks[0].v) === 0) return 0;
-    if(allName) return 1;
-    if(hasCho) return (x.cho.indexOf(toks[0].v) === 0) ? 2 : 3;
-    return 4;
+    return allName ? 0 : 1;
   }
-  /* 자동완성 후보 — 견적이 있는 공개 품목만(목록에 보이는 품목과 같은 기준) · 관련도 → 낮은 공급가 순 */
+  /* 자동완성 후보 — 견적이 있는 공개 품목만(목록에 보이는 품목과 같은 기준)
+     · 품목명 일치 우선 → 비교 가능(2곳 이상) 우선 → 낮은 공급가 순 (목록 첫 화면 기본 정렬과 같은 결) */
   function sugCandidates(q, limit){
     var toks = sugTokens(q);
     if(!toks.length) return [];
@@ -8394,10 +8390,12 @@
       if(!IDX.byItem[it.id] || !IDX.byItem[it.id].length) continue;
       var r = sugRankOf(it, toks);
       if(r < 0) continue;
-      out.push({it:it, r:r, p:bestPriceOf(it)});
+      var cmp = (makerCountOf(visibleQuotes(it)) >= 2) ? 0 : 1;
+      out.push({it:it, r:r, c:cmp, p:bestPriceOf(it)});
     }
     out.sort(function(a, b){
       if(a.r !== b.r) return a.r - b.r;
+      if(a.c !== b.c) return a.c - b.c;
       if(a.p !== b.p) return a.p - b.p;
       return String(a.it.name || '').length - String(b.it.name || '').length;
     });
