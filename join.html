@@ -312,12 +312,11 @@
 
         <div class="ogroup">
           <div class="ogroup-h">거래 형태 · 직배송(위탁) 물류 조건</div>
-          <p class="hint">초기 운영은 <b>직배송(위탁) 공급가 + 개수별 택배비 구간·최대 합포장 입수량</b> 중심으로 비교합니다.<br>추후 별도 <b>'사입 특가 코너'</b> 오픈 예정 — 소비기한 임박 상품이나 박스·대량 사입 시 가격이 크게 내려가는 특가 품목이 있다면 단가표에 함께 적어 주세요.</p>
+          <p class="hint">초기 운영은 <b>직배송(위탁) 공급가 + 개수별 택배비 구간·최대 합포장 입수량</b> 기준으로 비교합니다.<br>개수별 택배비 구간과 최대 합포장 입수량을 함께 적어 주시면 구매처 화면에 수량별 개당 도착가로 계산됩니다. 소비기한 임박 등 특가 품목이 있다면 단가표에 함께 적어 주세요.</p>
           <div class="f">
             <label>공급 가능한 거래 형태</label>
             <div class="opts" id="supBox">
               <label><input type="radio" name="supply_types" value="위탁(개별 택배)"><span>직배송(위탁) 개별 택배</span></label>
-              <label><input type="radio" name="supply_types" value="둘 다"><span>직배송 + 대량 사입 특가 가능(추후 특가 코너)</span></label>
             </div>
           </div>
           <div class="f">
@@ -379,8 +378,8 @@
         <div class="ogroup">
           <div class="ogroup-h">기타 문의</div>
           <div class="f">
-            <label for="notes">남기실 말씀 <span class="sub">(사입 특가 코너 희망 품목·기타 안내)</span></label>
-            <textarea id="notes" name="notes" maxlength="3000" placeholder="예: 추후 '사입 특가 코너' 희망 품목(소비기한 임박·박스/대량 사입 시 가격이 크게 내려가는 품목) / 업소용 대용량 별도 견적 가능 / 샘플 발송 가능 / 익명 코드(SR-○○)로 표시 희망"></textarea>
+            <label for="notes">남기실 말씀 <span class="sub">(기타 안내)</span></label>
+            <textarea id="notes" name="notes" maxlength="3000" placeholder="예: 업소용 대용량 별도 견적 가능 / 샘플 발송 가능 / 소비기한 임박 상품 별도 안내 가능 / 익명 코드(SR-○○)로 표시 희망"></textarea>
           </div>
         </div>
       </div>

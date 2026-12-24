@@ -761,7 +761,7 @@
     display:block;width:100%;text-align:center;margin-top:8px;background:none;border:0;
     color:var(--ink3);font-size:12px;font-family:var(--sans);font-weight:600;padding:6px;cursor:pointer;
   }
-  /* ── 구매평 · 신뢰 지표 / 출고 소요일 / 사입 기준 ── */
+  /* ── 구매평 · 신뢰 지표 / 출고 소요일 / 박스 단위 기준 ── */
   .q-trust{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:9.5px;color:var(--ink3);line-height:1.4;cursor:pointer}
   .q-trust.warn{background:linear-gradient(90deg,rgba(176,58,46,.07),transparent 62%);border-radius:6px;padding:1px 4px 1px 0}
   .tr-star{font-family:var(--mono);font-weight:800;font-size:10px;color:var(--ink)}
@@ -2107,10 +2107,10 @@
           <button type="button" class="tchip marginchip" data-margin-open="1" title="매입 단가·택배비·판매가로 1건당 순수익과 마진율 계산">🧮 마진 계산기</button>
         </div>
 
-        <!-- 거래 방식 전환 탭 — 초기에는 사입을 제외하고 직배송·공급가 단일 모드로 보여 준다.
-             ENABLE_BULK_BUY(스크립트 맨 위)를 true로 바꾸면 이 탭과 사입 입력이 함께 돌아온다. -->
+        <!-- 거래 방식 전환 탭 — 초기에는 박스 단위 공급을 제외하고 직배송·공급가 단일 모드로 보여 준다.
+             ENABLE_BULK_BUY(스크립트 맨 위)를 true로 바꾸면 이 탭과 박스 단위 입력이 함께 돌아온다. -->
         <div class="pmtabs" id="priceMode" hidden>
-          <button type="button" data-pm="buy" aria-pressed="true"><b>묶음 사입</b><span>여러 개 한 번에 · 사입 기준 충족 시 도매가</span></button>
+          <button type="button" data-pm="buy" aria-pressed="true"><b>박스 단위 공급</b><span>여러 개 한 번에 · 박스 단위 기준 충족 시 도매가</span></button>
           <button type="button" data-pm="consign" aria-pressed="false"><b>직배송(위탁)</b><span>택배로 바로 받기 · 개수별 택배비</span></button>
         </div>
 
@@ -2193,8 +2193,8 @@
         </div>
         <input type="file" id="bulkFile" accept=".csv,.tsv,.txt" hidden>
         <textarea class="bulk-ta" id="bulkPaste" spellcheck="false" placeholder="엑셀에서 범위를 복사(Ctrl+C)한 뒤 여기를 누르고 붙여넣기(Ctrl+V)&#10;수산물 | 동해수산 | 제주 손질은갈치 | 400g/팩 · 4토막 | 국내산(제주) | 냉동 | 2027-06-30 | 동해수산 | 20 | 1 | 40 | 5200 | 9800 | 1~2개 4,000원 / 3~5개 4,900원 / 6개이상 6,900원 | 5 | 선결제,카드 | 면세 | 1 | 직출고 · 발주마감 15:00"></textarea>
-        <p class="bulk-ord">칸 순서 — <b>카테고리 · 브랜드 · 제품명 · 용량(중량·규격) · 원산지 · 보관온도 · 소비기한 · 공급사명 · 박스 입수(개/박스) · 사입최소수량(MOQ·박스) · 파렛트당 박스수(선택) · 사입단가 · 1개직배송가 · 개수별 택배비 구간(위탁) · 위탁 합포장 최대입수량(선택) · 결제조건 · VAT 포함 여부 · 출고소요일 · 비고</b><br>
-          머리글 줄은 있어도 없어도 됩니다. <b>박스 입수</b>는 1박스에 몇 개(병)인지, <b>파렛트당 박스수</b>는 파렛트에 쌓이는 박스 수, <b>개수별 택배비 구간</b>은 <b>1~2개 4,000원 / 3~5개 4,900원 / 6개이상 6,900원</b> 또는 <b>20개이상 개당 400원; 50개이상 무료</b>처럼 적어 주세요. <b>개수별 택배비 구간과 합포장 최대입수량은 위탁 전용</b>이라 공급가(사입단가 칸)에는 더하지 않습니다. <b>1개직배송가(위탁가)</b>는 택배비 포함 도착가로 적고, 위탁가가 사입 개당 공급가보다 낮은 줄은 자동으로 걸러 냅니다. VAT 포함 여부는 비고와 함께 저장되고, 상세페이지제공 칸이 있으면 함께 읽습니다(비우면 확인 필요). CSV는 엑셀 기본 저장(CP949)도 읽습니다. <b>사입단가·박스 입수·파렛트·MOQ 칸은 지금은 비워 두셔도 됩니다</b> — 비우면 <b>1개직배송가(위탁가)</b>만으로 등록되어 구매처 화면에 그 가격이 보입니다.</p>
+        <p class="bulk-ord">칸 순서 — <b>카테고리 · 브랜드 · 제품명 · 용량(중량·규격) · 원산지 · 보관온도 · 소비기한 · 공급사명 · 박스 입수(개/박스) · 최소수량(MOQ·박스) · 파렛트당 박스수(선택) · 개당공급가 · 1개직배송가 · 개수별 택배비 구간(위탁) · 위탁 합포장 최대입수량(선택) · 결제조건 · VAT 포함 여부 · 출고소요일 · 비고</b><br>
+          머리글 줄은 있어도 없어도 됩니다. <b>박스 입수</b>는 1박스에 몇 개(병)인지, <b>파렛트당 박스수</b>는 파렛트에 쌓이는 박스 수, <b>개수별 택배비 구간</b>은 <b>1~2개 4,000원 / 3~5개 4,900원 / 6개이상 6,900원</b> 또는 <b>20개이상 개당 400원; 50개이상 무료</b>처럼 적어 주세요. <b>개수별 택배비 구간과 합포장 최대입수량은 위탁 전용</b>이라 공급가(개당공급가 칸)에는 더하지 않습니다. <b>1개직배송가(위탁가)</b>는 택배비 포함 도착가로 적고, 위탁가가 박스 개당 공급가보다 낮은 줄은 자동으로 걸러 냅니다. VAT 포함 여부는 비고와 함께 저장되고, 상세페이지제공 칸이 있으면 함께 읽습니다(비우면 확인 필요). CSV는 엑셀 기본 저장(CP949)도 읽습니다. <b>개당공급가·박스 입수·파렛트·MOQ 칸은 지금은 비워 두셔도 됩니다</b> — 비우면 <b>1개직배송가(위탁가)</b>만으로 등록되어 구매처 화면에 그 가격이 보입니다.</p>
         <div class="bulk-act">
           <button type="button" class="bulk-btn" id="bulkPreviewBtn">🔍 미리보기</button>
           <button type="button" class="bulk-btn" id="bulkSample">예시 채워 넣기</button>
@@ -2298,18 +2298,18 @@
       <div class="step">
         <div class="step-h"><span class="step-n">2</span><div>
           <b id="step2Title">얼마에 공급하시나요? (직배송 · 위탁가)</b>
-          <em id="step2Hint">택배비 포함 도착가로 적고, 개수별 택배비 구간을 함께 넣으면 구매처 화면에 수량별 개당 최종가로 계산됩니다. 박스·파렛트 단위 사입 공급은 준비 중이라, 세팅이 끝나면 이 자리에 함께 열립니다.</em>
+          <em id="step2Hint">택배비 포함 도착가로 적고, 개수별 택배비 구간을 함께 넣으면 구매처 화면에 수량별 개당 최종가로 계산됩니다.</em>
         </div></div>
 
         <div class="priceblock" id="buyBlock">
-          <div class="pb-title">묶음 사입 <span>박스·파렛트 단위로 보낼 때 · 소량 택배비 구간 없음</span></div>
+          <div class="pb-title">박스 단위 공급 <span>박스·파렛트 단위로 보낼 때 · 소량 택배비 구간 없음</span></div>
           <div class="grid2">
             <div class="field">
               <label for="fUnit">개당 공급가 <span class="sub">원</span></label>
               <input type="number" id="fUnit" inputmode="numeric" placeholder="예: 4400" min="0" step="10">
             </div>
             <div class="field">
-              <label for="fMoq">사입 최소 기준 수량 <span class="sub">이 수량 이상부터 사입가 적용 (단위: <span id="moqUnit">개</span>)</span></label>
+              <label for="fMoq">최소 기준 수량 <span class="sub">이 수량 이상부터 박스 공급가 적용 (단위: <span id="moqUnit">개</span>)</span></label>
               <input type="number" id="fMoq" inputmode="numeric" value="10" min="1" placeholder="예: 20">
             </div>
             <div class="field">
@@ -2322,7 +2322,7 @@
             </div>
           </div>
           <div class="field">
-            <label for="fBuyShip">사입 운임 조건 <span class="sub">선택 · 화물·용차·직배가 기본입니다</span></label>
+            <label for="fBuyShip">박스 운임 조건 <span class="sub">선택 · 화물·용차·직배가 기본입니다</span></label>
             <select id="fBuyShip">
               <option value="">선택 안 함 · 거래 연결 시 확인</option>
               <option value="화물·용차 별도">화물·용차 별도</option>
@@ -2331,7 +2331,7 @@
               <option value="택배(협의)">택배(협의)</option>
             </select>
           </div>
-          <p class="payhint">사입은 <b>화물·용차·직배</b>로 나가는 단가라서 <b>수량별 소량 택배비 구간</b>을 계산하지 않습니다. 개수별 택배비 구간은 아래 <b>직배송(위탁)</b>에만 들어갑니다.</p>
+          <p class="payhint">박스 단위 공급은 <b>화물·용차·직배</b>로 나가는 단가라서 <b>수량별 소량 택배비 구간</b>을 계산하지 않습니다. 개수별 택배비 구간은 아래 <b>직배송(위탁)</b>에만 들어갑니다.</p>
         </div>
 
         <div class="priceblock" id="consignBlock">
@@ -2865,18 +2865,18 @@
 
   /* ───────── 초기 운영 스위치 ─────────
      ENABLE_BULK_BUY = false → 구매처 화면은 직배송·공급가 단일 모드로 보여 주고,
-     견적 등록의 '묶음 사입' 입력 블록(#buyBlock · fUnit·fMoq 등)은 숨긴다.
-     (2026-12-21 사용자 결정 "우리 초반에는 사입은 제외하자 세팅하기전까지")
-     사입 세팅이 끝나면 이 값을 true로 바꾸는 것만으로 거래 방식 탭·사입 입력이 함께 돌아온다.
-     DB(quotes.unit · moq · tiers)와 CSV 표준양식의 사입 칸은 그대로 두어 기존 데이터는 손대지 않는다. */
+     견적 등록의 '박스 단위 공급' 입력 블록(#buyBlock · fUnit·fMoq 등)은 숨긴다.
+     (2026-12-21 사용자 결정 — 초반에는 박스 단위 공급을 빼고 직배송(위탁)만 운영)
+     박스 단위 세팅이 끝나면 이 값을 true로 바꾸는 것만으로 거래 방식 탭·박스 단위 입력이 함께 돌아온다.
+     DB(quotes.unit · moq · tiers)와 CSV 표준양식의 박스 단위 칸은 그대로 두어 기존 데이터는 손대지 않는다. */
   var ENABLE_BULK_BUY = false;
 
   /* ───────── 초기 데이터 ─────────
      specs: origin 원산지 / cut 손질·뼈 / size 크기·규격 / temp 보관온도 / shelf 소비기한
      tiers: {min, type: flat|perUnit|perBox|free, value, box, scope?}
-       — scope:'consign'은 위탁 전용 개수별 택배비 구간(사입 공급가에 더하지 않음).
-         scope가 없는 레거시 견적은 예전처럼 사입 계산에도 반영(호환 유지).
-     사입 운임 조건: note에 '사입 운임: 화물·용차 별도 | 직배 | 일정 수량 이상 무료 | 택배(협의)'로 저장
+       — scope:'consign'은 위탁 전용 개수별 택배비 구간(박스 공급가에 더하지 않음).
+         scope가 없는 레거시 견적은 예전처럼 박스 단위 계산에도 반영(호환 유지).
+     박스 운임 조건: note에 '박스 운임: 화물·용차 별도 | 직배 | 일정 수량 이상 무료 | 택배(협의)'로 저장
      위탁: cUnit(직배송 위탁가) cShip(incl|sep) cFee(별도 택배비)
   */
   var SEED_ITEMS = [
@@ -6738,7 +6738,7 @@
       var nx = orderNextStatus(st);
       var its = (o.items || []).map(function(it){
         var real = (it.quoteId && qmap[it.quoteId] && qmap[it.quoteId].supplier) ? qmap[it.quoteId].supplier : '';
-        return '<li>' + esc(it.name) + (it.spec ? ' / ' + esc(it.spec) : '') + ' · ' + esc(it.qty) + '개 ' + (it.mode === 'buy' ? '사입' : '위탁') +
+        return '<li>' + esc(it.name) + (it.spec ? ' / ' + esc(it.spec) : '') + ' · ' + esc(it.qty) + '개 ' + (it.mode === 'buy' ? '박스 단위' : '위탁') +
           ' · ' + won(it.unitPrice) + ' · 합계 ' + won(it.total) +
           '<br><span class="muted">' + esc(it.supplierLabel || '') + (real ? ' → ' + esc(real) : '') + (it.pay ? ' · ' + esc(it.pay) : '') + '</span></li>';
       }).join('');
@@ -7531,10 +7531,10 @@
     '</div>';
   }
 
-  /* ───────── 사입 기준 · 위탁 대비 절감 ─────────
+  /* ───────── 박스 단위 기준 · 위탁 대비 절감 ─────────
      개수별 택배비 구간은 위탁 전용(scope:'consign').
      2026-12-20 이전에 저장된 레거시·소량 택배 견적은 tiers에 scope가 없으므로
-     예전처럼 사입 계산에도 그대로 반영해 호환을 유지한다. */
+     예전처럼 박스 단위 계산에도 그대로 반영해 호환을 유지한다. */
   function buyTiersOf(q){
     return ((q && q.tiers) || []).filter(function(t){ return t && t.scope !== 'consign'; });
   }
@@ -7548,10 +7548,10 @@
     if(ct.length) return shipFor({tiers:ct}, qty || 1);
     return (q && q.cShip === 'sep') ? (q.cFee || 0) : 0;
   }
-  /* 사입 운임 조건은 note에 '사입 운임: …'으로 저장한다(DB 스키마 변경 없이 보존).
+  /* 박스 운임 조건은 note에 '박스 운임: …'으로 저장한다(DB 스키마 변경 없이 보존).
      값 자체에 '·'(화물·용차)가 들어가므로 구분자는 공백이 있는 ' · '만 쓴다. */
   function buyShipOf(q){
-    var m = /(?:^|\s·\s)사입 운임:\s*(.+?)(?:\s·\s|$)/.exec((q && q.note) || '');
+    var m = /(?:^|\s·\s)박스 운임:\s*(.+?)(?:\s·\s|$)/.exec((q && q.note) || '');
     return m ? m[1].trim() : '';
   }
   function freeMin(q){
@@ -7663,11 +7663,11 @@
       return range + ' ' + tierTextHuman(x);
     }).join(' · ');
   }
-  function saipLineDELETED(){ /* 2026-12-21: 사입을 잠시 닫아 비교 모달의 '사입 기준 최소 N개 이상' 줄을 뺐다. */ }
-  /* 등록 폼에서 위탁가가 사입가 이하인지 검사할 때 쓰는 사입 기준가(개당).
-     위탁 전용 개수별 택배비 구간(scope:'consign')과 1~2개 소량 고정 택배비(flat)는 사입 단가에 더하지 않는다.
-     (예전에는 1개 택배비 4,000원이 사입 개당 최종가에 더해져 "위탁가가 사입가보다 낮습니다" 오탐이 났다.)
-     레거시 tiers 중 사입 화물 운임(perUnit·perBox)만 개당으로 환산해 반영한다. */
+  function saipLineDELETED(){ /* 2026-12-21: 박스 단위 공급을 잠시 닫아 비교 모달의 '박스 단위 기준 최소 N개 이상' 줄을 뺐다. */ }
+  /* 등록 폼에서 위탁가가 박스 공급가 이하인지 검사할 때 쓰는 박스 단위 기준가(개당).
+     위탁 전용 개수별 택배비 구간(scope:'consign')과 1~2개 소량 고정 택배비(flat)는 박스 단가에 더하지 않는다.
+     (예전에는 1개 택배비 4,000원이 박스 개당 최종가에 더해져 "위탁가가 박스 공급가보다 낮습니다" 오탐이 났다.)
+     레거시 tiers 중 박스 화물 운임(perUnit·perBox)만 개당으로 환산해 반영한다. */
   function saipWorstOf(unit, moq, tiers, jeju){
     if(!unit) return 0;
     var worst = unit;
@@ -7876,8 +7876,8 @@
     return 0;
   }
   function calcBuy(q, qty){
-    /* 사입은 개당 공급가(unit)만 있으면 계산된다. 개수별 택배비 구간은 위탁 전용이라
-       사입 계산에는 더하지 않는다. scope가 없는 레거시 tiers만 예전처럼 합산한다. */
+    /* 박스 단위 공급은 개당 공급가(unit)만 있으면 계산된다. 개수별 택배비 구간은 위탁 전용이라
+       박스 단위 계산에는 더하지 않는다. scope가 없는 레거시 tiers만 예전처럼 합산한다. */
     if(!q.unit) return {ok:false};
     var bt = buyTiersOf(q);
     var goods = q.unit * qty;
@@ -7896,7 +7896,7 @@
     if(!q.cUnit) return {ok:false};
     var ct = consignTiersOf(q), n = Math.max(1, qty || 1);
     if(ct.length){
-      /* 위탁 전용 개수별 택배비 구간이 있는 견적 — 사입 계산과 같은 방식으로
+      /* 위탁 전용 개수별 택배비 구간이 있는 견적 — 박스 단위 계산과 같은 방식으로
          개당 최종가 = (위탁가×수량 + 수량별 택배비) / 수량 */
       var ship = shipFor({tiers:ct}, n);
       var goods = q.cUnit * n;
@@ -9352,7 +9352,7 @@
     '</div>';
   }
 
-  /* 사입·위탁 물류 정보 (값이 있을 때만 표시) — 예: 입수 24병/박스 · 파렛트 80박스 / 최대 합포장 6개/박스 */
+  /* 박스·위탁 물류 정보 (값이 있을 때만 표시) — 예: 입수 24병/박스 · 파렛트 80박스 / 최대 합포장 6개/박스 */
   function logiParts(q, unit){
     var out = [];
     if(q.boxQty) out.push('입수 ' + q.boxQty + esc(unit) + '/박스');
@@ -9555,7 +9555,7 @@
     var ctrl = '<div class="cmp-ctrl">' +
       (ENABLE_BULK_BUY
         ? '<div class="cmp-pm" role="group" aria-label="거래 방식">' +
-            '<button type="button" data-pm="buy" aria-pressed="' + (state.pm === 'buy' ? 'true' : 'false') + '">묶음 사입</button>' +
+            '<button type="button" data-pm="buy" aria-pressed="' + (state.pm === 'buy' ? 'true' : 'false') + '">박스 단위 공급</button>' +
             '<button type="button" data-pm="consign" aria-pressed="' + (state.pm === 'consign' ? 'true' : 'false') + '">직배송(위탁)</button>' +
           '</div>'
         : '') + cmpSortHTML() + '</div>';
@@ -9671,8 +9671,8 @@
         if(jiA.kind === 'blocked') tags += '<span class="chip jeju-no">제주 불가</span>';
         else if(jiA.kind === 'amount') tags += '<span class="chip">제주 +' + won(jiA.fee) + '</span>';
         var buyTxt = q.unit
-          ? '사입 <u>' + won(q.unit) + '</u> · 최소 ' + (q.moq||1) + '개' + (jiA.kind === 'amount' ? ' · 제주 +' + won(jiA.fee) : (jiA.kind === 'blocked' ? ' · 제주 불가' : '')) + (buyShipOf(q) ? ' · 운임 ' + esc(buyShipOf(q)) : '')
-          : '사입 조건 없음';
+          ? '박스 공급 <u>' + won(q.unit) + '</u> · 최소 ' + (q.moq||1) + '개' + (jiA.kind === 'amount' ? ' · 제주 +' + won(jiA.fee) : (jiA.kind === 'blocked' ? ' · 제주 불가' : '')) + (buyShipOf(q) ? ' · 운임 ' + esc(buyShipOf(q)) : '')
+          : '박스 공급 조건 없음';
         var conTxt = q.cUnit
           ? '위탁 <u>' + won(q.cUnit) + '</u> · ' + (q.cShip === 'sep' ? '택배 ' + won(q.cFee||0) + ' 별도' : '택배 포함')
           : '위탁 조건 없음';
@@ -9734,7 +9734,7 @@
       var it = state.items.filter(function(x){ return x.id === q.itemId; })[0];
       var nm = it ? dispName(it) : q.itemId;
       var cat = it ? (it.cat || '기타') : '';
-      var buyTxt = q.unit ? ('사입 ' + won(q.unit) + ' · 최소 ' + (q.moq||1) + '개') : '사입 없음';
+      var buyTxt = q.unit ? ('박스 공급 ' + won(q.unit) + ' · 최소 ' + (q.moq||1) + '개') : '박스 공급 없음';
       var conTxt = q.cUnit ? ('위탁 ' + won(q.cUnit)) : '위탁 없음';
       var btns = rejected
         ? '<button type="button" class="apv-ok" data-apv="' + esc(q.id) + '">↩ 다시 승인 공개</button>'
@@ -10557,7 +10557,7 @@
     var q = mergeSourceQuote(); if(!q) return;
     var it = state.items.filter(function(x){ return x.id === q.itemId; })[0];
     var s = it ? specOf(it) : {};
-    var price = q.unit ? ('사입 ' + won(q.unit)) : (q.cUnit ? ('위탁 ' + won(q.cUnit)) : '가격 미입력');
+    var price = q.unit ? ('박스 공급 ' + won(q.unit)) : (q.cUnit ? ('위탁 ' + won(q.cUnit)) : '가격 미입력');
     var rows = mergeCandRows();
     var head = '<div class="mg-src">' +
       '<div class="mg-src-t">옮길 견적 · ' + esc(q.id) + ' <span class="chip">' + esc(q.status === 'pending' ? '승인 대기' : (q.status === 'rejected' ? '반려' : '승인')) + '</span></div>' +
@@ -10658,7 +10658,7 @@
     var type = isDeal ? dealTypeOf(q) : ((e.key === 'clear' || e.key === 'short') ? 'expiring' : 'promo');
     var until = (isDeal ? q.dealUntil : '') || q.expDate || '';
     var note = isDeal ? (q.dealNote || '') : '';
-    var price = q.unit ? ('사입 ' + won(q.unit)) : (q.cUnit ? ('위탁 ' + won(q.cUnit)) : '가격 미입력');
+    var price = q.unit ? ('박스 공급 ' + won(q.unit)) : (q.cUnit ? ('위탁 ' + won(q.cUnit)) : '가격 미입력');
     var opts = Object.keys(DEAL_TYPES).map(function(k){
       return '<option value="' + k + '"' + (k === type ? ' selected' : '') + '>' + DEAL_TYPES[k].icon + ' ' + esc(DEAL_TYPES[k].label) + '</option>';
     }).join('');
@@ -10793,7 +10793,7 @@
       var boxEl = r.querySelector('.t-box');
       if(!min || min < 1) continue;
       if(type !== 'free' && (!val || val < 0)) continue;
-      /* 개수별 택배비 구간은 위탁 전용 — 사입 계산에 더하지 않도록 scope:'consign' 표시 */
+      /* 개수별 택배비 구간은 위탁 전용 — 박스 단위 계산에 더하지 않도록 scope:'consign' 표시 */
       var t = {min:min, type:type, value: type === 'free' ? 0 : val, scope:'consign'};
       if(type === 'perBox') t.box = (boxEl && parseInt(boxEl.value,10)) || 1;
       out.push(t);
@@ -10837,12 +10837,12 @@
     var payTxt = pay.length ? paySummary(pay) : '결제 조건 미선택';
     var host = document.getElementById('preview');
     var html = '';
-    /* 위탁가 검증 기준: 사입 개당 공급가 (위탁 개수별 소량 택배비 구간은 더하지 않음) */
+    /* 위탁가 검증 기준: 박스 개당 공급가 (위탁 개수별 소량 택배비 구간은 더하지 않음) */
     var worstSaip = saipWorstOf(unit, moq, tiers, jeju);
 
     if(cUnit && worstSaip && cUnit <= worstSaip){
-      html += '<div class="pbox"><div class="prow hint warn">위탁가(' + won(cUnit) + ')가 사입 개당 공급가(' +
-        won(Math.round(worstSaip)) + ')보다 낮습니다. <b>위탁가는 사입가보다 높게 입력해야 합니다.</b></div></div>';
+      html += '<div class="pbox"><div class="prow hint warn">위탁가(' + won(cUnit) + ')가 박스 개당 공급가(' +
+        won(Math.round(worstSaip)) + ')보다 낮습니다. <b>위탁가는 박스 공급가보다 높게 입력해야 합니다.</b></div></div>';
     }
 
     if(unit){
@@ -10850,9 +10850,9 @@
       var c = calcBuy({unit:unit, tiers:tiers, jeju:jeju, moq:moq}, qty);
       if(c.ok){
         html += '<div class="pbox">' +
-          '<div class="ptitle">이렇게 보입니다 · 묶음 사입 ' + qty + punit + ' 기준</div>' +
+          '<div class="ptitle">이렇게 보입니다 · 박스 단위 공급 ' + qty + punit + ' 기준</div>' +
           '<div class="prow"><span>상품가</span><b>' + won(c.goods) + '</b></div>' +
-          '<div class="prow"><span>사입 운임 조건</span><b>' + esc(buyShip || '거래 연결 시 확인') + '</b></div>' +
+          '<div class="prow"><span>박스 운임 조건</span><b>' + esc(buyShip || '거래 연결 시 확인') + '</b></div>' +
           (state.jeju && jeju ? '<div class="prow"><span>제주 추가운임</span><b>' + won(jeju) + '</b></div>' : '') +
           '<div class="prow big"><span>개당 공급가 (운임 별도)</span><b>' + BY(c.per) + '원</b></div>' +
           '<div class="prow"><span>상품가 합계</span><b>' + won(c.total) + '</b></div>' +
@@ -10887,7 +10887,7 @@
       '</div>';
     }
     host.innerHTML = html || '<div class="prow hint">' + (ENABLE_BULK_BUY
-      ? '2단계에서 개당 공급가(묶음 사입)나 위탁가(직배송) 중 하나를 넣으면 구매처 화면에 보일 가격이 여기에 미리 나옵니다.'
+      ? '2단계에서 개당 공급가(박스 단위 공급)나 위탁가(직배송) 중 하나를 넣으면 구매처 화면에 보일 가격이 여기에 미리 나옵니다.'
       : '2단계에서 직배송(위탁) 위탁가를 넣으면 구매처 화면에 보일 가격이 여기에 미리 나옵니다.') + '</div>';
   }
 
@@ -10948,7 +10948,7 @@
     var brand = ((document.getElementById('fBrand') || {}).value || '').trim();
     var unit = parseInt(document.getElementById('fUnit').value, 10) || 0;
     var moq = parseInt(document.getElementById('fMoq').value, 10) || 1;
-    /* 사입 세팅 전(ENABLE_BULK_BUY=false)에는 공급가·박스 조건을 저장하지 않는다 — 화면에 보이지 않는 값을 쌓지 않기 위해 */
+    /* 박스 단위 세팅 전(ENABLE_BULK_BUY=false)에는 공급가·박스 조건을 저장하지 않는다 — 화면에 보이지 않는 값을 쌓지 않기 위해 */
     if(!ENABLE_BULK_BUY){ unit = 0; moq = 1; }
     var boxQty = parseInt((document.getElementById('fBoxQty') || {}).value, 10) || 0;
     var palletBoxes = parseInt((document.getElementById('fPalletBoxes') || {}).value, 10) || 0;
@@ -10967,13 +10967,13 @@
     var pay = collectPay();
 
     if(!supplier){ msg.className = 'msg err'; msg.textContent = '1단계 · 공급사 이름을 입력해 주세요.'; return; }
-    /* 사입은 개당 공급가(unit)만 있으면 된다 — 개수별 택배비 구간은 위탁 전용 */
+    /* 박스 단위 공급은 개당 공급가(unit)만 있으면 된다 — 개수별 택배비 구간은 위탁 전용 */
     var hasBuy = unit > 0;
     var hasCon = cUnit > 0;
     if(!hasBuy && !hasCon){
       msg.className = 'msg err';
       msg.textContent = ENABLE_BULK_BUY
-        ? '2단계 · 묶음 사입(개당 공급가) 또는 직배송(위탁) 위탁가 중 하나는 넣어 주세요.'
+        ? '2단계 · 박스 단위 공급(개당 공급가) 또는 직배송(위탁) 위탁가 중 하나는 넣어 주세요.'
         : '2단계 · 직배송(위탁) 위탁가를 넣어 주세요.';
       return;
     }
@@ -10985,7 +10985,7 @@
     var worstSaip = saipWorstOf(unit, moq, tiers, jeju);
     if(hasBuy && hasCon && worstSaip && cUnit <= worstSaip){
       msg.className = 'msg err';
-      msg.textContent = '위탁가는 사입 개당 공급가보다 높게 입력해야 합니다. (사입 개당 공급가 ' +
+      msg.textContent = '위탁가는 박스 개당 공급가보다 높게 입력해야 합니다. (박스 개당 공급가 ' +
         won(Math.round(worstSaip)) + ' · 입력한 위탁가 ' + won(cUnit) + ')';
       return;
     }
@@ -11006,9 +11006,9 @@
     }
 
     var qid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    /* 사입 운임 조건은 DB 스키마를 바꾸지 않고 note에 '사입 운임: …'으로 저장한다 */
+    /* 박스 운임 조건은 DB 스키마를 바꾸지 않고 note에 '박스 운임: …'으로 저장한다 */
     var finalNote = note;
-    if(hasBuy && buyShip) finalNote = '사입 운임: ' + buyShip + (note ? ' · ' + note : '');
+    if(hasBuy && buyShip) finalNote = '박스 운임: ' + buyShip + (note ? ' · ' + note : '');
     var quote = {
       id:qid, itemId:itemId, supplier:supplier, src:'user',
       unit: hasBuy ? unit : 0,
@@ -11103,12 +11103,12 @@
   /* ───────── 일괄 등록 : 표준 CSV · 엑셀 붙여넣기 ─────────
      표준 19칸 (downloads/B2B_단가판_표준양식.csv 와 같은 헤더) —
      카테고리 · 브랜드 · 제품명 · 용량(중량·규격) · 원산지 · 보관온도 · 소비기한 · 공급사명 ·
-     박스 입수(개/박스) · 사입최소수량(MOQ·박스) · 파렛트당 박스수(선택) · 사입단가 · 1개직배송가 ·
+     박스 입수(개/박스) · 최소수량(MOQ·박스) · 파렛트당 박스수(선택) · 개당공급가 · 1개직배송가 ·
      개수별 택배비 구간(위탁) · 위탁 합포장 최대입수량(선택) · 결제조건 · VAT 포함 여부 · 출고소요일 · 비고
      (상세페이지제공 칸은 머리글이 있으면 선택으로 함께 읽는다.)
      엑셀 복사(탭)와 CSV(쉼표·따옴표) 둘 다 읽고, 머리글 줄이 있으면 칸 이름으로 맞춘다. */
   var CSV_FIELDS = ['cat','brand','name','size','origin','temp','shelf','supplier','boxqty','moq','pallet','unit','cunit','tiers','maxbox','pay','vat','lead','note','detail'];
-  var CSV_LABELS = ['카테고리','브랜드','제품명','용량(중량·규격)','원산지','보관온도','소비기한','공급사명','박스 입수(개/박스)','사입최소수량(MOQ·박스)','파렛트당 박스수(선택)','사입단가','1개직배송가','개수별 택배비 구간(위탁)','위탁 합포장 최대입수량(선택)','결제조건','VAT 포함 여부','출고소요일','비고'];
+  var CSV_LABELS = ['카테고리','브랜드','제품명','용량(중량·규격)','원산지','보관온도','소비기한','공급사명','박스 입수(개/박스)','최소수량(MOQ·박스)','파렛트당 박스수(선택)','개당공급가','1개직배송가','개수별 택배비 구간(위탁)','위탁 합포장 최대입수량(선택)','결제조건','VAT 포함 여부','출고소요일','비고'];
   var CSV_ALIAS = {
     cat:['카테고리','분류'],
     brand:['브랜드','브랜드명','제조사명','브랜드·제조사명','브랜드/제조사명','브랜드·제조사'],
@@ -11119,9 +11119,9 @@
     shelf:['소비기한','유통기한'],
     supplier:['공급사명','공급사','업체명','회사명','거래처명'],
     boxqty:['박스 입수(개/박스)','박스입수(개/박스)','박스 입수','박스입수','박스 입수량','입수량','입수'],
-    moq:['사입최소수량(MOQ·박스)','사입최소수량','최소수량','최소주문수량','moq','사입최소수량(moq·박스)'],
+    moq:['최소수량(MOQ·박스)','최소수량','최소주문수량','moq'],
     pallet:['파렛트당 박스수(선택)','파렛트당 박스수','파렛트당 박스 수','팔레트당 박스수','팔레트당 박스 수','파렛트 박스수','팔레트 박스수'],
-    unit:['사입단가','사입가','개당공급가','도매단가'],
+    unit:['개당공급가','도매단가'],
     cunit:['1개직배송가','직배송가','위탁가','위탁단가','1개공급가','1개단가','직배송 단가'],
     tiers:['개수별 택배비 구간(위탁)','개수별 택배비 구간','개수별택배비구간','개수별 택배비','위탁 택배비 구간','배송비구간','택배비구간','택배비 구간','배송비 구간','택배비','배송비'],
     maxbox:['위탁 합포장 최대입수량(선택)','위탁 합포장 최대입수량','합포장 최대입수량','최대 합포장 입수량','한 박스 최대 합포장 입수량','합포장 입수량','최대입수량'],
@@ -11402,9 +11402,9 @@
 
     var unit = parseWon(cellOf(cells, head, 'unit'));
     var cUnit = parseWon(cellOf(cells, head, 'cunit'));
-    if(isNaN(unit)){ p.reasons.push('사입단가를 숫자로 읽지 못했습니다'); unit = 0; }
+    if(isNaN(unit)){ p.reasons.push('개당공급가를 숫자로 읽지 못했습니다'); unit = 0; }
     if(isNaN(cUnit)){ p.reasons.push('위탁가(1개직배송가)를 숫자로 읽지 못했습니다'); cUnit = 0; }
-    if(!unit && !cUnit) p.reasons.push('사입단가·위탁가 중 하나는 넣어야 합니다');
+    if(!unit && !cUnit) p.reasons.push('개당공급가·위탁가 중 하나는 넣어야 합니다');
 
     var moq = parseWon(cellOf(cells, head, 'moq'));
     if(isNaN(moq) || moq < 1) moq = 1;
@@ -11415,7 +11415,7 @@
     var tp = /^(무료|무배|공짜|무료배송)$/.test(tierCell.replace(/\s+/g, ''))
       ? {tiers:[{min:moq, type:'free', value:0}], empty:false, err:''}
       : parseTiers(tierCell);
-    /* 개수별 택배비 구간(위탁) 열에서 읽은 구간은 위탁 전용으로 표시 — 사입 공급가에는 더하지 않는다 */
+    /* 개수별 택배비 구간(위탁) 열에서 읽은 구간은 위탁 전용으로 표시 — 박스 공급가에는 더하지 않는다 */
     var tiers = tp.tiers.map(function(t){ if(t && t.scope == null) t.scope = 'consign'; return t; });
     if((unit || cUnit) && tp.err) p.reasons.push(tp.err);
     if(unit && tp.empty){
@@ -11425,7 +11425,7 @@
     if(unit && cUnit){
       var worst = saipWorstOf(unit, moq, tiers, 0);
       if(worst && cUnit <= worst){
-        p.reasons.push('위탁가(' + won(cUnit) + ')가 사입 개당 공급가(' + won(Math.round(worst)) + ')보다 낮습니다');
+        p.reasons.push('위탁가(' + won(cUnit) + ')가 박스 개당 공급가(' + won(Math.round(worst)) + ')보다 낮습니다');
       }
     }
     p.unit = unit; p.moq = Math.max(1, moq); p.tiers = tiers; p.cUnit = cUnit;
@@ -11831,7 +11831,7 @@
       x.setAttribute('aria-pressed', String(x.getAttribute('data-pm') === state.pm));
     });
   }
-  /* 초기 운영 스위치 반영 — 사입을 닫아 두면 거래 방식 탭·사입 입력 블록을 숨기고 2단계 안내문을 직배송 기준으로 바꾼다.
+  /* 초기 운영 스위치 반영 — 박스 단위 공급을 닫아 두면 거래 방식 탭·박스 단위 입력 블록을 숨기고 2단계 안내문을 직배송 기준으로 바꾼다.
      ENABLE_BULK_BUY를 true로 바꾸면 이 함수가 그대로 되돌린다. */
   function applyBulkBuyFlag(){
     var tabs = document.getElementById('priceMode');
@@ -11839,11 +11839,11 @@
     var bb = document.getElementById('buyBlock');
     if(bb) bb.hidden = !ENABLE_BULK_BUY;
     var t2 = document.getElementById('step2Title');
-    if(t2) t2.textContent = ENABLE_BULK_BUY ? '얼마에 공급하시나요? (묶음 사입 / 직배송(위탁))' : '얼마에 공급하시나요? (직배송 · 위탁가)';
+    if(t2) t2.textContent = ENABLE_BULK_BUY ? '얼마에 공급하시나요? (박스 단위 공급 / 직배송(위탁))' : '얼마에 공급하시나요? (직배송 · 위탁가)';
     var h2 = document.getElementById('step2Hint');
     if(h2) h2.textContent = ENABLE_BULK_BUY
-      ? '둘 다 있으면 둘 다 넣고, 하나만 있으면 그것만 넣어도 됩니다. 사입은 박스·파렛트 화물 운임, 위탁은 개수별 택배비 구간이 핵심입니다.'
-      : '택배비 포함 도착가로 적고, 개수별 택배비 구간을 함께 넣으면 구매처 화면에 수량별 개당 최종가로 계산됩니다. 박스·파렛트 단위 사입 공급은 준비 중이라, 세팅이 끝나면 이 자리에 함께 열립니다.';
+      ? '둘 다 있으면 둘 다 넣고, 하나만 있으면 그것만 넣어도 됩니다. 박스 단위는 박스·파렛트 화물 운임, 위탁은 개수별 택배비 구간이 핵심입니다.'
+      : '택배비 포함 도착가로 적고, 개수별 택배비 구간을 함께 넣으면 구매처 화면에 수량별 개당 최종가로 계산됩니다.';
     var moqIn = document.getElementById('fMoq');
     if(moqIn && !ENABLE_BULK_BUY) moqIn.value = '1';
     if(!ENABLE_BULK_BUY && state.pm !== 'buy') state.pm = 'buy';

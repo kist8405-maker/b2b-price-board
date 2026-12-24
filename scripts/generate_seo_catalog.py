@@ -93,7 +93,7 @@ M_BLOCK_S, M_BLOCK_E = '<!-- SEO:STATIC:START -->', '<!-- SEO:STATIC:END -->'
 
 # 구매자 화면 기본 수량 기준 택배비 판정 (index.html 의 SHIP_FREE_RE 와 동일)
 SHIP_FREE_RE = re.compile(r'무료\s*배송|무료배송|택배\s*무료|배송비\s*무료|무료\s*택배')
-BUY_SHIP_RE = re.compile(r'(?:^|\s·\s)사입 운임:\s*(.+?)(?:\s·\s|$)')
+BUY_SHIP_RE = re.compile(r'(?:^|\s·\s)(?:박스|사입) 운임:\s*(.+?)(?:\s·\s|$)')
 
 
 # ───────────────────────────── 공통 유틸 ─────────────────────────────
