@@ -70,9 +70,29 @@ CAT_INTRO = {
 }
 
 # 익명성·비밀정보 금지어 (생성물 전체에서 0건이어야 한다)
-FORBIDDEN_LITERALS = ['김선종', '010-9048-2585', '9048-2585', 'kist8405', '사입', '주식회사', '(주)', '㈜']
+FORBIDDEN_LITERALS = ['김선종', '010-9048-2585', '9048-2585', 'kist8405', '사입', '주식회사', '(주)', '㈜',
+                      '브릿지웍스', '담을래', '신선공간', '케이에스']
 EMAIL_RE = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
 PHONE_RE = re.compile(r'(?<!\d)0\d{1,2}[-.\s]\d{3,4}[-.\s]\d{4}(?!\d)')
+
+# ── 고속 부팅용 정적 스냅샷 (/data/catalog.json) ──
+# 구매자 화면(index.html)이 처음 그릴 때 Supabase 왕복(3.8MB·1.4~2.7초)을 기다리지 않도록,
+# 같은 도메인(GitHub Pages · Fastly 엣지 캐시)에 구매자 렌더링에 필요한 필드만 담은 JSON 을 올린다.
+# · note(전체의 37% · 1.15MB)는 구매자 화면이 쓰는 정규식 3종(제주 불가 · 박스 운임 · 무료배송)의
+#   결과만 짧은 문자열로 다시 만든다 — listShipOf · shipNoteFree · buyShipOf · jejuInfo 결과가 원문과 100% 같다.
+# · index.html 의 dbQuoteFromRow() 가 읽는 snake_case 키 모양을 그대로 유지한다.
+SNAP_FMT = 1
+SNAP_URL_PATH = 'data/catalog.json'
+JEJU_BLOCK_RE = re.compile(r'제주\s*[·ㆍ,]?\s*도서산간\s*(?:배송\s*)?불가')
+SNAP_QUOTE_KEYS = [
+    'id', 'item_id', 'supplier_label', 'supplier_id', 'src', 'unit', 'moq', 'tiers',
+    'jeju', 'jeju_unknown', 'c_unit', 'c_ship', 'c_fee', 'exp', 'exp_date', 'lead_days',
+    'detail_page', 'pay', 'note', 'brand', 'box_qty', 'pallet_boxes', 'consign_max_per_box',
+    'sample', 'real', 'purchase_count', 'purchase_qty', 'is_deal', 'deal_type', 'deal_until', 'deal_note',
+]
+# index.html 의 dbQuoteFromRow 기본값과 같은 0/빈값 → 생략해도 결과가 같은 키들
+SNAP_OMIT_IF_FALSY = {'jeju', 'c_fee', 'purchase_count', 'purchase_qty', 'brand', 'note',
+                      'jeju_unknown', 'sample', 'is_deal', 'deal_type', 'deal_until', 'deal_note'}
 
 # Microsoft Clarity (프로젝트 zy1cn9ewwo) — 모든 공개 페이지 <head> 안에 1회 삽입 (사용자 제공 원본 그대로)
 CLARITY_MARK = 'zy1cn9ewwo'
@@ -325,6 +345,68 @@ def dp_provide(q):
 
 def slug_of(cat):
     return CAT_SLUG.get(cat, 'etc')
+
+
+# ───────────────────────────── 고속 부팅 스냅샷 (/data/catalog.json) ─────────────────────────────
+def slim_note(q):
+    """장문 note → 구매자 화면이 쓰는 정규식 3종 결과만 남긴 짧은 note."""
+    n = str(q.get('note') or '')
+    parts = []
+    if JEJU_BLOCK_RE.search(n):
+        parts.append('제주·도서산간 배송 불가')
+    bs = buy_ship_of(q)
+    if bs:
+        parts.append('박스 운임: ' + bs)
+    if ship_note_free(q):
+        parts.append('무료배송')
+    return ' · '.join(parts)
+
+
+def snap_quote(q):
+    out = {}
+    for k in SNAP_QUOTE_KEYS:
+        if k == 'note':
+            s = slim_note(q)
+            if s:
+                out[k] = s
+            continue
+        v = q.get(k)
+        if v is None:
+            continue
+        if k in SNAP_OMIT_IF_FALSY and not v:
+            continue
+        out[k] = v
+    out['real'] = True   # quotes_public 공개 견적은 모두 실단가(real=true)
+    return out
+
+
+def build_snapshot(products, quotes, reviews, cat, now_kst):
+    """구매자 첫 화면용 슬림 스냅샷 — 공개 품목 2,568 + 공개 견적 2,871 (note 슬림화)."""
+    pmap = {p['id']: p for p in products}
+    item_ids = [r['id'] for r in cat['rows']]           # 견적이 있는 공개 품목 (2,568)
+    items = []
+    for pid in item_ids:
+        p = pmap.get(pid)
+        if not p:
+            continue
+        items.append({'id': p['id'], 'cat': p.get('cat') or '', 'name': p.get('name') or '',
+                      'unit': p.get('unit') or '개', 'specs': p.get('specs') or {}})
+    pub = [q for q in quotes if q.get('real') is True and q.get('active') is not False]
+    pub_ids = set(item_ids)
+    qlist = [snap_quote(q) for q in pub if q.get('item_id') in pub_ids]
+    rev = [{'id': r.get('id'), 'quote_id': r.get('quote_id'), 'supplier_label': r.get('supplier_label') or '',
+            'score': r.get('score'), 'lead_days': r.get('lead_days'), 'cs_ok': r.get('cs_ok'),
+            'text': r.get('text') or '', 'buyer_label': r.get('buyer_label') or '',
+            'created_at': r.get('created_at')} for r in (reviews or [])]
+    st = cat['stats']
+    return {
+        'fmt': SNAP_FMT,
+        'v': now_kst.strftime('%Y-%m-%dT%H:%M:%S+09:00'),
+        'stats': {'items': len(items), 'quotes': len(qlist), 'suppliers': st['suppliers'], 'comparable': st['comparable']},
+        'items': items,
+        'quotes': qlist,
+        'reviews': rev,
+    }
 
 
 # ───────────────────────────── 모델 만들기 ─────────────────────────────
@@ -1058,12 +1140,21 @@ def main():
     args = ap.parse_args()
     repo_root = os.path.abspath(args.repo_root)
 
-    today = datetime.datetime.now(KST).date()
+    now_kst = datetime.datetime.now(KST)
+    today = now_kst.date()
     base, anon = read_supa_cfg(repo_root)
     print('[1/5] Supabase 공개 데이터 읽기:', base)
     quotes = fetch_all(base, anon, 'quotes_public', '*', 'id')
     products = fetch_all(base, anon, 'products', 'id,cat,name,unit,specs', 'id')
     print('    quotes_public %d행 · products %d행' % (len(quotes), len(products)))
+    try:
+        reviews = fetch_all(base, anon, 'reviews_public',
+                            'id, quote_id, supplier_label, score, lead_days, cs_ok, text, buyer_label, created_at',
+                            'created_at')
+    except Exception as e:   # 구매평은 없거나 실패해도 스냅샷 생성은 계속
+        print('    reviews_public 읽기 실패(무시):', e)
+        reviews = []
+    print('    reviews_public %d행' % len(reviews))
 
     cat = build_catalog(products, quotes, today)
     st = cat['stats']
@@ -1079,6 +1170,10 @@ def main():
     for c in cat['categories']:
         pages['catalog/%s.html' % c['slug']] = build_category_page(cat, c)
     sitemap = build_sitemap(cat)
+
+    # 고속 부팅용 슬림 스냅샷 (/data/catalog.json) — index.html 이 첫 화면을 바로 그릴 때 쓴다
+    snap = build_snapshot(products, quotes, reviews, cat, now_kst)
+    snap_text = json.dumps(snap, ensure_ascii=False, separators=(',', ':'))
 
     # 자가 검사 0 — meta description 길이(네이버 '페이지 설명' 경고 기준 80자 이내, 권장 55~72자)
     errors = []
@@ -1096,8 +1191,13 @@ def main():
     if len(HOME_DESC) > META_DESC_MAX:
         errors.append('index.html → description %d자 (80자 초과)' % len(HOME_DESC))
 
-    # 자가 검사 1 — 생성 파일 전체(카탈로그·sitemap)
-    for name, content in list(pages.items()) + [('sitemap.xml', sitemap)]:
+    # 자가 검사 0-b — 스냅샷 건수 (총계와 같아야 한다)
+    if snap['stats']['items'] != st['items'] or snap['stats']['quotes'] != st['quotes']:
+        errors.append('catalog.json 건수 불일치: items %d/%d · quotes %d/%d' % (
+            snap['stats']['items'], st['items'], snap['stats']['quotes'], st['quotes']))
+
+    # 자가 검사 1 — 생성 파일 전체(카탈로그·sitemap·스냅샷 JSON)
+    for name, content in list(pages.items()) + [('sitemap.xml', sitemap), (SNAP_URL_PATH, snap_text)]:
         hits = scan_forbidden(content)
         if hits:
             errors.append('%s → %s' % (name, ', '.join(sorted(set(hits)))))
@@ -1133,6 +1233,12 @@ def main():
         print('    %-32s %6.1f KB' % (name, len(content.encode('utf-8')) / 1024))
     with open(os.path.join(repo_root, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write(sitemap)
+    data_dir = os.path.join(repo_root, 'data')
+    os.makedirs(data_dir, exist_ok=True)
+    with open(os.path.join(repo_root, SNAP_URL_PATH), 'w', encoding='utf-8') as f:
+        f.write(snap_text)
+    print('    %-32s %6.1f KB (품목 %d · 견적 %d · note 슬림화)' % (
+        SNAP_URL_PATH, len(snap_text.encode('utf-8')) / 1024, snap['stats']['items'], snap['stats']['quotes']))
     with open(os.path.join(repo_root, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(home_new)
     print('    sitemap.xml                      %6.1f KB' % (len(sitemap.encode('utf-8')) / 1024))
