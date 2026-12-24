@@ -887,7 +887,7 @@ def build_home_static_block(cat):
         for c in cat['categories']
     )
     return (
-        '%s (scripts/generate_seo_catalog.py 자동 생성)\n'
+        '%s\n<!-- scripts/generate_seo_catalog.py 자동 생성 · 수동 편집 금지 -->\n'
         '<section id="seoStatic" class="seostatic" aria-label="쌀수록 B2B 식자재 단가 카탈로그 요약">\n'
         '  <h2>쌀수록 B2B 식자재 단가 카탈로그</h2>\n'
         '  <p class="ss-stats">공급사 <b>%d</b>곳 · <b>%s</b>개 품목 · <b>%s</b>개 실단가 견적 · 비교 가능 <b>%s</b>개 품목</p>\n'
