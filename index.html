@@ -3136,12 +3136,14 @@
     DB_REFRESH.promise = p.then(function(ok){
       DB_REFRESH.running = false;
       if(DB_REFRESH.queued){ var q = DB_REFRESH.queued; DB_REFRESH.queued = null; return refreshFromDb(q); }
+      if(!ok) tryOpenDeepItem(true);   /* 실시간 갱신이 실패로 끝 → 정적 데이터 기준으로 ?item= 을 최종 판정 */
       return ok;
     }, function(e){
       DB_REFRESH.running = false; DB_REFRESH.queued = null;
       DB.initError = String(e && e.message || e);
       BOOT.liveFail = 1;
       if(!BOOT.data){ try{ paintBuyerList(); }catch(e2){} }
+      tryOpenDeepItem(true);
       return false;
     });
     return DB_REFRESH.promise;
@@ -5854,20 +5856,39 @@
       if(history && history.replaceState) history.replaceState(null, '', u);
     }catch(e){}
   }
-  /* 공유 링크로 들어왔을 때: 데이터(DB) 로딩이 끝난 뒤 품목이 보이면 그 품목 비교 창을 연다 */
-  var pendingDeepItem = '';
-  function tryOpenDeepItem(){
+  /* 공유 링크로 들어왔을 때: 데이터(카탈로그·캐시 또는 실시간 DB) 로딩이 끝난 뒤 품목이 보이면 그 품목 비교 창을 연다
+     ⚡ 2026-12-25 수정: Supabase SDK(async) 가 아직 로드되지 않아 DB.client 가 null 인 부팅 순간을
+     '데이터 로딩 끝'으로 착각해 첫 진입에서 바로 '없어요' 토스트를 띄우고 pending 을 지우던 버그.
+     이제는 실제 데이터가 한 번이라도 들어온 뒤(BOOT.data || DB.ready)에만 판정하고,
+     정적 스냅샷에 없는 최신 품목일 수 있으니 실시간 DB 갱신(DB.ready)까지 끝난 뒤에만 안내한다. */
+  var pendingDeepItem = '', deepItemFallbackTimer = 0;
+  function deepItemMiss(){
+    if(!pendingDeepItem) return;
+    if(itemById(pendingDeepItem)){ tryOpenDeepItem(); return; }
+    pendingDeepItem = '';
+    if(deepItemFallbackTimer){ clearTimeout(deepItemFallbackTimer); deepItemFallbackTimer = 0; }
+    toast('링크의 품목을 찾을 수 없어요');
+  }
+  function scheduleDeepItemFallback(){
+    if(deepItemFallbackTimer) return;
+    deepItemFallbackTimer = setTimeout(function(){
+      deepItemFallbackTimer = 0;
+      /* SDK 미로드·오프라인 등으로 실시간 갱신이 시작되지 않을 때만 마무리 (카탈로그엔 없고 더 기다려도 소용없음) */
+      if(pendingDeepItem && !DB.ready && !DB.client) deepItemMiss();
+    }, 8000);
+  }
+  function tryOpenDeepItem(isFinal){
     if(!pendingDeepItem) return false;
     if(itemById(pendingDeepItem)){
       var id = pendingDeepItem;
       pendingDeepItem = '';
+      if(deepItemFallbackTimer){ clearTimeout(deepItemFallbackTimer); deepItemFallbackTimer = 0; }
       if(state.view !== 'buyer'){ try{ setView('buyer'); }catch(e){} }
       return openCompare(id);
     }
-    if(DB.ready || !DB.client){   /* 데이터 로딩이 끝났는데도 없는 품목이면 안내 */
-      pendingDeepItem = '';
-      toast('링크의 품목을 찾을 수 없어요');
-    }
+    if(!BOOT.data && !DB.ready) return false;   /* 카탈로그·캐시·실시간 DB 모두 아직 → 기다린다 */
+    if(DB.ready || isFinal){ deepItemMiss(); return false; }   /* 실시간 갱신까지 끝났는데도 없는 품목이면 안내 */
+    scheduleDeepItemFallback();                 /* 정적 카탈로그엔 없음 → 실시간 DB 갱신 결과를 기다린다 */
     return false;
   }
   /* 검색창 드롭다운만 닫기(첫 화면 리셋 때도 호출) */
