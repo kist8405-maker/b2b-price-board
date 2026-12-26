@@ -331,6 +331,9 @@
   .quote.below{opacity:.6}
   .q-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .q-sup{font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+  /* 2026-12-26 Clarity 데드클릭 개선: 공급사 코드 라벨을 탭하면 익명 코드 안내 토스트 */
+  .q-sup[data-qsup]{cursor:pointer;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px}
+  .q-sup[data-qsup]:active{opacity:.65}
   .q-anon{font-size:9.5px;color:var(--ink3);white-space:nowrap;margin-left:-1px}
   .badge{
     font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:4px;
@@ -410,6 +413,9 @@
   .dp.yes{color:#0b4a8f;background:#e7f0fb;border-color:#c2d9f2}
   .dp.no{color:var(--ink3);background:var(--surface2);border-color:var(--line)}
   .dp.chk{color:var(--amber);background:var(--amber-bg);border-color:#e8d4a8}
+  /* 2026-12-26: '상세페이지 확인 필요' 배지·미확인 안내 줄을 탭하면 안내 토스트 */
+  .dp.chk[data-dpinfo],.qc-unconf[data-dpinfo]{cursor:pointer}
+  .dp.chk[data-dpinfo]:active,.qc-unconf[data-dpinfo]:active{opacity:.72}
   @media (prefers-color-scheme:dark){
     .dp.yes{color:#9cc6ef;background:#0f2238;border-color:#254668}
     .dp.chk{color:#e2a94f;background:#2b2110;border-color:#4a3d1c}
@@ -1346,7 +1352,8 @@
   .ds-title span{display:block;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.9);margin-top:2px;letter-spacing:-.01em}
   .ds-all{flex:none;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.16);color:#fff;border-radius:8px;padding:6px 9px;font-family:var(--sans);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
   .ds-all:active{transform:scale(.97)}
-  .ds-track{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;position:relative;z-index:1;-webkit-overflow-scrolling:touch}
+  /* 2026-12-26 CLS 개선: 첫 페인트부터 카드 트랙 높이를 잡아 둬 데이터 도착 때 배너 높이가 뛰지 않게 */
+  .ds-track{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;position:relative;z-index:1;-webkit-overflow-scrolling:touch;min-height:92px}
   .ds-track::-webkit-scrollbar{display:none}
   .dealcard{
     flex:none; width:178px; text-align:left; cursor:pointer;
@@ -1587,8 +1594,14 @@
   .ph-hero{margin:0;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.4}
   .ph-hero b{font-family:var(--mono);font-weight:800;color:var(--emerald-ink)}
   .hero-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .hbadge{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;border:1px solid transparent;letter-spacing:-.01em}
+  /* 2026-12-26 Clarity 데드클릭 개선: 히어로 배지를 실제 버튼으로 (오늘 최저 → 초저가 필터 · 무료배송 → 무료배송 필터) */
+  .hbadge{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 10px;border-radius:999px;font-family:var(--sans);font-size:11.5px;font-weight:800;white-space:nowrap;border:1px solid transparent;letter-spacing:-.01em;cursor:pointer;transition:transform .08s ease,filter .12s ease}
+  .hbadge:hover{filter:brightness(.97)}
+  .hbadge:active{transform:scale(.96)}
+  .hbadge:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
   .hbadge b{font-family:var(--mono);font-size:12px}
+  /* 정적 제목·요약 문구는 클릭 가능해 보이지 않게 */
+  .ph-title,.ph-hero,.ph-sub,.ph-over,.cmp-jejunote{cursor:default}
   .hbadge.hot{background:var(--deal-bg);border-color:var(--deal-line);color:var(--deal-ink)}
   .hbadge.free{background:var(--emerald-bg);border-color:#9FE3C8;color:var(--emerald-ink)}
   @media (prefers-color-scheme:dark){ .hbadge.free{border-color:#1d5a44} }
@@ -1635,9 +1648,14 @@
   #quickFilter .tchip.cheapchip{background:#FFF7E6;border-color:#F2D39B;color:#8A5A06;font-weight:700}
   #quickFilter .tchip.cheapchip b{font-family:var(--mono);font-size:10.5px;opacity:.8}
   #quickFilter .tchip.cheapchip[aria-pressed="true"]{background:#B45309;border-color:#B45309;color:#fff}
+  #quickFilter .tchip.freechip{background:#F0FBF6;border-color:#9FE3C8;color:var(--emerald-ink);font-weight:700}
+  #quickFilter .tchip.freechip b{font-family:var(--mono);font-size:10.5px;opacity:.8}
+  #quickFilter .tchip.freechip[aria-pressed="true"]{background:#047857;border-color:#047857;color:#fff}
   @media (prefers-color-scheme:dark){
     #quickFilter .tchip.cheapchip{background:#2b2110;border-color:#4d3d19;color:#e8bd72}
     #quickFilter .tchip.cheapchip[aria-pressed="true"]{background:#b45309;border-color:#b45309;color:#fff}
+    #quickFilter .tchip.freechip{background:#0c2a20;border-color:#1d5c47;color:#8ff0c8}
+    #quickFilter .tchip.freechip[aria-pressed="true"]{background:#047857;border-color:#047857;color:#fff}
   }
   .toolrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 2px}
   .toolrow #sortBar{flex:1 1 auto;min-width:0;flex-wrap:wrap;overflow:visible;gap:6px;margin-bottom:0;row-gap:6px}
@@ -1908,9 +1926,11 @@
   }
 
   /* 2) 인기 검색어 칩 — 검색창 바로 아래 1줄 가로 스크롤 */
-  .popkw{display:flex;align-items:center;gap:6px;margin:10px 0 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 2px 3px;min-width:0}
+  /* 2026-12-26 CLS 개선: 데이터 오기 전에도 한 줄 높이를 잡아 둔다(min-height) */
+  .popkw{display:flex;align-items:center;gap:6px;margin:10px 0 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 2px 3px;min-width:0;min-height:34px}
   .popkw::-webkit-scrollbar{display:none}
-  .pk-label{flex:none;font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:-.01em;padding-right:2px;white-space:nowrap}
+  /* '인기' 라벨은 장식 — 탭해도 검색되지 않는다 (데드클릭 방지) */
+  .pk-label{flex:none;font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:-.01em;padding-right:2px;white-space:nowrap;pointer-events:none;user-select:none}
   .pk-chip{flex:none;display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink2);font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:border-color .12s,color .12s}
   .pk-chip:hover{border-color:var(--emerald);color:var(--emerald-ink)}
   .pk-chip:active{transform:scale(.97)}
@@ -2053,14 +2073,15 @@
       <h1 class="ph-title">식자재 단가 비교</h1>
       <p class="ph-hero">공급사 <b id="heroSup">36</b>곳 직거래 단가 · 중간 마진 0원</p>
       <div class="hero-badges" aria-label="실시간 단가 요약">
-        <span class="hbadge hot">🔥 오늘 최저 <b id="heroMin">350</b>원~</span>
-        <span class="hbadge free">🚚 무료배송 <b id="heroFree">1,104</b>개</span>
+        <button type="button" class="hbadge hot" id="heroMinBtn" title="1,000원 이하 초저가 품목 모아 보기">🔥 오늘 최저 <b id="heroMin">350</b>원~</button>
+        <button type="button" class="hbadge free" id="heroFreeBtn" title="무료배송 견적이 있는 품목만 모아 보기">🚚 무료배송 <b id="heroFree">1,104</b>개</button>
       </div>
       <p class="ph-sub" style="margin-top:7px">품목을 누르면 공급사별 공급가·수량별 택배비 비교 창이 열립니다.</p>
     </div>
 
     <!-- 🔥 임박·특가 상단 배너 (공개 is_deal=true 견적 1건 이상일 때만 펼쳐짐 · 0건이면 1줄 안내) -->
-    <div class="dealstrip" id="dealStrip" hidden aria-label="임박·특가">
+    <!-- 2026-12-26 CLS 개선: 첫 페인트부터 배너 자리(헤더 + 트랙 min-height)를 잡아 두고, 0건일 때만 JS가 idle로 바꾼다 -->
+    <div class="dealstrip" id="dealStrip" aria-label="임박·특가">
       <div class="ds-head">
         <span class="ds-fire" aria-hidden="true">🔥</span>
         <div class="ds-title">
@@ -2072,12 +2093,13 @@
       <button type="button" class="ds-one" id="dealOne" hidden></button>
       <div class="ds-track" id="dealTrack"></div>
     </div>
-    <div class="dealidle" id="dealIdle">
+    <div class="dealidle" id="dealIdle" hidden>
       <span>🔥 <b>임박·특가</b> 상품을 준비 중이에요 — 소비기한 임박 · 재고 정리 · 행사 특가가 등록되면 이곳에 먼저 보여요.</span>
       <button type="button" class="di-link" id="dealSupplierLink">제조사·공급사세요? 특가 등록 →</button>
     </div>
 
-    <div class="guide" id="guide">
+    <!-- 2026-12-26 CLS 개선: 기본 접힘 상태와 일치하게 hidden을 HTML에 처음부터 넣어 첫 페인트 점프 제거 (openGuide/applyGuide가 그대로 토글) -->
+    <div class="guide" id="guide" hidden>
       <button type="button" class="gx" id="guideClose" aria-label="안내 닫기">×</button>
       <div class="g-title">처음이세요? 이렇게만 하면 됩니다</div>
       <div class="g-lead">품목을 누르면 <b>공급사별 최저가</b> · <b>수량별 택배비</b> · <b>소비기한</b> · <b>결제조건</b>을 한눈에 비교</div>
@@ -2122,7 +2144,8 @@
         </div>
       </div>
 
-      <div class="popkw" id="popKw" aria-label="인기 검색어" hidden></div>
+      <!-- 2026-12-26 CLS 개선: hidden 대신 min-height로 자리를 잡아 둔다(데이터 로드 후 칩이 채워져도 높이 변화 없음) -->
+      <div class="popkw" id="popKw" aria-label="인기 검색어"></div>
 
       <div class="tchips cat catwrap" id="catFilter">
         <button type="button" class="tchip dealchip has" data-cat="__deal" aria-pressed="false">🔥 임박·특가 <b class="catn">5</b></button>
@@ -2143,6 +2166,7 @@
         <div class="tchips" id="quickFilter">
           <button type="button" class="tchip favchip" data-favf="1" aria-pressed="false" title="★ 표시한 단골 품목만 보기">★ 단골(<b id="favN">0</b>)</button>
           <button type="button" class="tchip cheapchip" id="cheapChip" data-cheap="1" aria-pressed="false" title="공급가 1,000원 이하 품목만 보기 · 배송료 포함 체크 시 포함가 기준">💰 1,000원 이하 <b id="cheapN">5</b></button>
+          <button type="button" class="tchip freechip" id="freeChip" data-shipfree="1" aria-pressed="false" title="공개 견적 중 하나라도 무료배송인 품목만 보기">🚚 무료배송만 <b id="freeN">1,104</b></button>
           <button type="button" class="tchip" data-dp="provide" aria-pressed="false">📄 상세페이지 제공만</button>
           <button type="button" class="tchip marginchip" data-margin-open="1" title="매입 단가·택배비·판매가로 1건당 순수익과 마진율 계산">🧮 마진 계산기</button>
         </div>
@@ -4777,7 +4801,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', buyersFilter:'all', sortTouched:false,
+    dp:'all', fav:false, cheap:false, shipFree:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', buyersFilter:'all', sortTouched:false,
     visibleLimit:VIEW_PAGE_SIZE, adminLimit:0
   };
 
@@ -5168,7 +5192,7 @@
     if(s === '제공') return '<span class="dp yes" title="상세페이지 이미지·자료를 위탁·공구 판매에 쓸 수 있다고 확인된 견적">📄 상세페이지 제공</span>';
     if(s === '요청 시 제공') return '<span class="dp yes" title="요청하면 상세페이지 원본을 받을 수 있다고 확인된 견적">📄 상세페이지 요청 시 제공</span>';
     if(s === '미제공') return '<span class="dp no" title="상세페이지 자료를 넘겨주지 않는 견적">📄 상세페이지 미제공</span>';
-    return '<span class="dp chk" title="상세페이지 자료 제공 여부를 아직 확인하지 못했습니다 · 거래 연결 전 공급사 확인">📄 상세페이지 확인 필요</span>';
+    return '<span class="dp chk" data-dpinfo="1" role="button" tabindex="0" title="상세페이지 자료 제공 여부를 아직 확인하지 못했습니다 · 탭하면 안내">📄 상세페이지 확인 필요</span>';
   }
   /* ───────── ★ 단골(즐겨찾기) ─────────
      내가 ★표시한 품목 id 배열을 localStorage 'ssalsurok_favs_v1'에 담는다.
@@ -5808,6 +5832,11 @@
   function isCheapItem(item){
     var v = priceInfoOf(item).value;
     return v !== null && v <= 1000;
+  }
+  /* 🚚 무료배송만 빠른 필터 — 보이는 견적 중 하나라도 지금 수량 기준 무료배송이면 (히어로 '무료배송 N개'와 같은 기준) */
+  function itemHasFreeShip(item){
+    var qty = itemQty(item);
+    return visibleQuotes(item).some(function(q){ return listShipOf(q, qty).kind === 'free'; });
   }
 
   /* ───────── 장바구니 · 합산 견적서 ─────────
@@ -6500,6 +6529,7 @@
       if(quoteFilterOn() && !visibleQuotes(it).length) return false;
       if(state.fav && !isFav(it.id)) return false;
       if(state.cheap && !isCheapItem(it)) return false;
+      if(state.shipFree && !itemHasFreeShip(it)) return false;
       if(!s) return true;
       var xs = IDX.search[it.id];
       if(!xs) return false;
@@ -6890,6 +6920,53 @@
     var elSup = document.getElementById('heroSup'); if(elSup) elSup.textContent = BY(supN);
     var elMin = document.getElementById('heroMin'); if(elMin) elMin.textContent = (minP === null) ? '—' : BY(minP);
     var elFree = document.getElementById('heroFree'); if(elFree) elFree.textContent = BY(freeN);
+    var elFreeN = document.getElementById('freeN'); if(elFreeN) elFreeN.textContent = BY(freeN);
+  }
+  /* 2026-12-26 Clarity 데드클릭 개선 — 히어로 배지 클릭 시 해당 필터로 목록 이동
+     · 🔥 오늘 최저 → 1,000원 이하 초저가 필터 · 🚚 무료배송 → 무료배송 견적이 있는 품목만 */
+  function resetBuyerFiltersForHero(){
+    if(searchTimer){ clearTimeout(searchTimer); searchTimer = null; }
+    searchComposing = false;
+    state.search = '';
+    state.cat = '전체';
+    state.exp = '전체';
+    state.temp = '전체';
+    state.pay = '전체';
+    state.trust = 'all';
+    state.dp = 'all';
+    state.fav = false;
+    state.cheap = false;
+    state.shipFree = false;
+    state.visibleLimit = VIEW_PAGE_SIZE;
+    var qEl = document.getElementById('q');
+    if(qEl) qEl.value = '';
+    paintSearchClear();
+    try{ closeSugBox(); }catch(e){}
+    document.querySelectorAll('#catFilter button[data-cat]').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === '전체'));
+    });
+    document.querySelectorAll('#quickFilter button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+    [['expFilter', 'data-exp', '전체'], ['tempFilter', 'data-temp', '전체'], ['payFilter', 'data-pf', '전체'], ['trustFilter', 'data-tf', 'all']].forEach(function(spec){
+      document.querySelectorAll('#' + spec[0] + ' button').forEach(function(x){
+        x.setAttribute('aria-pressed', String(x.getAttribute(spec[1]) === spec[2]));
+      });
+    });
+  }
+  function goHeroFilter(kind){
+    if(state.view !== 'buyer') setView('buyer');
+    resetBuyerFiltersForHero();
+    if(kind === 'cheap') state.cheap = true;
+    else state.shipFree = true;
+    var sfBtn = document.querySelector('#quickFilter [data-shipfree]');
+    if(sfBtn) sfBtn.setAttribute('aria-pressed', String(!!state.shipFree));
+    renderBuyer();
+    scrollUnderTop(document.querySelector('.ctrl') || document.getElementById('list'));
+    var n = filteredItems().length;
+    if(kind === 'cheap'){
+      toast(n ? ('오늘 최저가 품목부터 모아 봤어요 · 1,000원 이하 ' + BY(n) + '개') : '1,000원 이하 품목이 지금은 없어요');
+    }else{
+      toast(n ? ('무료배송 견적이 있는 품목만 모아 봤어요 · ' + BY(n) + '개') : '무료배송 견적이 있는 품목이 지금은 없어요');
+    }
   }
   /* 💰 1,000원 이하 칩 건수 (지금 가격 기준 · 배송료 포함 토글 반영) */
   function paintCheapChip(){
@@ -7352,7 +7429,7 @@
     var unconf = [];
     if(expK === 'unknown') unconf.push('소비기한');
     if(dpOf(q) === '확인 필요') unconf.push('상세페이지');
-    if(unconf.length) detail += '<div class="qc-row qc-unconf">' + unconf.join(' · ') + ' 확인 필요 <span class="muted">(거래 연결 전 확인)</span></div>';
+    if(unconf.length) detail += '<div class="qc-row qc-unconf"' + (dpOf(q) === '확인 필요' ? ' data-dpinfo="1" role="button" tabindex="0" title="탭하면 상세페이지 안내"' : '') + '>' + unconf.join(' · ') + ' 확인 필요 <span class="muted">(거래 연결 전 확인)</span></div>';
     /* 제주·도서산간 — 확정된 금액·무료만 표시 (미확인은 숨김 · 비교 창 하단 '거래 시 협의' 안내로 대체) */
     if(ji.kind === 'amount') detail += '<div class="qc-row qc-jeju">제주·도서산간 추가운임 <b>+' + won(ji.fee) + '</b></div>';
     else if(ji.kind === 'free') detail += '<div class="qc-row qc-jeju">제주·도서산간 추가운임 <b>무료</b></div>';
@@ -7362,7 +7439,7 @@
 
     return '<div class="qcmp' + (isLow ? ' low' : '') + (expK === 'clear' ? ' clearance' : '') + (isDealLike(q) ? ' is-deal' : '') + '" data-quote="' + q.id + '">' +
       '<div class="qc-head">' +
-        '<span class="q-sup">' + labelFor(q, qi) + '</span>' +
+        '<span class="q-sup" data-qsup="1" role="button" tabindex="0" title="공급사 코드는 익명으로 표시돼요 · 탭하면 안내">' + labelFor(q, qi) + '</span>' +
         '<span class="q-anon">(업체명 비공개)</span>' +
         (q.brand ? '<span class="q-brand" title="브랜드·제조사">' + esc(q.brand) + '</span>' : '') +
         badges +
@@ -9908,6 +9985,7 @@
     state.dp = 'all';
     state.fav = false;
     state.cheap = false;
+    state.shipFree = false;
     state.shipInc = false;
     state.sort = 'price';
     state.sortTouched = false;
@@ -9985,8 +10063,12 @@
     document.getElementById('rolePickBuyer').addEventListener('click', function(){ pickRole('buyer'); });
     document.getElementById('rolePickSupplier').addEventListener('click', function(){ pickRole('supplier'); });
     document.getElementById('roleBack').addEventListener('click', function(){
-      /* 첫 입장에서는 고르기 전에 닫지 않음(배경 탭으로 빠지지 않게) */
-      if(readRole()) closeRoleSheet();
+      /* 첫 방문에서도 배경을 탭하면 구매처(기본) 모드로 시작하고 닫는다 — 2026-12-26 Clarity 데드클릭 1순위(8건) 개선 */
+      closeRoleSheet();
+      if(!readRole()){
+        applyRole('buyer', true);
+        toast('구매처 모드로 시작해요');
+      }
     });
     document.getElementById('roleClose').addEventListener('click', function(){
       closeRoleSheet();
@@ -10030,6 +10112,12 @@
     document.getElementById('guideClose').addEventListener('click', closeGuide);
     document.getElementById('guideOpen').addEventListener('click', openGuide);
 
+    /* 2026-12-26 Clarity 데드클릭 개선: 히어로 배지(오늘 최저 · 무료배송)를 버튼으로 연결 */
+    var heroMinBtn = document.getElementById('heroMinBtn');
+    if(heroMinBtn) heroMinBtn.addEventListener('click', function(){ goHeroFilter('cheap'); });
+    var heroFreeBtn = document.getElementById('heroFreeBtn');
+    if(heroFreeBtn) heroFreeBtn.addEventListener('click', function(){ goHeroFilter('shipFree'); });
+
     /* ★ 단골 · 🧮 마진 계산기 · 💰 1,000원 이하 · 📄 상세페이지 제공만 (빠른 필터) */
     document.getElementById('quickFilter').addEventListener('click', function(e){
       var mopen = (e.target && e.target.closest) ? e.target.closest('[data-margin-open]') : null;
@@ -10051,6 +10139,15 @@
         state.visibleLimit = VIEW_PAGE_SIZE;
         renderBuyer();
         if(state.cheap && !filteredItems().length) toast('1,000원 이하 품목이 지금 조건에는 없어요.');
+        return;
+      }
+      var sfree = (e.target && e.target.closest) ? e.target.closest('[data-shipfree]') : null;
+      if(sfree){
+        state.shipFree = !state.shipFree;
+        state.visibleLimit = VIEW_PAGE_SIZE;
+        sfree.setAttribute('aria-pressed', String(state.shipFree));
+        renderBuyer();
+        if(state.shipFree && !filteredItems().length) toast('무료배송 견적이 있는 품목이 지금 조건에는 없어요.');
         return;
       }
       var dp = (e.target && e.target.closest) ? e.target.closest('[data-dp]') : null;
@@ -10510,6 +10607,23 @@
     });
 
     /* 비교 모달 안: 닫기 · 찜 · 마진 · 거래방식 · 정렬 · 수량 · 구매평 · 담기 · 발주 */
+    /* 2026-12-26 Clarity 데드클릭 개선 — 비교·주문 시트의 안내 라벨(공급사 코드 · 상세페이지 확인 필요)을 탭하면 짧은 안내 토스트 */
+    document.addEventListener('click', function(e){
+      var t = e.target;
+      if(!t || !t.closest) return;
+      if(t.closest('[data-dpinfo]')){
+        toast('제조사에서 별도 상세페이지를 제공하지 않는 품목이에요. 거래 연결 전 공급사 조건을 확인해 드려요.');
+        return;
+      }
+      if(t.closest('[data-qsup]')){
+        toast('입점 공급사 정보는 개인 거래 보호를 위해 익명 코드로 표시돼요. 발주·연결 요청 시 담당자가 바로 안내해요.');
+      }
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target;
+      if(t && t.matches && (t.matches('[data-qsup]') || t.matches('[data-dpinfo]'))){ e.preventDefault(); t.click(); }
+    });
     document.getElementById('compareWrap').addEventListener('click', function(e){
       if(e.target.closest('[data-cclose]')){ closeCompare(); return; }
       var shB = e.target.closest('[data-share]');
