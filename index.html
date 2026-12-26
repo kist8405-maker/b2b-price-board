@@ -4090,6 +4090,9 @@
       try{ el.setSelectionRange(idx, idx); }catch(e){}
     }
   }
+  /* 메인 스크립트가 IIFE라 인라인 oninput="formatPhoneInput(this)" 핸들러가 찾을 수 있게 전역에도 노출 */
+  window.formatPhone = formatPhone;
+  window.formatPhoneInput = formatPhoneInput;
   function bizFileExt(name){ var m = /\.([A-Za-z0-9]+)$/.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
   function fmtBytes(n){ n = Number(n) || 0; if(n >= 1048576) return (Math.round(n / 104857.6) / 10) + 'MB'; if(n >= 1024) return Math.round(n / 1024) + 'KB'; return n + 'B'; }
   function validateBizFile(f){
