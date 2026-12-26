@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>쌀수록 · 발주 회신 (입금 계좌 · 송장번호 입력)</title>
+<link rel="icon" href="/favicon.ico">
+<!--
+  2026-12-26 · 쌀수록 발주 자동화 1단계 — 공급사 전용 회신 폼 (로그인 불필요)
+  · 발주서·알림 메일의 서명된 링크: /reply/?order=<order_id>&supplier=<supplier_id>&token=<HMAC>
+  · Supabase Edge Function order-notify 의 JSON API 만 호출한다.
+      GET  .../functions/v1/order-notify/reply?order=&supplier=&token=&format=json  → 이 공급사 품목·구매처 배송정보·기존 저장값
+      POST .../functions/v1/order-notify/reply?format=json                          → 저장 + 구매자 자동 안내 메일
+  · Supabase 기본 도메인은 text/html GET 응답을 text/plain 으로 바꾸므로, 폼은 이 정적 페이지가 맡는다.
+  · 이 페이지에는 어떤 주문/공급사 데이터도 하드코딩하지 않는다 — 링크의 서명 토큰으로만 조회된다.
+-->
+<style>
+  :root{--navy:#0F2544;--green:#059669;--green-bg:#ecfdf5;--ink:#1f2937;--ink2:#4b5563;--ink3:#6b7280;--line:#e3e8ef;--bg:#f3f5f8;--surface:#ffffff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Arial,sans-serif;font-size:14px;line-height:1.65;}
+  .wrap{max-width:680px;margin:0 auto;padding:16px 12px 40px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .head{background:var(--navy);color:#fff;padding:18px 20px;}
+  .head .brand{font-size:12px;opacity:.8;letter-spacing:.04em;}
+  .head h1{font-size:20px;font-weight:800;margin:4px 0 0;line-height:1.3;}
+  .body{padding:18px 20px 22px;}
+  .muted{color:var(--ink3);}
+  .small{font-size:12px;}
+  .row{margin-top:8px;font-size:13px;color:#374151;}
+  .box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0 0;}
+  .box h2{margin:0 0 2px;font-size:14px;color:var(--navy);}
+  .banner{border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-top:12px;}
+  .banner.wait{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;}
+  .banner.done{background:var(--green-bg);border:1px solid #6ee7b7;color:#065f46;}
+  .banner.err{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;}
+  table.items{width:100%;border-collapse:collapse;margin-top:10px;}
+  table.items th{padding:4px 6px;font-size:11px;color:var(--ink3);font-weight:600;text-align:right;}
+  table.items th:first-child{text-align:left;}
+  table.items td{padding:6px 6px;border-top:1px solid #e5e7eb;font-size:12px;text-align:right;white-space:nowrap;}
+  table.items td:first-child{text-align:left;white-space:normal;}
+  .totals{text-align:right;font-size:12.5px;margin-top:6px;color:#374151;}
+  .totals b{color:var(--green);font-size:14px;}
+  label.fld{display:block;margin:10px 0 0;}
+  label.fld > span{display:block;font-size:12.5px;font-weight:700;color:#374151;margin-bottom:4px;}
+  label.fld em{display:block;font-size:11px;color:#9ca3af;font-style:normal;margin-top:3px;}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:#111827;}
+  textarea{resize:vertical;}
+  button.go{display:block;width:100%;margin:16px 0 0;padding:14px 16px;border:0;border-radius:10px;background:var(--green);color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;}
+  button.go[disabled]{opacity:.6;cursor:default;}
+  .foot{font-size:11px;color:#9ca3af;margin-top:12px;text-align:center;}
+  .foot a{color:var(--green);}
+  a.back{color:var(--green);font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div class="brand">쌀수록 · B2B 식자재 최저가 비교</div>
+      <h1 id="pageTitle">발주 회신 — 입금 계좌 · 송장번호 입력</h1>
+    </div>
+    <div class="body" id="app">
+      <p class="muted small" style="margin:0;">회신 정보를 불러오는 중이에요…</p>
+    </div>
+  </div>
+  <div class="foot">쌀수록. 운영팀 · order@ssalsurok.com · <a href="https://ssalsurok.com/">ssalsurok.com</a></div>
+</div>
+
+<datalist id="bankList">
+  <option value="국민은행"></option><option value="신한은행"></option><option value="우리은행"></option><option value="하나은행"></option>
+  <option value="농협"></option><option value="기업은행"></option><option value="카카오뱅크"></option><option value="토스뱅크"></option>
+  <option value="케이뱅크"></option><option value="우체국"></option><option value="새마을금고"></option><option value="부산은행"></option>
+  <option value="대구은행"></option><option value="광주은행"></option><option value="전북은행"></option><option value="경남은행"></option>
+  <option value="수협은행"></option><option value="SC제일은행"></option>
+</datalist>
+<datalist id="courierList">
+  <option value="CJ대한통운"></option><option value="한진택배"></option><option value="롯데택배"></option><option value="로젠택배"></option>
+  <option value="우체국택배"></option><option value="GS25편의점택배"></option><option value="CU끼리택배"></option><option value="쿠팡로켓배송"></option>
+  <option value="경동택배"></option><option value="합동택배"></option><option value="DHL"></option><option value="기타"></option>
+</datalist>
+
+<script>
+(function(){
+  'use strict';
+  var FN = 'https://cskmfnjcafphbhgyqmaq.supabase.co/functions/v1/order-notify';
+  var qs = new URLSearchParams(location.search);
+  var ORDER = (qs.get('order') || qs.get('order_id') || '').trim();
+  var SUPPLIER = (qs.get('supplier') || qs.get('supplier_id') || '').trim();
+  var TOKEN = (qs.get('token') || '').trim();
+  var app = document.getElementById('app');
+  var state = { data: null, busy: false };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function won(n){
+    var v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  }
+  function showError(msg, code){
+    document.getElementById('pageTitle').textContent = '회신 링크 오류';
+    app.innerHTML = '<div class="banner err"><b>' + esc(msg || '회신 정보를 불러오지 못했어요.') + '</b>' +
+      (code ? '<div class="small" style="margin-top:4px;">오류 코드: ' + esc(code) + '</div>' : '') +
+      '</div><p class="small muted" style="margin-top:10px;">발주서·알림 메일의 링크를 다시 눌러 주세요. 문제가 계속되면 order@ssalsurok.com 으로 알려 주세요.</p>';
+  }
+
+  function replyApiUrl(withFormat){
+    var u = FN + '/reply?order=' + encodeURIComponent(ORDER) + '&supplier=' + encodeURIComponent(SUPPLIER) + '&token=' + encodeURIComponent(TOKEN);
+    if(withFormat) u += '&format=json';
+    return u;
+  }
+
+  function load(){
+    if(!ORDER || !SUPPLIER || !TOKEN){ showError('회신 링크가 올바르지 않습니다.', 'missing_params'); return; }
+    app.innerHTML = '<p class="muted small" style="margin:0;">회신 정보를 불러오는 중이에요…</p>';
+    fetch(replyApiUrl(true), { headers: { 'Accept': 'application/json' } })
+      .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, status: r.status, data: d }; }); })
+      .then(function(res){
+        if(!res.data || !res.data.ok){ showError((res.data && res.data.message) || '회신 링크를 확인하지 못했어요.', res.data && res.data.error); return; }
+        state.data = res.data;
+        render(res.data);
+      })
+      .catch(function(e){ showError('네트워크 오류로 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', String(e && e.message || e)); });
+  }
+
+  function render(d){
+    var o = d.order || {};
+    var f = d.fulfillment || {};
+    var st = f.status || 'requested';
+    document.getElementById('pageTitle').textContent = (d.supplier && d.supplier.company_name ? d.supplier.company_name : '공급사') + ' 님 — 발주 회신';
+    var rows = (d.items || []).map(function(it, i){
+      return '<tr>' +
+        '<td>' + (i + 1) + '. <b>' + esc(it.name) + '</b>' + (it.spec ? '<br><span class="muted">' + esc(it.spec) + '</span>' : '') + '</td>' +
+        '<td>' + esc(it.qty) + esc(it.unit) + '</td>' +
+        '<td>' + won(it.unit_price) + '</td>' +
+        '<td>' + won(it.goods) + '</td>' +
+        '<td>' + (it.ship > 0 ? won(it.ship) : '-') + '</td>' +
+        '<td><b>' + won(it.total) + '</b></td>' +
+      '</tr>';
+    }).join('');
+    var t = d.totals || { goods: 0, ship: 0, total: 0 };
+    var banner = (st !== 'requested')
+      ? '<div class="banner done"><b>현재 상태: ' + esc(d.status_label || st) + '</b>' + (f.updated_at ? ' · ' + esc(String(f.updated_at).replace('T', ' ').slice(0, 16)) + ' (UTC)' : '') +
+          (f.buyer_notified_at ? '<br>구매자 안내 메일 발송: ' + esc(String(f.buyer_notified_at).replace('T', ' ').slice(0, 16)) + ' (UTC)' : '<br>구매자 안내 메일: 아직 발송 전') + '</div>'
+      : '<div class="banner wait">아직 회신 전입니다 — 아래에 입금 계좌·금액·출고일을 입력해 주세요. 송장번호는 출고 시 따로 추가해도 됩니다.</div>';
+
+    function opt(v, label){ return '<option value="' + esc(v) + '"' + (String(f.card_available || '') === v ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+
+    app.innerHTML =
+      '<div class="small muted">발주번호 <b style="color:#111827;">' + esc(o.short) + '</b> · 접수 ' + esc(o.created_kst) + '</div>' +
+      '<div class="row">' +
+        '구매처: <b>' + esc(o.buyer_company) + '</b>' + (o.contact_name ? ' · 담당 ' + esc(o.contact_name) : '') + (o.phone ? ' · ' + esc(o.phone) : '') + '<br>' +
+        '배송지: ' + esc(o.address || '-') + '<br>' +
+        '결제조건: ' + esc(o.pay_label || '-') + (o.memo ? '<br>메모: ' + esc(o.memo) : '') +
+      '</div>' +
+      '<table class="items"><tr><th>품목 (' + (d.items || []).length + '건)</th><th>수량</th><th>단가</th><th>상품가</th><th>배송</th><th>합계</th></tr>' + rows + '</table>' +
+      '<div class="totals">상품가 ' + won(t.goods) + ' + 배송비 ' + won(t.ship) + ' = <b>' + won(t.total) + '</b></div>' +
+      banner +
+      '<form id="replyForm" autocomplete="off">' +
+        '<div class="box">' +
+          '<h2>① 입금 · 결제 안내 &rarr; 구매자 자동 전달</h2>' +
+          '<div class="small muted">은행명·계좌번호를 저장하면 구매자에게 입금 안내 메일이 자동 발송됩니다.</div>' +
+          '<label class="fld"><span>은행명</span><input name="bank_name" list="bankList" placeholder="예: 국민은행" value="' + esc(f.bank_name || '') + '"></label>' +
+          '<label class="fld"><span>계좌번호</span><input name="account_number" inputmode="numeric" placeholder="숫자만 또는 - 포함" value="' + esc(f.account_number || '') + '"></label>' +
+          '<label class="fld"><span>예금주</span><input name="account_holder" placeholder="예금주 명" value="' + esc(f.account_holder || '') + '"></label>' +
+          '<label class="fld"><span>최종 금액(원)</span><input name="pay_amount" type="number" inputmode="numeric" min="0" step="1" value="' + esc(f.pay_amount != null ? f.pay_amount : t.total) + '"><em>기본값은 이 발주 합계 금액입니다. 추가운임 등이 있으면 수정해 주세요.</em></label>' +
+          '<label class="fld"><span>법인카드 결제 가능 여부</span><select name="card_available">' + opt('', '미확인 (선택 안 함)') + opt('가능', '가능') + opt('불가', '불가') + opt('계좌이체만 가능', '계좌이체만 가능') + '</select></label>' +
+          '<label class="fld"><span>출고 예정일</span><input name="ship_date" type="date" value="' + esc(f.ship_date || '') + '"></label>' +
+          '<label class="fld"><span>메모 (선택)</span><textarea name="supplier_note" rows="2" placeholder="예: 16시 이전 입금 시 당일 출고 / 제주 추가운임 3,000원">' + esc(f.supplier_note || '') + '</textarea></label>' +
+        '</div>' +
+        '<div class="box">' +
+          '<h2>② 송장번호 등록 &rarr; 구매자 자동 전달</h2>' +
+          '<div class="small muted">택배사·송장번호를 저장하면 상태가 ‘출고·송장 등록’으로 바뀌고 구매자에게 송장 안내가 자동 발송됩니다.</div>' +
+          '<label class="fld"><span>택배사</span><input name="courier" list="courierList" placeholder="예: CJ대한통운" value="' + esc(f.courier || '') + '"></label>' +
+          '<label class="fld"><span>송장번호</span><input name="tracking_no" inputmode="numeric" placeholder="운송장 번호" value="' + esc(f.tracking_no || '') + '"></label>' +
+        '</div>' +
+        '<div id="formMsg"></div>' +
+        '<button type="submit" class="go" id="goBtn">저장하고 구매자에게 안내 보내기</button>' +
+        '<div class="small muted" style="margin-top:8px;">저장 후에도 이 링크로 다시 들어와 계좌를 정정하거나 송장번호를 추가할 수 있습니다.</div>' +
+      '</form>';
+
+    document.getElementById('replyForm').addEventListener('submit', onSubmit);
+  }
+
+  function onSubmit(ev){
+    ev.preventDefault();
+    if(state.busy) return;
+    var form = ev.target;
+    var msg = document.getElementById('formMsg');
+    var btn = document.getElementById('goBtn');
+    var get = function(n){ var el = form.elements[n]; return el ? String(el.value || '').trim() : ''; };
+    var body = {
+      order: ORDER, supplier: SUPPLIER, token: TOKEN,
+      bank_name: get('bank_name'), account_number: get('account_number'), account_holder: get('account_holder'),
+      pay_amount: get('pay_amount'), card_available: get('card_available'), ship_date: get('ship_date'),
+      supplier_note: get('supplier_note'), courier: get('courier'), tracking_no: get('tracking_no')
+    };
+    var hasAcc = body.bank_name && body.account_number.replace(/[^0-9]/g, '').length >= 6;
+    var hasTrk = body.tracking_no.replace(/[^0-9A-Za-z]/g, '').length >= 4;
+    if(!hasAcc && !hasTrk){
+      msg.innerHTML = '<div class="banner err">은행명·계좌번호(또는 송장번호)를 입력해 주세요. 저장할 내용이 없습니다.</div>';
+      return;
+    }
+    state.busy = true; btn.disabled = true; btn.textContent = '저장 중…';
+    msg.innerHTML = '';
+    fetch(FN + '/reply?format=json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json().then(function(d){ return { status: r.status, data: d }; }); })
+      .then(function(res){
+        state.busy = false; btn.disabled = false; btn.textContent = '저장하고 구매자에게 안내 보내기';
+        if(!res.data || !res.data.ok){
+          msg.innerHTML = '<div class="banner err"><b>' + esc((res.data && (res.data.message || res.data.error)) || '저장하지 못했어요.') + '</b></div>';
+          return;
+        }
+        msg.innerHTML = '<div class="banner done"><b>✅ 저장했습니다 — 현재 상태: ' + esc(res.data.status_label || res.data.status) + '</b>' +
+          '<br>' + esc(res.data.notify_note || '') + '</div>';
+        state.data = null;
+        // 저장된 값 다시 불러와 폼·상태 배너 갱신 (토큰 그대로 사용)
+        fetch(replyApiUrl(true), { headers: { 'Accept': 'application/json' } })
+          .then(function(r){ return r.json(); })
+          .then(function(d){ if(d && d.ok){ state.data = d; render(d); document.getElementById('formMsg').innerHTML = msg.innerHTML; } })
+          .catch(function(){});
+      })
+      .catch(function(e){
+        state.busy = false; btn.disabled = false; btn.textContent = '저장하고 구매자에게 안내 보내기';
+        msg.innerHTML = '<div class="banner err"><b>네트워크 오류로 저장하지 못했어요. 잠시 후 다시 시도해 주세요.</b><div class="small" style="margin-top:4px;">' + esc(String(e && e.message || e)) + '</div></div>';
+      });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
