@@ -2728,7 +2728,7 @@
       </div>
       <div id="cartOrderFields">
         <div class="rf-row"><input type="text" id="ordAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
-        <div class="rf-row"><input type="tel" id="ordPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
+        <div class="rf-row"><input type="tel" id="ordPhone" placeholder="연락처 (예: 010-0000-0000)" autocomplete="tel" oninput="formatPhoneInput(this)"></div>
         <div class="direct-note"><b>공급사별 결제조건 확인 후 직입금</b> — 결제·세금계산서·배송은 연결된 공급사와 직접 진행합니다. (중개수수료 0원)</div>
         <div class="rf-row"><input type="text" id="ordMemo" placeholder="요청사항 (선택 · 예: 12/20 오전 출고 희망)"></div>
         <button type="button" class="btn-primary" id="cartOrderBtn">📨 직거래 연결 요청하기 (발주서 자동복사)</button>
@@ -2779,7 +2779,7 @@
       <div id="sheetOrderFields">
         <div class="rf-row"><input type="text" id="sOrdCompany" placeholder="구매처 상호 (선택 · 예: ○○식당)"></div>
         <div class="rf-row"><input type="text" id="sOrdAddr" placeholder="배송지 주소 (예: 서울특별시 강남구 테헤란로 123, 1층)"></div>
-        <div class="rf-row"><input type="tel" id="sOrdPhone" placeholder="연락처 (예: 010-0000-0000)"></div>
+        <div class="rf-row"><input type="tel" id="sOrdPhone" placeholder="연락처 (예: 010-0000-0000)" autocomplete="tel" oninput="formatPhoneInput(this)"></div>
         <div class="rf-row"><input type="text" id="sOrdMemo" placeholder="요청사항 (선택)"></div>
         <button type="button" class="btn-primary" id="sheetOrderBtn">📨 직거래 연결 요청하기 (발주서 자동복사)</button>
         <div class="alt-links">
@@ -3517,7 +3517,7 @@
       if(!el) return;
       if(el.value && String(el.value).trim()) return;   /* 사용자가 이미 입력한 값은 유지 */
       var v = pick(field);
-      if(v) el.value = v;
+      if(v) el.value = (field === 'phone') ? formatPhone(v) : v;
     }
     fill('sOrdCompany', 'company'); fill('sOrdPhone', 'phone'); fill('sOrdAddr', 'addr');
     fill('ordPhone', 'phone'); fill('ordAddr', 'addr');
@@ -3971,7 +3971,7 @@
           '<div class="au-field"><label for="suBizFile">사업자등록증 첨부 <span class="req">*</span> <span class="muted">사진(jpg·png·webp) 또는 PDF · 최대 5MB</span></label><input type="file" id="suBizFile" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"><div class="au-filehint">세금계산서 발행 및 B2B 회원 확인용 · 관리자만 열람</div><div id="suBizPrev" class="au-fileprev" hidden></div></div>' +
         '</div>' +
         '<div class="au-field"><label for="suContact">담당자 이름</label><input type="text" id="suContact" placeholder="예: 홍길동"></div>' +
-        '<div class="au-field"><label for="suPhone">연락처</label><input type="tel" id="suPhone" placeholder="예: 010-0000-0000"></div>' +
+        '<div class="au-field"><label for="suPhone">연락처 <span class="muted">자동 하이픈</span></label><input type="tel" id="suPhone" placeholder="예: 010-0000-0000" autocomplete="tel" oninput="formatPhoneInput(this)"></div>' +
         '<div class="au-field"><label for="suEmail">이메일</label><input type="email" id="suEmail" autocomplete="email" placeholder="login@example.com"></div>' +
         '<div class="au-field"><label for="suPw">비밀번호 (6자 이상)</label><input type="password" id="suPw" autocomplete="new-password"></div>' +
         '<button type="button" class="btn-primary" data-act="signup">회원가입</button>';
@@ -4053,6 +4053,43 @@
   var BIZ_MAX = 5 * 1024 * 1024;
   function digitsOnly(v){ return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
   function fmtBizNo(v){ var d = digitsOnly(v); return d.length === 10 ? d.slice(0,3) + '-' + d.slice(3,5) + '-' + d.slice(5) : (d || ''); }
+  /* ═══ 전화번호 자동 하이픈 — 2026-12-26 ═══
+     · 02 서울: 2-3-4(9자리) / 2-4-4(10자리)
+     · 15xx·16xx·18xx 대표번호(8자리): 4-4
+     · 휴대폰(010·011…)·기타 지역번호: 3-3-4(10자리) / 3-4-4(11자리) */
+  function formatPhone(val){
+    var d = digitsOnly(val);
+    if(!d) return '';
+    if(/^1[568]\d{2}/.test(d)){                      /* 15xx·16xx·18xx 대표번호 — 8자리 */
+      d = d.slice(0, 8);
+      return d.length > 4 ? d.slice(0,4) + '-' + d.slice(4) : d;
+    }
+    if(d.slice(0, 2) === '02'){                      /* 서울 02 */
+      d = d.slice(0, 10);
+      if(d.length <= 2) return d;
+      if(d.length === 10) return d.slice(0,2) + '-' + d.slice(2,6) + '-' + d.slice(6);
+      if(d.length <= 5) return d.slice(0,2) + '-' + d.slice(2);
+      return d.slice(0,2) + '-' + d.slice(2,5) + '-' + d.slice(5);
+    }
+    d = d.slice(0, 11);
+    if(d.length <= 3) return d;
+    if(d.length <= 6) return d.slice(0,3) + '-' + d.slice(3);
+    if(d.length <= 10) return d.slice(0,3) + '-' + d.slice(3,6) + '-' + d.slice(6);
+    return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+  }
+  function formatPhoneInput(el){
+    if(!el) return;
+    var raw = String(el.value || '');
+    var pos = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+    var beforeDigits = raw.slice(0, pos).replace(/\D/g, '').length;
+    var out = formatPhone(raw);
+    if(out !== raw) el.value = out;
+    if(document.activeElement === el && typeof el.setSelectionRange === 'function'){
+      var idx = 0, seen = 0;
+      while(idx < out.length && seen < beforeDigits){ var c = out.charAt(idx); if(c >= '0' && c <= '9') seen++; idx++; }
+      try{ el.setSelectionRange(idx, idx); }catch(e){}
+    }
+  }
   function bizFileExt(name){ var m = /\.([A-Za-z0-9]+)$/.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
   function fmtBytes(n){ n = Number(n) || 0; if(n >= 1048576) return (Math.round(n / 104857.6) / 10) + 'MB'; if(n >= 1024) return Math.round(n / 1024) + 'KB'; return n + 'B'; }
   function validateBizFile(f){
@@ -4296,7 +4333,7 @@
       /* 자동 채움이 방금 비운 칸을 다시 채우지 않도록 새로고침 뒤에 비운다 */
       var a = document.getElementById('ordAddr'); if(a) a.value = '';
       var m = document.getElementById('ordMemo'); if(m) m.value = '';
-      var p = document.getElementById('ordPhone'); if(p && !p.value) p.value = phone;
+      var p = document.getElementById('ordPhone'); if(p && !p.value) p.value = formatPhone(phone);
     }).catch(function(e){ fail('거래 연결 요청 접수 실패: ' + (e && e.message ? e.message : e)); });
   }
 
@@ -4359,7 +4396,7 @@
       /* 자동 채움이 방금 비운 칸을 다시 채우지 않도록 새로고침 뒤에 비운다 */
       var a = document.getElementById('sOrdAddr'); if(a) a.value = '';
       var m = document.getElementById('sOrdMemo'); if(m) m.value = '';
-      var p = document.getElementById('sOrdPhone'); if(p && !p.value) p.value = phone;
+      var p = document.getElementById('sOrdPhone'); if(p && !p.value) p.value = formatPhone(phone);
     }).catch(function(e){ fail('거래 연결 요청 접수 실패: ' + (e && e.message ? e.message : e)); });
   }
 
