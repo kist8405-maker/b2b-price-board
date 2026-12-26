@@ -3404,7 +3404,7 @@
   function supaSignUp(p){
     if(!DB.client) return Promise.reject(new Error('Supabase 연결 전입니다.'));
     return DB.client.auth.signUp({email:p.email, password:p.password,
-      options:{data:{role:p.role, company_name:p.company_name, contact_name:p.contact_name, phone:p.phone, admin_code:p.admin_code || ''}}});
+      options:{data:{role:p.role, company_name:p.company_name, contact_name:p.contact_name, phone:p.phone, biz_no:p.biz_no || '', admin_code:p.admin_code || ''}}});
   }
   function supaSignOut(){ return DB.client ? DB.client.auth.signOut() : Promise.resolve(); }
 
