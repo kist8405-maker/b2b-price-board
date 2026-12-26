@@ -3687,7 +3687,7 @@
       if(b.ok && qty < mq){ if(calcBuy(q, mq).ok) return {qid:q.id, iid:q.itemId, mode:'buy', qty:mq, pay:pay}; }
     }
     var cq = calcConsign(q, qty);
-    if(cq.ok) return {qid:q.id, iid:q.itemId, mode:'consign', qty:(cq.tiered ? qty : 1), pay:pay};
+    if(cq.ok) return {qid:q.id, iid:q.itemId, mode:'consign', qty:(cq.tiered ? Math.max(qty, Math.max(1, q.moq || 1)) : 1), pay:pay};
     var bq = calcBuy(q, qty);
     if(bq.ok){
       var qn = Math.max(qty, q.moq || 1);
@@ -3786,7 +3786,7 @@
       buyer_company: buyer.company, contact_name: buyer.name, phone: buyer.phone, address: buyer.addr, memo: memo,
       items: lines.map(function(l){
         return {quoteId:l.qid, itemId:l.iid, name:l.item.name, spec:specOf(l.item).size || '', unit:l.item.unit || '개',
-          qty:(l.mode === 'buy' ? l.qty : 1), mode:l.mode, unitPrice:orderLineUnitPrice(l), ship:l.ship, total:l.total, supplierLabel:l.label};
+          qty:(l.qtyMode ? l.qty : 1), mode:l.mode, unitPrice:orderLineUnitPrice(l), ship:l.ship, total:l.total, supplierLabel:l.label};
       })
     };
   }
@@ -4012,7 +4012,7 @@
     var contactName = DB.profile.contact_name || def.name || '';
     var items = lines.map(function(l){
       var sp = specOf(l.item);
-      var lineQty = (l.mode === 'buy' ? l.qty : 1);
+      var lineQty = (l.qtyMode ? l.qty : 1);
       /* 2026-12-26: unitPrice 는 순수 공급 단가(상품가 ÷ 수량). 배송비 섞인 개당 최종가(l.per)를 넣으면
          메일에 '8,600원/팩'처럼 찍힘 → '6,600원/팩' + 배송비 4,000원 별도가 맞다. */
       return {quoteId:l.qid, itemId:l.iid, name:l.item.name, spec:sp.size || '', unit:(l.item.unit || '개'), qty:lineQty,
@@ -4086,7 +4086,7 @@
       total_amount:Math.round(total), status:'received'
     };
     var siText = useBuy ? shipInfo(q, qty) : consignShipInfo(q, qty);
-    var textLine = {qid:q.id, iid:item.id, item:item, q:q, mode:line.mode, qty:line.qty, pay:payCode,
+    var textLine = {qid:q.id, iid:item.id, item:item, q:q, mode:line.mode, qty:line.qty, qtyMode:(useBuy || !!c.tiered), pay:payCode,
       label:line.supplierLabel, goods:line.goods, ship:line.ship, shipKind:siText.kind, total:line.total, per:line.unitPrice};
     var text = orderTextFromLines([textLine], {company:company, name:contactName, phone:phone, addr:addr});
     var mailto = mailtoHref('쌀수록 거래 연결 요청 — ' + dispName(item), text);
@@ -5358,15 +5358,22 @@
       tier: bt.length ? tierFor({tiers:bt}, qty) : null
     };
   }
+  /* 2026-12-26(P1-1): 위탁 전용이라도 개수별 택배비 구간(scope:'consign')이 있는 견적은
+     수량(qty)에 따라 합계·택배비가 바뀌므로 장바구니에서도 수량을 그대로 쓴다.
+     구간이 없는 위탁 견적(1개 도착가)만 1개 고정. */
+  function consignTiered(q){
+    return consignTiersOf(q).length > 0;
+  }
   function calcConsign(q, qty){
     if(!q.cUnit) return {ok:false};
     var ct = consignTiersOf(q), n = Math.max(1, qty || 1);
     if(ct.length){
       /* 위탁 전용 개수별 택배비 구간이 있는 견적 — 박스 단위 계산과 같은 방식으로
-         개당 최종가 = (위탁가×수량 + 수량별 택배비) / 수량 */
+         개당 최종가 = (위탁가×수량 + 수량별 택배비) / 수량
+         MOQ 미만 여부(belowMoq)도 같이 돌려준다 — 장바구니 수량 보정용 */
       var ship = shipFor({tiers:ct}, n);
       var goods = q.cUnit * n;
-      return {ok:true, unit:q.cUnit, qty:n, tiered:true, goods:goods, fee:ship, total:goods + ship, per:(goods + ship) / n};
+      return {ok:true, unit:q.cUnit, qty:n, tiered:true, goods:goods, fee:ship, total:goods + ship, per:(goods + ship) / n, belowMoq:n < Math.max(1, q.moq || 1)};
     }
     var fee = consignFeeOf(q, n);
     return {ok:true, unit:q.cUnit, fee:fee, total:q.cUnit + fee, per:q.cUnit + fee};
@@ -5460,16 +5467,21 @@
       if(!item || !q) return;
       var mode = (c.mode === 'consign') ? 'consign' : 'buy';
       var qty = Math.max(1, parseInt(c.qty, 10) || 1);
+      /* 2026-12-26(P1-1): 위탁 전용 개수별 택배비 구간(consign tiered) 견적은 수량(qty)을 그대로 쓰고,
+         예전에 1개로 저장된 줄도 MOQ 이상으로 보정한다. */
+      var tiered = (mode === 'consign') && consignTiered(q);
+      if(tiered) qty = Math.max(qty, Math.max(1, q.moq || 1));
       var calc = (mode === 'buy') ? calcBuy(q, qty) : calcConsign(q, qty);
       if(!calc.ok) return;
       if(mode === 'buy' && calc.belowMoq) return;
+      var qtyMode = (mode === 'buy') || tiered;   /* 수량으로 금액이 바뀌는 줄 — 수량 스테퍼·수량 표기 대상 */
       var qi = quotesFor(item.id).indexOf(q);
       var si = (mode === 'buy') ? shipInfo(q, qty) : consignShipInfo(q, qty);
       out.push({
-        key: cartKey(c), qid: q.id, iid: item.id, item: item, q: q, mode: mode, qty: qty,
+        key: cartKey(c), qid: q.id, iid: item.id, item: item, q: q, mode: mode, qty: qty, qtyMode: qtyMode,
         pay: (c.pay && payOf(q).indexOf(c.pay) >= 0) ? c.pay : payOf(q)[0],
         label: labelFor(q, qi < 0 ? 0 : qi),
-        goods: (mode === 'buy') ? calc.goods : calc.unit,
+        goods: qtyMode ? calc.goods : calc.unit,
         ship: (mode === 'buy') ? (calc.ship + (calc.jejuFee || 0)) : calc.fee,
         shipKind: si.kind,
         total: calc.total, per: calc.per
@@ -5517,18 +5529,25 @@
     if(!q || !item) return false;
     var mode = state.pm;
     var qty = itemQty(item);
+    var moq = Math.max(1, (q && q.moq) || 1);
     if(mode === 'buy'){
       var b = calcBuy(q, qty);
       if(!b.ok || b.belowMoq) mode = 'consign';
     }
-    if(mode === 'consign' && !calcConsign(q).ok) mode = 'buy';
+    if(mode === 'consign' && !calcConsign(q, qty).ok) mode = 'buy';
     if(mode === 'buy' && !calcBuy(q, qty).ok) return false;
+    /* 2026-12-26(P1-1): 위탁 전용이라도 개수별 택배비 구간(consign tiered)이 있는 견적은 qty로 계산해야 한다
+       (예: qMR_1 · 4,125원 · MOQ 3 · 2~24개 개당 택배비 4,500원). MOQ 미만이면 MOQ로 보정해 저장하고,
+       구간이 없는 위탁 견적(1개 도착가)만 1개 고정. */
+    var tiered = (mode === 'consign') && consignTiered(q);
+    if(tiered && qty < moq) qty = moq;
+    var lineQty = (mode === 'buy' || tiered) ? qty : 1;
     var arr = readCart();
     var key = String(q.id) + '|' + mode;
     var hit = null;
     arr.forEach(function(c){ if(cartKey(c) === key) hit = c; });
-    if(hit){ hit.qty = (mode === 'buy') ? qty : 1; hit.pay = payOf(q)[0]; }
-    else arr.push({qid: q.id, iid: item.id, mode: mode, qty: (mode === 'buy' ? qty : 1), pay: payOf(q)[0]});
+    if(hit){ hit.qty = lineQty; hit.pay = payOf(q)[0]; }
+    else arr.push({qid: q.id, iid: item.id, mode: mode, qty: lineQty, pay: payOf(q)[0]});
     writeCart(arr);
     paintCartBar();
     if(!document.getElementById('cartWrap').hidden) paintCart();
@@ -5538,8 +5557,13 @@
   function cartStep(key, delta){
     var arr = readCart();
     arr.forEach(function(c){
-      if(cartKey(c) !== key || c.mode !== 'buy') return;   /* 직배송(위탁)은 수량 1 고정 */
-      c.qty = Math.max(1, (parseInt(c.qty, 10) || 1) + delta);
+      if(cartKey(c) !== key) return;
+      var q = state.quotes.filter(function(x){ return x.id === c.qid; })[0];
+      var tiered = (c.mode === 'consign') && q && consignTiered(q);
+      if(c.mode !== 'buy' && !tiered) return;   /* 구간 없는 직배송(위탁)은 수량 1 고정 */
+      var cur = Math.max(1, parseInt(c.qty, 10) || 1);
+      var min = (c.mode === 'buy') ? 1 : Math.max(1, (q && q.moq) || 1);   /* 위탁 구간 견적은 MOQ 미만으로 내리지 않는다 */
+      c.qty = Math.max(min, cur + delta);
     });
     writeCart(arr);
     paintCart();
@@ -5584,7 +5608,7 @@
       g.lines.forEach(function(l, i){
         var sp = specOf(l.item);
         var unit = l.item.unit || '개';
-        var qtyTxt = (l.mode === 'buy') ? (l.qty + unit) : ('1' + unit + ' 직배송');
+        var qtyTxt = (l.qtyMode ? (l.qty + unit) : ('1' + unit)) + (l.mode === 'buy' ? '' : ' 직배송');
         L.push((i + 1) + ') ' + l.item.name + (sp.size ? ' / ' + sp.size : ''));
         L.push('   ' + qtyTxt + ' · ' + won(orderLineUnitPrice(l)) + '/' + unit +
                ' · 상품가 ' + won(l.goods) + ' + 배송 ' + (l.ship ? won(l.ship) : (l.shipKind === 'free' ? '무료' : '별도')));
@@ -5622,10 +5646,11 @@
     var calc = (mode === 'buy') ? calcBuy(q, qty) : calcConsign(q, qty);
     if(!calc.ok) return null;
     var si = (mode === 'buy') ? shipInfo(q, qty) : consignShipInfo(q, qty);
+    var qtyMode = (mode === 'buy') || !!calc.tiered;   /* 2026-12-26(P1-1): 위탁 구간 견적도 수량으로 계산 */
     return {
-      key:'sheet', qid:q.id, iid:item.id, item:item, q:q, mode:mode, qty:qty, pay:pay,
+      key:'sheet', qid:q.id, iid:item.id, item:item, q:q, mode:mode, qty:qty, qtyMode: qtyMode, pay:pay,
       label: labelFor(q, sheetCtx.idx),
-      goods: (mode === 'buy') ? calc.goods : calc.unit,
+      goods: qtyMode ? calc.goods : calc.unit,
       ship: (mode === 'buy') ? (calc.ship + (calc.jejuFee || 0)) : calc.fee,
       shipKind: si.kind, total: calc.total, per: calc.per
     };
@@ -5776,7 +5801,7 @@
           '<div class="cl-spec">' + esc(sp.size || l.item.cat || '') + ' · ' +
             (l.mode === 'buy' ? '공급가 기준' : '직배송(위탁)') + ' · ' + esc(PAYS[l.pay].tag) + ' · ' + esc(srcName(srcOf(l.q))) + '</div>' +
           '<div class="cl-bot">' +
-            (l.mode === 'buy'
+            (l.qtyMode
               ? '<span class="stp">' +
                   '<button type="button" data-cstep="-1" data-ckey="' + esc(l.key) + '" aria-label="수량 줄이기">−</button>' +
                   '<b>' + l.qty + '</b>' +
@@ -7636,7 +7661,7 @@
       supplier: q.supplier, supplierLabel: labelFor(q, idx), src: srcOf(q), srcName: srcName(srcOf(q)),
       expiry: {key: e.key, date: e.date, days: e.days},
       pay: {code: payCode, label: PAYS[payCode].label, allowed: allowed.slice()},
-      mode: mode, qty: (mode === 'buy' ? qty : 1), unit: unit,
+      mode: mode, qty: ((mode === 'buy' || c.tiered) ? qty : 1), unit: unit,
       buy: b.ok ? {unit:q.unit, moq:q.moq, goods:b.goods, ship:b.ship, jejuFee:b.jejuFee, total:b.total, perUnit:Math.round(b.per)} : null,
       consign: c.ok ? {unit:c.unit, fee:c.fee, total:c.total, perUnit:Math.round(c.per)} : null,
       logistics: {boxQty:q.boxQty || null, palletBoxes:q.palletBoxes || null, consignMaxPerBox:q.consignMaxPerBox || null},
