@@ -1085,6 +1085,31 @@
   .au-prof{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:10px}
   .au-prof b{font-size:13px}
   .au-actions{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  /* ── 구매처 사업자 정보 · 사업자등록증 첨부 (2026-12-26) ── */
+  .req{color:#c0392b;font-weight:900}
+  .au-filehint{margin-top:4px;padding:5px 8px;border-radius:8px;background:var(--emerald-bg);border:1px solid #bfe6d6;color:var(--emerald-ink);font-size:10px;font-weight:700;line-height:1.45}
+  .au-fileprev{margin-top:5px;padding:6px 9px;border:1px dashed var(--line);border-radius:9px;background:var(--surface2);font-size:10.5px;font-weight:700;color:var(--ink2);word-break:break-all}
+  .au-fileprev b{color:var(--emerald-ink)}
+  .au-biz{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);font-size:11.5px;line-height:1.55}
+  .au-biz-h{font-size:11.5px;font-weight:900;color:var(--ink);margin-bottom:6px}
+  .au-biz .au-field{margin-bottom:7px}
+  .au-biz .au-field input{min-height:36px;font-size:12px;background:var(--surface)}
+  .au-biz .au-file{width:100%;font-size:11px;padding:6px;border:1px dashed var(--line);border-radius:9px;background:var(--surface);min-height:0}
+  .au-biz-st{font-weight:800;padding:5px 8px;border-radius:8px;font-size:10.5px;line-height:1.5;margin:3px 0 6px;word-break:break-all}
+  .au-biz-st.ok{background:var(--emerald-bg);color:var(--emerald-ink);border:1px solid #bfe6d6}
+  .au-biz-st.miss{background:var(--amber-bg);color:var(--amber);border:1px solid #e8d4a8}
+  .au-biz .btn-ghost,.au-biz .btn-primary{min-height:36px;font-size:12px;margin-top:4px}
+  .by-item{border:1px solid var(--line2);border-radius:11px;padding:9px 11px;margin-top:7px;background:var(--surface);font-size:11.5px;line-height:1.55}
+  .by-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .by-top b{font-size:12.5px}
+  .by-no{font-family:var(--mono);font-weight:800;font-size:11.5px;color:var(--navy2);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .by-date{margin-left:auto;color:var(--ink3);font-size:10px}
+  .by-meta{color:var(--ink2);font-size:11px;margin-top:3px;word-break:break-all}
+  .by-lic{margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}
+  .by-lic .by-ok{color:var(--emerald-ink);font-weight:800}
+  .by-lic .by-miss{color:var(--amber);font-weight:800}
+  .by-lic button{min-height:30px;padding:3px 10px;border-radius:8px;border:1px solid var(--emerald);background:var(--emerald-bg);color:var(--emerald-ink);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+  .by-lic button:disabled{opacity:.5;cursor:default}
   .aord{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
   .aord-top{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px;color:var(--ink2)}
   .aord-cc{display:inline-block;padding:1px 7px;border-radius:999px;font-weight:800;font-size:10.5px}
@@ -2485,6 +2510,17 @@
       <div class="tm-sub">최근 감사 로그 <span id="auditStat" style="font-weight:600;font-size:10.5px;color:var(--ink3)"></span><button type="button" class="tm-mini" id="auditRefresh">↻ 새로고침</button></div>
       <div id="auditList"></div>
     </div>
+    <div class="panel" id="adminBuyersPanel" style="margin-bottom:10px" hidden>
+      <h2 style="font-size:14px">🏢 구매처 회원 · 사업자등록증 <span id="adminBuyersStat" style="font-weight:600;font-size:11px;color:var(--ink3)"></span></h2>
+      <p class="apv-hint">구매처 회원의 <b>업체명 · 사업자등록번호 · 사업자등록증</b>입니다. 사업자등록증은 비공개 저장소에 보관되고 <b>[보기]</b>를 누를 때만 5분간 유효한 서명 링크로 열립니다. <b>관리자·담당자만</b> 열람할 수 있습니다.</p>
+      <div class="tchips" id="adminBuyersFilter">
+        <button type="button" class="tchip" data-bfl="all" aria-pressed="true">전체</button>
+        <button type="button" class="tchip" data-bfl="has" aria-pressed="false">첨부 완료</button>
+        <button type="button" class="tchip" data-bfl="none" aria-pressed="false">미첨부</button>
+      </div>
+      <div id="adminBuyers"></div>
+      <button type="button" class="btn-ghost" id="adminBuyersRefresh" style="margin-top:6px">↻ 새로고침</button>
+    </div>
     <div class="statline">
       <span><b id="stAItems">0</b> 품목</span>
       <span><b id="stAQuotes">0</b> 견적</span>
@@ -2907,7 +2943,7 @@
   var SUPA_CFG = {url:"https://cskmfnjcafphbhgyqmaq.supabase.co", anon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNza21mbmpjYWZwaGJoZ3lxbWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzA5MjQsImV4cCI6MjExMzEwNjkyNH0.E2zeLHMLf2xJnyEhjXt5Jobkg-mPiH1G2YUTDCySIh8"};
   var DB = {
     client:null, ready:false, user:null, profile:null, supplierId:null, supplierAnon:'',
-    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, myOrders:null, myFulfillments:null, team:null, auditLogs:null, initError:'', channel:null, snap:false
+    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, buyers:null, myOrders:null, myFulfillments:null, team:null, auditLogs:null, initError:'', channel:null, snap:false
   };
   var ORDER_ST = {received:'접수', confirmed:'확인', shipped:'출고완료', cancelled:'취소'};
 
@@ -2987,7 +3023,7 @@
       clearBuyerFormInputs();
       lastAuthUid = null;
     }
-    DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null; DB.myOrders = null; DB.myFulfillments = null; DB.team = null; DB.auditLogs = null;
+    DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null; DB.buyers = null; DB.myOrders = null; DB.myFulfillments = null; DB.team = null; DB.auditLogs = null;
     orderDone.cart = null; orderDone.sheet = null;
     paintAuthBtn();
     if(hadUser && DB.ready){ refreshFromDb(); }
@@ -2995,7 +3031,7 @@
 
   function loadProfile(){
     if(!DB.client || !DB.user) return Promise.resolve();
-    return DB.client.from('profiles').select('id, role, company_name, contact_name, phone, email').eq('id', DB.user.id).maybeSingle()
+    return DB.client.from('profiles').select('id, role, company_name, contact_name, phone, email, biz_no, biz_license_path, biz_license_name, biz_license_uploaded_at').eq('id', DB.user.id).maybeSingle()
       .then(function(res){
         var md = DB.user.user_metadata || {};
         if(res && res.data){ DB.profile = res.data; }
@@ -3009,7 +3045,7 @@
         DB.supplierId = null; DB.supplierAnon = '';
         return null;
       })
-      .then(function(){ paintAuthBtn(); applyAccountRole(); })
+      .then(function(){ paintAuthBtn(); applyAccountRole(); tryAutoPendingBiz(); })
       .catch(function(){ paintAuthBtn(); });
   }
 
@@ -3180,6 +3216,12 @@
       auditIdx = jobs.length;
       jobs.push(DB.client.rpc('admin_list_audit_logs', {p_limit: 50}));
     }
+    /* 구매처 회원 · 사업자등록증 목록 RPC (관리자·담당자) — 업체명·사업자등록번호·첨부 경로 */
+    var buyersIdx = -1;
+    if(isMgr){
+      buyersIdx = jobs.length;
+      jobs.push(DB.client.rpc('admin_list_buyers', {p_limit: 300}));
+    }
     /* 로그인 회원 본인의 거래 연결 요청 내역 (RLS: buyer_id = auth.uid()) — 내 요청 내역·재주문·최근 배송지 자동 입력용 */
     var myOrdersIdx = -1;
     if(DB.user){
@@ -3214,6 +3256,7 @@
         });
         DB.orders = (rs[4] && rs[4].data) || [];
         DB.applications = (rs[5] && rs[5].data) || [];
+        DB.buyers = (buyersIdx >= 0 && rs[buyersIdx] && !rs[buyersIdx].error && rs[buyersIdx].data) ? rs[buyersIdx].data : [];
       }
       if(isAdm){
         DB.team = (teamIdx >= 0 && rs[teamIdx] && !rs[teamIdx].error && rs[teamIdx].data) ? rs[teamIdx].data : [];
@@ -3234,6 +3277,7 @@
       paintAdminPending();
       paintAdminApplications();
       paintAdminTeam();
+      paintAdminBuyers();
       paintAuthBtn();
       paintMemberUI();
       /* 로그인 직후·재접속 시 요청 폼 자동 채움 + 로그인 전 초안 복원 */
@@ -3888,6 +3932,7 @@
       host.innerHTML = '<div class="au-prof"><b>' + esc(p.company_name || dispNm) + '</b> · ' + roleTx + '<br>' +
         '담당 ' + esc(p.contact_name || dispNm) + ' · ' + esc(p.phone || '-') + (mailAddr ? '<br>' + esc(mailAddr) : '') +
         (DB.supplierAnon ? '<br>구매처에 보이는 내 라벨: <b>' + esc(DB.supplierAnon) + '</b>' : '') + '</div>' +
+        (p.role === 'buyer' ? buyerBizBlockHTML(p) : '') +
         '<div class="au-actions">' +
         (p.role === 'supplier' ? '<button type="button" class="btn-primary" data-act="supplier">견적 등록하러 가기</button>' : '') +
         (p.role === 'admin' ? '<button type="button" class="btn-primary" data-act="admin">관리자 화면(발주·실명) 열기</button>' : '') +
@@ -3920,7 +3965,11 @@
       form = '<div class="au-field"><label for="suRole">회원 유형</label><select id="suRole">' +
         '<option value="buyer">구매처 · 식당 · 공구마켓 · 셀러 (단가 비교·거래 연결)</option>' +
         '<option value="supplier">납품처 · 제조사 · 유통사 (견적 등록)</option></select></div>' +
-        '<div class="au-field"><label for="suCompany">상호명 <span class="muted">납품처는 구매처 화면에 익명(공급사 X)으로만 보여요</span></label><input type="text" id="suCompany" placeholder="예: ○○식품"></div>' +
+        '<div class="au-field"><label for="suCompany" id="suCompanyLb">업체명 <span class="req">*</span></label><input type="text" id="suCompany" placeholder="예: ○○식당 · ○○푸드"></div>' +
+        '<div id="suBizFields">' +
+          '<div class="au-field"><label for="suBizNo">사업자등록번호 <span class="req">*</span> <span class="muted">숫자 10자리 · 자동 하이픈</span></label><input type="text" id="suBizNo" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></div>' +
+          '<div class="au-field"><label for="suBizFile">사업자등록증 첨부 <span class="req">*</span> <span class="muted">사진(jpg·png·webp) 또는 PDF · 최대 5MB</span></label><input type="file" id="suBizFile" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"><div class="au-filehint">세금계산서 발행 및 B2B 회원 확인용 · 관리자만 열람</div><div id="suBizPrev" class="au-fileprev" hidden></div></div>' +
+        '</div>' +
         '<div class="au-field"><label for="suContact">담당자 이름</label><input type="text" id="suContact" placeholder="예: 홍길동"></div>' +
         '<div class="au-field"><label for="suPhone">연락처</label><input type="tel" id="suPhone" placeholder="예: 010-0000-0000"></div>' +
         '<div class="au-field"><label for="suEmail">이메일</label><input type="email" id="suEmail" autocomplete="email" placeholder="login@example.com"></div>' +
@@ -3932,6 +3981,7 @@
         '<button type="button" class="btn-primary" data-act="login">로그인</button>';
     }
     host.innerHTML = kakao + note + tabs + form + '<div class="msg" id="authMsg"></div>';
+    if(authMode === 'signup') syncSignupRole();
   }
   function authMsgSet(cls, text){
     var m = document.getElementById('authMsg');
@@ -3957,18 +4007,221 @@
     var em = ((document.getElementById('suEmail') || {}).value || '').trim();
     var pw = (document.getElementById('suPw') || {}).value || '';
     var adminCode = ((document.getElementById('suAdminCode') || {}).value || '').trim();
-    if(!company){ authMsgSet('err', '상호명을 입력해 주세요.'); return; }
+    var isBuyer = role === 'buyer';
+    if(!company){ authMsgSet('err', isBuyer ? '업체명을 입력해 주세요.' : '상호명을 입력해 주세요.'); return; }
+    var bizNo = '', bizFile = null;
+    if(isBuyer){
+      bizNo = digitsOnly((document.getElementById('suBizNo') || {}).value || '');
+      if(bizNo.length !== 10){ authMsgSet('err', '사업자등록번호를 숫자 10자리로 입력해 주세요. (예: 123-45-67890)'); return; }
+      bizFile = ((document.getElementById('suBizFile') || {}).files || [])[0] || null;
+      var vb = validateBizFile(bizFile);
+      if(!vb.ok){ authMsgSet('err', vb.msg); return; }
+    }
     if(!em || !pw || pw.length < 6){ authMsgSet('err', '이메일과 6자 이상 비밀번호를 입력해 주세요.'); return; }
     authMsgSet('', '가입 중…');
-    supaSignUp({email:em, password:pw, role:role, company_name:company, contact_name:contact, phone:phone, admin_code:adminCode}).then(function(res){
+    supaSignUp({email:em, password:pw, role:role, company_name:company, contact_name:contact, phone:phone, admin_code:adminCode, biz_no: isBuyer ? bizNo : ''}).then(function(res){
       if(res.error) throw res.error;
       if(res.data && res.data.session){
-        authMsgSet('ok', '가입 완료! 바로 로그인됐어요.');
-        setTimeout(function(){ closeAuth(); }, 500);
-        return loadProfile().then(function(){ return refreshFromDb(); });
+        var u = res.data.user || (res.data.session && res.data.session.user) || {};
+        if(!isBuyer){
+          authMsgSet('ok', '가입 완료! 바로 로그인됐어요.');
+          setTimeout(function(){ closeAuth(); }, 500);
+          return loadProfile().then(function(){ return refreshFromDb(); });
+        }
+        authMsgSet('', '사업자등록증 업로드 중… · ' + bizFile.name);
+        return uploadBizLicense(u, bizFile, null).then(function(){
+          authMsgSet('ok', '가입 완료! 사업자등록증 첨부까지 끝났어요 · ' + bizFile.name);
+          setTimeout(function(){ closeAuth(); }, 900);
+          return loadProfile().then(function(){ return refreshFromDb({force:true}); });
+        }).catch(function(e2){
+          /* 계정은 이미 만들어진 상태 — 로그인 후 내 정보에서 다시 첨부할 수 있게 안내 */
+          authMsgSet('err', '가입은 완료됐지만 사업자등록증 업로드에 실패했어요 · ' + (e2 && e2.message ? e2.message : e2) + ' — 로그인 후 내 정보에서 다시 첨부해 주세요.');
+          return loadProfile().then(function(){ return refreshFromDb({force:true}); });
+        });
       }
-      authMsgSet('ok', '가입 접수됐어요. 로그인해 보세요. (이메일 인증이 켜져 있으면 확인 메일의 링크를 눌러야 로그인됩니다)');
+      /* 이메일 인증(Confirm email)이 켜져 있으면 가입 직후 세션이 없다 → 고른 파일을 이 기기에 잠시 보관해 두고,
+         인증 링크를 누른 뒤 첫 로그인 때 자동으로 Storage 에 올린다 */
+      if(isBuyer && bizFile) idbPutPendingBiz(em, bizFile);
+      authMsgSet('ok', isBuyer
+        ? '가입 접수됐어요. 이메일 인증 링크를 누르고 로그인해 주세요. 로그인하면 사업자등록증이 자동으로 첨부됩니다 · ' + bizFile.name
+        : '가입 접수됐어요. 로그인해 보세요. (이메일 인증이 켜져 있으면 확인 메일의 링크를 눌러야 로그인됩니다)');
     }).catch(function(e){ authMsgSet('err', '가입 실패: ' + (e && e.message ? e.message : e)); });
+  }
+
+  /* ═══ 구매처 사업자 정보 · 사업자등록증(비공개 버킷 business-licenses) — 2026-12-26 ═══ */
+  var BIZ_EXT = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', pdf:'application/pdf' };
+  var BIZ_MAX = 5 * 1024 * 1024;
+  function digitsOnly(v){ return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+  function fmtBizNo(v){ var d = digitsOnly(v); return d.length === 10 ? d.slice(0,3) + '-' + d.slice(3,5) + '-' + d.slice(5) : (d || ''); }
+  function bizFileExt(name){ var m = /\.([A-Za-z0-9]+)$/.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
+  function fmtBytes(n){ n = Number(n) || 0; if(n >= 1048576) return (Math.round(n / 104857.6) / 10) + 'MB'; if(n >= 1024) return Math.round(n / 1024) + 'KB'; return n + 'B'; }
+  function validateBizFile(f){
+    if(!f) return { ok:false, msg:'사업자등록증 파일을 선택해 주세요.' };
+    var ext = bizFileExt(f.name);
+    if(!BIZ_EXT[ext]) return { ok:false, msg:'사업자등록증은 jpg · png · webp 사진 또는 pdf 만 첨부할 수 있어요.' };
+    if(!f.size) return { ok:false, msg:'빈 파일은 첨부할 수 없어요. 다른 파일을 선택해 주세요.' };
+    if(f.size > BIZ_MAX) return { ok:false, msg:'사업자등록증 파일은 5MB 이하만 첨부할 수 있어요. (' + fmtBytes(f.size) + ')' };
+    return { ok:true, ext:ext, ct:BIZ_EXT[ext] };
+  }
+  function formatBizInput(el){
+    if(!el) return;
+    var d = digitsOnly(el.value).slice(0, 10);
+    el.value = d.length > 5 ? d.slice(0,3) + '-' + d.slice(3,5) + '-' + d.slice(5) : (d.length > 3 ? d.slice(0,3) + '-' + d.slice(3) : d);
+  }
+  function paintBizFilePrev(inputId, prevId){
+    var inp = document.getElementById(inputId), prev = document.getElementById(prevId);
+    if(!inp || !prev) return;
+    var f = (inp.files || [])[0] || null;
+    if(!f){ prev.hidden = true; prev.innerHTML = ''; return; }
+    var v = validateBizFile(f);
+    prev.hidden = false;
+    prev.innerHTML = (v.ok ? '📎 ' : '⚠️ ') + esc(f.name) + ' · ' + fmtBytes(f.size) + (v.ok ? ' · <b>첨부 준비됨</b>' : ' · ' + esc(v.msg));
+  }
+  function syncSignupRole(){
+    var sel = document.getElementById('suRole'); if(!sel) return;
+    var isBuyer = (sel.value || 'buyer') === 'buyer';
+    var biz = document.getElementById('suBizFields'); if(biz) biz.hidden = !isBuyer;
+    var lb = document.getElementById('suCompanyLb');
+    if(lb) lb.innerHTML = isBuyer ? '업체명 <span class="req">*</span> <span class="muted">사업자등록증의 상호와 같게</span>' : '상호명 <span class="req">*</span> <span class="muted">납품처는 구매처 화면에 익명(공급사 X)으로만 보여요</span>';
+    var ci = document.getElementById('suCompany'); if(ci) ci.placeholder = isBuyer ? '예: ○○식당 · ○○푸드' : '예: ○○식품';
+  }
+  function buyerBizBlockHTML(p){
+    var has = !!p.biz_license_path;
+    var dt = p.biz_license_uploaded_at ? String(p.biz_license_uploaded_at).slice(0, 10) : '';
+    return '<div class="au-biz" id="auBiz">' +
+      '<div class="au-biz-h">🏢 사업자 정보 <span class="muted" style="font-weight:600">세금계산서 발행 및 B2B 회원 확인용</span></div>' +
+      '<div class="au-field"><label for="myBizCompany">업체명</label><input type="text" id="myBizCompany" value="' + esc(p.company_name || '') + '" placeholder="예: ○○식당 · ○○푸드"></div>' +
+      '<div class="au-field"><label for="myBizNo">사업자등록번호 <span class="muted">숫자 10자리</span></label><input type="text" id="myBizNo" inputmode="numeric" autocomplete="off" maxlength="12" value="' + esc(fmtBizNo(p.biz_no || '')) + '" placeholder="000-00-00000"></div>' +
+      '<button type="button" class="btn-ghost" data-act="bizsave">사업자 정보 저장</button>' +
+      '<div class="au-biz-st ' + (has ? 'ok' : 'miss') + '">' + (has
+        ? '📄 사업자등록증 첨부됨 · ' + esc(p.biz_license_name || '사업자등록증') + (dt ? ' · ' + esc(dt) : '')
+        : '⚠️ 사업자등록증이 아직 첨부되지 않았습니다. 아래에서 첨부해 주세요.') + '</div>' +
+      '<input type="file" class="au-file" id="myBizFile" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" aria-label="사업자등록증 첨부">' +
+      '<div class="au-filehint">사진(jpg·png·webp) 또는 PDF · 최대 5MB · 관리자만 열람</div>' +
+      '<div id="myBizPrev" class="au-fileprev" hidden></div>' +
+      '<button type="button" class="btn-primary" data-act="bizupload" id="myBizUploadBtn">' + (has ? '사업자등록증 교체 업로드' : '사업자등록증 첨부 업로드') + '</button>' +
+      '<div class="msg" id="myBizMsg"></div>' +
+    '</div>';
+  }
+  function bizRand(n){ var s = '', a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for(var i = 0; i < (n || 6); i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+  /* 사업자등록증 업로드(내 uid 폴더) → profiles.biz_license_path 연결 */
+  function uploadBizLicense(user, file, extra){
+    if(!DB.client) return Promise.reject(new Error('Supabase 연결 전입니다.'));
+    var uid = (user && user.id) || (DB.user && DB.user.id);
+    if(!uid) return Promise.reject(new Error('로그인 정보가 없습니다.'));
+    var v = validateBizFile(file);
+    if(!v.ok) return Promise.reject(new Error(v.msg));
+    var fname = String(file.name || ('사업자등록증.' + v.ext)).slice(0, 200);
+    var path = uid + '/' + Date.now() + '-' + bizRand(6) + '.' + v.ext;
+    var oldPath = (DB.profile && DB.profile.biz_license_path) || '';
+    var patch = { biz_license_path: path, biz_license_name: fname };
+    if(extra && extra.biz_no) patch.biz_no = extra.biz_no;
+    if(extra && extra.company_name) patch.company_name = extra.company_name;
+    return DB.client.storage.from('business-licenses').upload(path, file, { contentType: v.ct, upsert: false, cacheControl: '3600' })
+      .then(function(res){ if(res && res.error) throw res.error; })
+      .then(function(){
+        return DB.client.from('profiles').update(patch).eq('id', uid).select('id, biz_license_path, biz_license_uploaded_at').maybeSingle()
+          .then(function(r2){ if(r2 && r2.error) throw r2.error; return (r2 && r2.data) || null; });
+      })
+      .then(function(row){
+        if(DB.profile && DB.user && DB.user.id === uid){
+          DB.profile.biz_license_path = path;
+          DB.profile.biz_license_name = fname;
+          if(row && row.biz_license_uploaded_at) DB.profile.biz_license_uploaded_at = row.biz_license_uploaded_at;
+        }
+        if(oldPath && oldPath !== path){
+          try{ DB.client.storage.from('business-licenses').remove([oldPath]).then(function(){}, function(){}); }catch(e){}
+        }
+        return path;
+      });
+  }
+  function myBizMsgSet(cls, text){ var m = document.getElementById('myBizMsg'); if(m){ m.className = 'msg ' + (cls || ''); m.textContent = text || ''; } }
+  function doSaveMyBiz(){
+    if(!DB.client || !DB.user || !DB.profile){ myBizMsgSet('err', '로그인이 필요합니다.'); return; }
+    var company = ((document.getElementById('myBizCompany') || {}).value || '').trim();
+    var bizNo = digitsOnly((document.getElementById('myBizNo') || {}).value || '');
+    if(!company){ myBizMsgSet('err', '업체명을 입력해 주세요.'); return; }
+    if(bizNo.length !== 10){ myBizMsgSet('err', '사업자등록번호를 숫자 10자리로 입력해 주세요. (예: 123-45-67890)'); return; }
+    myBizMsgSet('', '저장 중…');
+    DB.client.from('profiles').update({ company_name: company, biz_no: bizNo }).eq('id', DB.user.id)
+      .then(function(res){ if(res && res.error) throw res.error; })
+      .then(function(){ return loadProfile(); })
+      .then(function(){ paintAuthSheet(); toast('사업자 정보를 저장했습니다'); })
+      .catch(function(e){ myBizMsgSet('err', '저장 실패: ' + (e && e.message ? e.message : e)); });
+  }
+  function doUploadMyBiz(){
+    if(!DB.client || !DB.user || !DB.profile){ myBizMsgSet('err', '로그인이 필요합니다.'); return; }
+    var inp = document.getElementById('myBizFile');
+    var f = (inp && inp.files && inp.files[0]) || null;
+    if(!f){ myBizMsgSet('err', '첨부할 사업자등록증 파일을 먼저 선택해 주세요.'); return; }
+    var btn = document.getElementById('myBizUploadBtn'); if(btn) btn.disabled = true;
+    myBizMsgSet('', '사업자등록증 업로드 중… · ' + f.name);
+    uploadBizLicense(DB.user, f, null)
+      .then(function(){ return loadProfile(); })
+      .then(function(){ paintAuthSheet(); toast('사업자등록증을 첨부했습니다 · ' + f.name); })
+      .catch(function(e){ if(btn) btn.disabled = false; myBizMsgSet('err', '업로드 실패: ' + (e && e.message ? e.message : e)); });
+  }
+  /* 이메일 인증(세션 없음)으로 가입한 구매처 — 인증 후 첫 로그인 때 보관해 둔 사업자등록증을 자동 업로드 */
+  var PENDING_BIZ_PRE = 'pending_biz_license:';
+  var pendingBizTried = '';
+  function idbPutPendingBiz(email, file){
+    var key = PENDING_BIZ_PRE + String(email || '').toLowerCase();
+    return idbOpen().then(function(db){
+      if(!db) return false;
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ name:file.name, type:file.type, size:file.size, blob:file, at:Date.now() }, key);
+          tx.oncomplete = function(){ try{ db.close(); }catch(e){} resolve(true); };
+          tx.onerror = function(){ try{ db.close(); }catch(e){} resolve(false); };
+        }catch(e){ resolve(false); }
+      });
+    }).catch(function(){ return false; });
+  }
+  function idbGetPendingBiz(email){
+    var key = PENDING_BIZ_PRE + String(email || '').toLowerCase();
+    return idbOpen().then(function(db){
+      if(!db) return null;
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(IDB_STORE, 'readonly');
+          var rq = tx.objectStore(IDB_STORE).get(key);
+          rq.onsuccess = function(){ try{ db.close(); }catch(e){} resolve(rq.result || null); };
+          rq.onerror = function(){ try{ db.close(); }catch(e){} resolve(null); };
+        }catch(e){ resolve(null); }
+      });
+    }).catch(function(){ return null; });
+  }
+  function idbDelPendingBiz(email){
+    var key = PENDING_BIZ_PRE + String(email || '').toLowerCase();
+    return idbOpen().then(function(db){
+      if(!db) return;
+      try{ var tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).delete(key); tx.oncomplete = function(){ try{ db.close(); }catch(e){} }; }catch(e){}
+    }).catch(function(){});
+  }
+  function tryAutoPendingBiz(){
+    if(!DB.client || !DB.user || !DB.profile || DB.profile.role !== 'buyer') return;
+    if(DB.profile.biz_license_path) return;
+    var em = String(DB.user.email || DB.profile.email || '').toLowerCase();
+    if(!em || pendingBizTried === em) return;
+    pendingBizTried = em;
+    idbGetPendingBiz(em).then(function(rec){
+      if(!rec || !rec.blob || !rec.blob.size) return;
+      if((Date.now() - (rec.at || 0)) > 7 * 24 * 3600 * 1000){ idbDelPendingBiz(em); return; }
+      var file = rec.blob;
+      if(!file.name){
+        try{ file = new File([rec.blob], rec.name || ('사업자등록증.' + (bizFileExt(rec.name) || 'jpg')), { type: rec.type || '' }); }catch(e){ file = rec.blob; }
+      }
+      toast('가입 때 고른 사업자등록증을 자동으로 첨부하고 있어요…');
+      return uploadBizLicense(DB.user, file, null).then(function(){
+        idbDelPendingBiz(em);
+        toast('사업자등록증이 자동으로 첨부됐어요 · ' + (rec.name || ''));
+        return loadProfile().then(function(){ return refreshFromDb({force:true}); });
+      }).catch(function(e){
+        pendingBizTried = '';
+        toast('사업자등록증 자동 첨부 실패: ' + (e && e.message ? e.message : e) + ' — 내 정보에서 첨부해 주세요');
+      });
+    }).catch(function(){});
   }
   /* 카카오 OAuth 로그인 — Supabase가 카카오 인증 화면으로 리다이렉트(승인 후 https://ssalsurok.com/ 로 복귀) */
   function doAuthKakao(){
@@ -4248,6 +4501,18 @@
       else if(act === 'myorders'){ closeAuth(); openMyOrders(); }
       else if(act === 'admin'){ closeAuth(); setView('admin'); }
       else if(act === 'supplier'){ closeAuth(); setView('supplier'); }
+      else if(act === 'bizsave') doSaveMyBiz();
+      else if(act === 'bizupload') doUploadMyBiz();
+    });
+    if(body) body.addEventListener('input', function(e){
+      var id = e.target && e.target.id;
+      if(id === 'suBizNo' || id === 'myBizNo') formatBizInput(e.target);
+    });
+    if(body) body.addEventListener('change', function(e){
+      var id = e.target && e.target.id;
+      if(id === 'suRole') syncSignupRole();
+      else if(id === 'suBizFile') paintBizFilePrev('suBizFile', 'suBizPrev');
+      else if(id === 'myBizFile') paintBizFilePrev('myBizFile', 'myBizPrev');
     });
     var cb = document.getElementById('cartOrderBtn');
     if(cb) cb.addEventListener('click', submitCartOrder);
@@ -4345,6 +4610,21 @@
       });
       paintAdminApplications();
     });
+    /* 🏢 구매처 회원 · 사업자등록증: [보기] 서명 URL · 필터 · 새로고침 */
+    var byH = document.getElementById('adminBuyers');
+    if(byH) byH.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('button[data-bizview]') : null;
+      if(b) openBuyerLicense(b);
+    });
+    var byR = document.getElementById('adminBuyersRefresh');
+    if(byR) byR.addEventListener('click', function(){ refreshFromDb({force:true}).then(function(ok){ toast(ok ? '구매처 회원 목록을 새로고침했습니다' : '새로고침에 실패했습니다'); }); });
+    var byF = document.getElementById('adminBuyersFilter');
+    if(byF) byF.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-bfl]'); if(!b) return;
+      state.buyersFilter = b.getAttribute('data-bfl');
+      Array.prototype.forEach.call(byF.querySelectorAll('button[data-bfl]'), function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      paintAdminBuyers();
+    });
     var alst = document.getElementById('adminList');
     if(alst) alst.addEventListener('click', function(e){
       var m = e.target && e.target.closest ? e.target.closest('[data-merge]') : null;
@@ -4416,7 +4696,7 @@
   var state = {
     items:[], quotes:[], qty:{}, jeju:false, view:'buyer', lastTab:'buyer', role:'buyer',
     search:'', temp:'전체', cat:'전체', exp:'전체', pay:'전체', pm:'buy', sort:'price', trust:'all',
-    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', sortTouched:false,
+    dp:'all', fav:false, cheap:false, shipInc:false, viewMode:'list', adminFilter:'all', appsFilter:'all', buyersFilter:'all', sortTouched:false,
     visibleLimit:VIEW_PAGE_SIZE, adminLimit:0
   };
 
@@ -7252,6 +7532,7 @@
     paintAdminList();
     paintAdminOrders();
     paintAdminPending();
+    paintAdminBuyers();
   }
 
   /* ───────── 관리자: 승인 대기 (신규 브랜드·제품 셀프 등록) ───────── */
@@ -7562,6 +7843,65 @@
       .then(function(res){ if(res && res.error) throw res.error; DB.auditLogs = (res && res.data) || []; paintAdminTeam(); })
       .then(function(){ if(btn) btn.disabled = false; toast('감사 로그를 새로고침했습니다'); })
       .catch(function(err){ if(btn) btn.disabled = false; toast('감사 로그 새로고침 실패: ' + (err && err.message ? err.message : err)); });
+  }
+
+  /* ───────── 🏢 구매처 회원 · 사업자등록증 (관리자·담당자 · admin_list_buyers RPC) ─────────
+     · 사업자등록증은 비공개 버킷 business-licenses — [보기] 때만 createSignedUrl(300초)로 연다 */
+  function paintAdminBuyers(){
+    var panel = document.getElementById('adminBuyersPanel');
+    if(!panel) return;
+    panel.hidden = !dbIsManager();
+    var host = document.getElementById('adminBuyers'); if(!host) return;
+    var stat = document.getElementById('adminBuyersStat');
+    if(!dbOn()){ if(stat) stat.textContent = ''; host.innerHTML = '<div class="tm-empty">Supabase에 연결되면 구매처 회원 목록이 표시됩니다.</div>'; return; }
+    if(!dbIsManager()){ if(stat) stat.textContent = ''; host.innerHTML = ''; return; }
+    var all = DB.buyers || [];
+    var cHas = all.filter(function(b){ return !!b.biz_license_path; }).length;
+    if(stat) stat.textContent = '— 전체 ' + all.length + '명 · 사업자등록증 첨부 ' + cHas + ' · 미첨부 ' + (all.length - cHas);
+    var bf = state.buyersFilter || 'all';
+    var list = all.filter(function(b){ return bf === 'all' || (bf === 'has' ? !!b.biz_license_path : !b.biz_license_path); });
+    if(!all.length){ host.innerHTML = '<div class="tm-empty">아직 가입한 구매처 회원이 없습니다.</div>'; return; }
+    if(!list.length){ host.innerHTML = '<div class="tm-empty">이 상태의 구매처 회원이 없습니다.</div>'; return; }
+    host.innerHTML = list.map(function(b){
+      var when = String(b.created_at || '').replace('T', ' ').slice(0, 10);
+      var lic = b.biz_license_path
+        ? '<span class="by-ok">📄 사업자등록증 첨부됨</span> · ' + esc(b.biz_license_name || '사업자등록증') +
+          (b.biz_license_uploaded_at ? ' <span class="by-date">(' + esc(String(b.biz_license_uploaded_at).slice(0, 10)) + ')</span>' : '') +
+          ' <button type="button" data-bizview="' + esc(b.biz_license_path) + '" data-bizname="' + esc(b.biz_license_name || '사업자등록증') + '">보기</button>'
+        : '<span class="by-miss">⚠️ 사업자등록증 미첨부</span>';
+      return '<div class="by-item">' +
+        '<div class="by-top"><b>' + esc(b.company_name || '(업체명 없음)') + '</b>' +
+          '<span class="by-no">' + esc(b.biz_no ? fmtBizNo(b.biz_no) : '사업자번호 없음') + '</span>' +
+          '<span class="by-date">가입 ' + esc(when || '-') + '</span></div>' +
+        '<div class="by-meta">담당 ' + esc(b.contact_name || '-') + ' · ' + esc(b.phone || '-') + ' · ' + esc(b.email || '(이메일 없음)') + '</div>' +
+        '<div class="by-lic">' + lic + '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function openBuyerLicense(btn){
+    if(!DB.client || !dbIsManager()){ toast('관리자·담당자 로그인이 필요합니다'); return; }
+    var path = btn.getAttribute('data-bizview') || '';
+    if(!path) return;
+    var nm = btn.getAttribute('data-bizname') || '사업자등록증';
+    /* 팝업 차단을 피하려고 클릭 직후 빈 탭을 먼저 연다 */
+    var w = null;
+    try{ w = window.open('', '_blank'); }catch(_){}
+    if(w){ try{ w.opener = null; w.document.write('<p style="font-family:sans-serif;padding:24px;color:#475569">사업자등록증 보안 링크를 준비하는 중…</p>'); }catch(_){} }
+    btn.disabled = true;
+    DB.client.storage.from('business-licenses').createSignedUrl(path, 300)
+      .then(function(res){
+        btn.disabled = false;
+        if(res.error || !res.data || !res.data.signedUrl) throw (res.error || new Error('서명 URL 생성 실패'));
+        var url = res.data.signedUrl;
+        if(w && !w.closed){ try{ w.location.href = url; }catch(_){ window.location.href = url; } }
+        else window.open(url, '_blank');
+        toast('5분간 유효한 임시 링크로 엽니다 · ' + nm);
+      })
+      .catch(function(err){
+        btn.disabled = false;
+        if(w && !w.closed){ try{ w.close(); }catch(_){} }
+        toast('사업자등록증 열기 실패: ' + (err && err.message ? err.message : err));
+      });
   }
 
   /* ───────── 발주 문의 시트 (발주서 · 공급사 결제조건 나열 · 직접 거래 연결) ───────── */
