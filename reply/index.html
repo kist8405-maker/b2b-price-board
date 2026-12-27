@@ -161,8 +161,8 @@
       banner +
       '<form id="replyForm" autocomplete="off">' +
         '<div class="box">' +
-          '<h2>① 입금 · 결제 안내 &rarr; 구매자 자동 전달</h2>' +
-          '<div class="small muted">은행명·계좌번호를 저장하면 구매자에게 입금 안내 메일이 자동 발송됩니다.</div>' +
+          '<h2>① 공급사 정산 계좌 · 최종 금액 (쌀수록 내부 확인용)</h2>' +
+          '<div class="small muted">공급사 정산 계좌·최종 금액은 쌀수록 내부 정산 확인용이며, 구매자에게는 쌀수록 기본 입금 계좌만 안내됩니다.</div>' +
           '<label class="fld"><span>은행명</span><input name="bank_name" list="bankList" placeholder="예: 국민은행" value="' + esc(f.bank_name || '') + '"></label>' +
           '<label class="fld"><span>계좌번호</span><input name="account_number" inputmode="numeric" placeholder="숫자만 또는 - 포함" value="' + esc(f.account_number || '') + '"></label>' +
           '<label class="fld"><span>예금주</span><input name="account_holder" placeholder="예금주 명" value="' + esc(f.account_holder || '') + '"></label>' +
