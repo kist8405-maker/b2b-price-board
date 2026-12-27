@@ -4489,6 +4489,8 @@
     if(!os.length){ host.innerHTML = '<div class="empty">아직 접수된 발주가 없습니다.</div>'; return; }
     var qmap = {};
     (DB.adminQuotes || []).forEach(function(q){ qmap[q.id] = q; });
+    var bmap = {};
+    (DB.buyers || []).forEach(function(b){ if(b && b.buyer_id) bmap[b.buyer_id] = b; });
     host.innerHTML = os.map(function(o){
       var st = o.status || 'received';
       var nx = orderNextStatus(st);
@@ -4501,7 +4503,8 @@
       return '<div class="aord" data-oid="' + esc(o.id) + '">' +
         '<div class="aord-top"><span class="aord-cc ' + esc(st) + '">' + esc(ORDER_ST[st] || st) + '</span>' +
           '<span>' + esc(String(o.created_at || '').replace('T', ' ').slice(0, 16)) + '</span></div>' +
-        '<div class="aord-who">' + esc(o.buyer_company || '구매처') + ' · ' + esc(o.contact_name || '-') + ' · ' + esc(o.phone || '-') + '</div>' +
+        '<div class="aord-who">' + esc(o.buyer_company || '구매처') + ' · ' + esc(o.contact_name || '-') + ' · ' + esc(o.phone || '-') +
+          ' · ✉️ ' + esc((bmap[o.buyer_id] && bmap[o.buyer_id].email) || '이메일 없음') + '</div>' +
         '<div class="aord-meta">배송지: ' + esc(o.address || '-') + '<br>결제조건: ' + esc(PAYS[o.pay] ? PAYS[o.pay].label : (o.pay || '-')) +
           (o.memo ? '<br>요청: ' + esc(o.memo) : '') + '</div>' +
         '<ul class="aord-items">' + its + '</ul>' +
@@ -4509,6 +4512,7 @@
         '<div class="aord-meta"><b>총 결제 예정 ' + won(o.total_amount) + '</b></div>' +
         '<div class="aord-act">' +
           (nx ? '<button type="button" data-onext="1" data-oid="' + esc(o.id) + '" data-status="' + nx + '">' + (nx === 'confirmed' ? '✔ 확인' : '📦 출고완료') + '</button>' : '') +
+          (st === 'received' ? '<button type="button" data-bnotify="1" data-oid="' + esc(o.id) + '">✉️ 접수 확인 메일 보내기</button>' : '') +
           (st !== 'cancelled' && st !== 'shipped' ? '<button type="button" class="danger" data-onext="1" data-oid="' + esc(o.id) + '" data-status="cancelled">취소</button>' : '') +
         '</div>' +
       '</div>';
@@ -4568,9 +4572,46 @@
       toast('회신 링크를 만들지 못했어요: ' + (e2 && e2.message ? e2.message : e2));
     });
   }
+  /* 2026-12-27 "항상 이메일로 통보" — 주문 상태 변경·접수 확인 안내를 구매자 이메일로 자동 발송(order-notify /notify-buyer).
+     관리자·담당자 로그인 세션(JWT)으로 호출한다. 메일 발송이 실패해도 상태 변경 자체는 유지된다. */
+  function notifyBuyerForOrder(id){
+    if(!DB.client || !DB.user) return Promise.resolve(null);
+    return DB.client.auth.getSession().then(function(res){
+      var s = res && res.data ? res.data.session : null;
+      var tok = s && s.access_token ? s.access_token : '';
+      if(!tok) return null;
+      return fetch(SUPA_CFG.url + '/functions/v1/order-notify/notify-buyer', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': SUPA_CFG.anon},
+        body: JSON.stringify({order_id: id})
+      }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+    }).catch(function(){ return null; });
+  }
+  function buyerNotifyToastSuffix(nr){
+    if(!nr) return '';
+    if(nr.sent) return ' · 구매자(' + (nr.to || '이메일') + ')에게 이메일로 안내했습니다';
+    if(nr.skipped === 'no_buyer_email') return ' · 구매자 이메일이 없어 메일은 보내지 않았어요';
+    if(nr.skipped === 'same_content_already_sent' || nr.skipped === 'duplicate_claim') return ' · 구매자에게 이메일 안내 완료';
+    if(nr.skipped === 'test_order_blocked') return ' · 테스트 주문이라 실제 구매자 주소로는 보내지 않았어요';
+    if(nr.error) return ' · 구매자 이메일 안내 실패: ' + nr.error;
+    return '';
+  }
   function onAdminOrderClick(e){
     var rb = e.target && e.target.closest ? e.target.closest('button[data-rlink-oid]') : null;
     if(rb){ copySupplierReplyLink(rb); return; }
+    var nb = e.target && e.target.closest ? e.target.closest('button[data-bnotify]') : null;
+    if(nb){
+      var bid = nb.getAttribute('data-oid');
+      if(!bid) return;
+      nb.disabled = true;
+      notifyBuyerForOrder(bid).then(function(nr){
+        nb.disabled = false;
+        var msg = nr && nr.sent ? '✅ 구매자(' + (nr.to || '') + ')에게 접수 확인 메일을 보냈어요'
+          : ('접수 확인 메일: ' + (buyerNotifyToastSuffix(nr).replace(/^ · /, '') || '보내지 못했어요'));
+        toast(msg);
+      });
+      return;
+    }
     var t = e.target && e.target.closest ? e.target.closest('button[data-onext]') : null;
     if(!t) return;
     var id = t.getAttribute('data-oid');
@@ -4581,7 +4622,8 @@
       if(res.error) throw res.error;
       dbSignal();
       return refreshFromDb({force:true});
-    }).then(function(){ toast('발주 상태를 ' + (ORDER_ST[st] || st) + '(으)로 바꿨습니다'); })
+    }).then(function(){ return notifyBuyerForOrder(id); })
+      .then(function(nr){ toast('발주 상태를 ' + (ORDER_ST[st] || st) + '(으)로 바꿨습니다' + buyerNotifyToastSuffix(nr)); })
       .catch(function(e2){ t.disabled = false; toast('상태 변경 실패: ' + (e2 && e2.message ? e2.message : e2)); });
   }
 
