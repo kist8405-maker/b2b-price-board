@@ -391,6 +391,24 @@ def build_snapshot(products, quotes, reviews, cat, now_kst):
             continue
         items.append({'id': p['id'], 'cat': p.get('cat') or '', 'name': p.get('name') or '',
                       'unit': p.get('unit') or '개', 'specs': p.get('specs') or {}})
+    # 2026-12-28 1단계 중복 병합 별칭 — 구 품목 id(?item=구id) → 대표 품목 id (products.specs.merged_into)
+    # 스냅샷에는 공개 견적이 있는 품목만 담기므로, 구 id 도 깨지지 않게 별칭 맵을 함께 내보낸다.
+    item_idset = set(item_ids)
+    raw_alias = {}
+    for p in products:
+        sp = p.get('specs')
+        if isinstance(sp, dict):
+            mi = sp.get('merged_into')
+            if mi and str(mi) != str(p['id']):
+                raw_alias[str(p['id'])] = str(mi)
+    aliases = {}
+    for old in raw_alias:
+        cur, seen = old, set()
+        while cur in raw_alias and cur not in seen:
+            seen.add(cur)
+            cur = raw_alias[cur]
+        if cur != old and cur in item_idset:
+            aliases[old] = cur
     pub = [q for q in quotes if q.get('real') is True and q.get('active') is not False]
     pub_ids = set(item_ids)
     qlist = [snap_quote(q) for q in pub if q.get('item_id') in pub_ids]
@@ -403,6 +421,7 @@ def build_snapshot(products, quotes, reviews, cat, now_kst):
         'fmt': SNAP_FMT,
         'v': now_kst.strftime('%Y-%m-%dT%H:%M:%S+09:00'),
         'stats': {'items': len(items), 'quotes': len(qlist), 'suppliers': st['suppliers'], 'comparable': st['comparable']},
+        'aliases': aliases,
         'items': items,
         'quotes': qlist,
         'reviews': rev,
