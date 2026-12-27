@@ -4392,6 +4392,15 @@
     openAuth('login');
     authMsgSet('err', msg);
     try{ var lead = document.getElementById('authLead'); if(lead) lead.textContent = msg; }catch(e){}
+    /* Supabase SDK(async)가 아직 로드 전이면 창에 '오프라인 모드'가 그려진다 → SDK 로드되면 다시 그려서 로그인 폼(Google·이메일)을 보여 준다 */
+    try{
+      if(!window.supabase){
+        var repaintAuth = function(){ try{ paintAuthSheet(); authMsgSet('err', msg); var l2 = document.getElementById('authLead'); if(l2) l2.textContent = msg; }catch(e){} };
+        var sdkEl = document.getElementById('supa-sdk');
+        if(sdkEl) sdkEl.addEventListener('load', repaintAuth, {once:true});
+        window.addEventListener('supa:sdk', repaintAuth, {once:true});
+      }
+    }catch(e){}
     try{ history.replaceState(null, '', location.pathname); }catch(e){}
   }
 
