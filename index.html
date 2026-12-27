@@ -9507,6 +9507,594 @@
     return n >= 3;
   }
 
+  /* ═══════════════════════════════════════════════════════════════════
+     2026-12-28 3단계: 품목명 정규화 서명(sig) — 일괄등록 중복 자동연결
+     - 기존 normKey(name) (공백·기호만 제거) 는 CSV 머리글 칸 이름 맞추기에만 쓴다.
+     - 품목 매칭은 아래 서명이 모두 같고 원산지가 확인된 경우에만 기존 품목에 붙인다.
+       서명 = (핵심어, 중량·개수, 개당 개수, 등급, 포장단위, 상태, 원산지, 산지 지역, 괄호 규격 태그)
+     - 하나라도 다르거나, 원산지가 없음/‘확인 필요’/‘상세참조’/판독 불확실이면 자동 연결하지
+       않고 새 품목으로 둔다(수동 확인). 포장단위(팩↔박스), 등급(랜덤과↔특품),
+       상태(냉동↔냉장), 산지(남해↔제주·당진↔해남 등) 차이는 절대 자동 병합하지 않는다.
+     - 병합된 구 품목(specs.merged_into)은 색인에서 빼고, 조회는 resolveItemId 로 대표 품목만 본다.
+     ═══════════════════════════════════════════════════════════════════ */
+  function sigNfkc(s){
+    var t = String(s == null ? '' : s);
+    try{ if(t.normalize) t = t.normalize('NFKC'); }catch(e){}
+    return t.toLowerCase();
+  }
+  function sigEscRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function sigTokenRe(words){
+    var ws = [], seen = {};
+    (words || []).forEach(function(w){ w = String(w || '').toLowerCase(); if(w && !seen[w]){ seen[w] = 1; ws.push(w); } });
+    ws.sort(function(a, b){ return b.length - a.length; });
+    if(!ws.length) return null;
+    return new RegExp('(^|[^가-힣a-z])(' + ws.map(sigEscRe).join('|') + ')(?![가-힣a-z])', 'g');
+  }
+  function sigRemoveTokens(text, re){
+    if(!re) return text;
+    var out = String(text || '');
+    for(var i = 0; i < 3; i++){
+      var nx = out.replace(re, '$1 ');
+      if(nx === out) break;
+      out = nx;
+    }
+    return out;
+  }
+  function sigStripParen(s){
+    return String(s || '').replace(/\([^)]*\)|\[[^\]]*\]|\{[^}]*\}/g, ' ');
+  }
+  function sigParenOnly(s){
+    var out = [], re = /\(([^)]*)\)|\[([^\]]*)\]|\{([^}]*)\}/g, m;
+    while((m = re.exec(String(s || '')))){
+      var v = m[1] || m[2] || m[3] || '';
+      if(v) out.push(v);
+    }
+    return out.join(' ');
+  }
+  function sigMaskSpans(text, spans){
+    var out = String(text || '');
+    if(!spans || !spans.length) return out;
+    var sorted = spans.slice().sort(function(a, b){ return b[0] - a[0]; });
+    sorted.forEach(function(sp){
+      out = out.slice(0, sp[0]) + ' ' + out.slice(sp[1]);
+    });
+    return out;
+  }
+
+  /* ── 중량 파싱 (kg·g→g, L·ml→ml, 500g×2팩·500g 2팩·2kg×6 → 곱해서 합산) ── */
+  var SIG_W_RE = /(\d+(?:\.\d+)?)\s*(kg|㎏|그램|ml|㎖|리터|g|l)(?:\s*(?:급|내외|이상|이하|전후|정도|짜리|당|미만|초과))?(?![a-z가-힣])/gi;
+  var SIG_RANGE_RE = /(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\s*[~∼\-–]\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|l)(?![a-z가-힣])/gi;
+  function sigWeightVal(v, u){
+    u = String(u || '').toLowerCase();
+    if(u === 'kg' || u === '㎏') return [v * 1000, 'g'];
+    if(u === 'g' || u === '그램') return [v, 'g'];
+    if(u === 'ml' || u === '㎖') return [v, 'ml'];
+    return [v * 1000, 'ml'];
+  }
+  function sigWeightParse(text){
+    var t = String(text || '');
+    if(!t.trim()) return null;
+    var items = [], m, i;
+    SIG_RANGE_RE.lastIndex = 0;
+    while((m = SIG_RANGE_RE.exec(t))){
+      var a = sigWeightVal(parseFloat(m[1]), m[2]), b = sigWeightVal(parseFloat(m[3]), m[4]);
+      if(a[1] === b[1]){
+        items.push({grams:(a[0] + b[0]) / 2, dim:a[1], piece:true, key:'r:' + Math.round(a[0]) + '-' + Math.round(b[0]) + a[1],
+                    s:m.index, e:m.index + m[0].length});
+      }
+    }
+    SIG_W_RE.lastIndex = 0;
+    while((m = SIG_W_RE.exec(t))){
+      var s = m.index, e = s + m[0].length, inR = false;
+      for(i = 0; i < items.length; i++){ if(s >= items[i].s && e <= items[i].e) inR = true; }
+      if(inR) continue;
+      var wv = sigWeightVal(parseFloat(m[1]), m[2]);
+      var mult = 1, tailEnd = e, tail = t.slice(e, e + 20);
+      var mx = /^[\s·•,/]*[x×*]\s*(\d+)/.exec(tail);
+      if(mx){
+        if(parseInt(mx[1], 10) >= 2){
+          mult = parseInt(mx[1], 10);
+          tailEnd = e + mx[0].length;
+          var mu = /^(팩|봉|포|박스|캔|병|통|세트|개|입|구|미|마리)(?![가-힣])/.exec(t.slice(tailEnd, tailEnd + 8));
+          if(mu) tailEnd += mu[0].length;
+        }
+      } else {
+        var mp = /^[\s·•,/]*(\d+)\s*(팩|봉|포|박스|캔|병|통|세트)(?![가-힣])/.exec(tail);
+        if(mp && parseInt(mp[1], 10) >= 2){
+          mult = parseInt(mp[1], 10);
+          tailEnd = e + mp[0].length;
+        }
+      }
+      var g = wv[0] * mult;
+      items.push({grams:g, dim:wv[1], piece:/이상|이하|미만|내외|전후|정도|짜리/.test(m[0]) || mult > 1,
+                  key:Math.round(g) + wv[1], s:s, e:tailEnd});
+    }
+    var out = {key:'', ambig:false, spans:[], all:[]};
+    if(!items.length) return null;
+    var uniq = {}, arr = [], dupTok = false;
+    items.forEach(function(x){
+      out.spans.push([x.s, x.e]);
+      if(!uniq[x.key]){ uniq[x.key] = {k:x.key, grams:x.grams, dim:x.dim, piece:x.piece, n:0}; arr.push(uniq[x.key]); }
+      uniq[x.key].n++;
+      if(uniq[x.key].n > 1) dupTok = true;      /* 한 이름 안에 같은 중량이 두 번(예: 500g + 500g) → 합계 불명 */
+    });
+    if(dupTok) out.ambig = true;
+    arr.forEach(function(x){ out.all.push(x.k); });
+    if(out.ambig) return out;
+    if(arr.length === 1){ out.key = arr[0].k; return out; }
+    var big = arr[0];
+    arr.forEach(function(x){ if(x.grams > big.grams) big = x; });
+    var smalls = arr.filter(function(x){ return x !== big; });
+    var allPiece = smalls.every(function(x){ return x.piece && x.dim === big.dim; });
+    if(allPiece){ out.key = big.k; return out; }
+    out.ambig = true;
+    return out;
+  }
+
+  /* ── 개수(구·미·과·마리·입·개·팩·병·봉·송이·매 등) ── */
+  var SIG_CNT_RANGE_RE = /(\d+)\s*[~∼\-–]\s*(\d+)\s*(구|마리|미|입|과|포기|단|쪽|뿌리|판|알|접|개|봉|병|송이|매|박스|세트|팩)(?![가-힣])/g;
+  var SIG_CNT_RE = /(\d+)\s*(구|마리|미|입|과|포기|단|쪽|뿌리|판|알|접|개|팩|병|봉|송이|매|포|통|박스|세트|캔|망|모|손|줄기|줄)(?![가-힣])/g;
+  function sigCountParse(text){
+    var t = String(text || ''), m, i;
+    var out = {key:'', list:[]};
+    var used = [];
+    SIG_CNT_RANGE_RE.lastIndex = 0;
+    while((m = SIG_CNT_RANGE_RE.exec(t))){
+      out.list.push(m[1] + '-' + m[2] + m[3]);
+      used.push([m.index, m.index + m[0].length]);
+    }
+    SIG_CNT_RE.lastIndex = 0;
+    while((m = SIG_CNT_RE.exec(t))){
+      var s = m.index, e = s + m[0].length, skip = false;
+      for(i = 0; i < used.length; i++){ if(s >= used[i][0] && e <= used[i][1]) skip = true; }
+      if(skip) continue;
+      var val = parseInt(m[1], 10), unit = m[2];
+      var mm = /^\s*[x×*]\s*(\d+)/.exec(t.slice(e, e + 10));
+      if(mm && parseInt(mm[1], 10) >= 2){
+        val = val * parseInt(mm[1], 10);
+        SIG_CNT_RE.lastIndex = e + mm[0].length;
+      }
+      out.list.push(String(val) + unit);
+    }
+    if(!out.list.length){
+      if(/한\s*판/.test(t)) out.list.push('1판');
+      else if(/반\s*판/.test(t)) out.list.push('0.5판');
+    }
+    if(!out.list.length) return out;
+    var uniq = [], seen = {};
+    out.list.forEach(function(k){ if(!seen[k]){ seen[k] = 1; uniq.push(k); } });
+    uniq.sort();
+    out.key = uniq.join('+');
+    return out;
+  }
+
+  /* ── 등급·품질 표기 ── */
+  var SIG_GRADE_MAP = {
+    '왕특대':'왕특','왕특':'왕특','대왕':'왕특','특대과':'특대','특대':'특대','중대과':'중대','중대':'중대',
+    '중소과':'중소','중소':'중소','소과':'소','소':'소','중과':'중','중':'중','대과':'대','대':'대','특과':'특','특':'특','왕':'왕',
+    '특상':'특상','중상':'중상','특품':'특품','상품':'상품','정품':'정품','못난이':'못난이','로얄과':'로얄과','로얄':'로얄',
+    '특급':'특급','최상품':'최상품','최상':'최상','특a':'특a','투쁠':'투쁠','투뿔':'투뿔','1++':'1++','1+':'1+',
+    '1등급':'1등급','2등급':'2등급','1등':'1등','2등':'2등','a급':'a급','b급':'b급','s급':'s급','상급':'상급',
+    '중품':'중품','하품':'하품','등외':'등외','등급':'등급','상':'상','보통':'보통',
+    '가정용':'가정용','선물용':'선물용','업소용':'업소용','식당용':'식당용','명품':'명품','프리미엄':'프리미엄',
+    '실속형':'실속형','실속':'실속','가성비':'가성비','알뜰':'알뜰','한입용':'한입','한입':'한입',
+    '쥬스용':'주스용','주스용':'주스용','건강용':'건강용','저장용':'저장용','구이용':'구이용','국거리':'국거리',
+    '찌개용':'찌개용','무침용':'무침용','랜덤과':'랜덤과','랜덤출고':'랜덤과','랜덤':'랜덤과'
+  };
+  var SIG_GRADE_RE = sigTokenRe(Object.keys(SIG_GRADE_MAP));
+  function sigGradeParse(text){
+    var out = [], seen = {}, t = String(text || ''), m;
+    if(!SIG_GRADE_RE) return {list:[], text:t};
+    SIG_GRADE_RE.lastIndex = 0;
+    while((m = SIG_GRADE_RE.exec(t))){
+      var c = SIG_GRADE_MAP[String(m[2]).toLowerCase()];
+      if(c && !seen[c]){ seen[c] = 1; out.push(c); }
+    }
+    out.sort();
+    return {list:out, text:t};
+  }
+
+  /* ── 보관·가공 상태 ── */
+  var SIG_STATE_WORDS = ['냉동','냉장','생물','활어','급냉','반건조','건조','자숙','절임','초벌','삶은','구운','가열','데친','무말랭이','해동',
+    '비세척','세척','손질','탈피','필렛','순살','벗김','포뜨기','머리제거','내장제거','진공','찐','깐','흙','활','생'];
+  var SIG_STATE_RE = sigTokenRe(SIG_STATE_WORDS);
+  var SIG_STATE_PREFIX_RE = /(^|[^가-힣])(비세척|세척|깐|흙|냉동|냉장|급냉|생물|반건조|자숙|무말랭이|해동|필렛|순살|손질|활어)(?=[가-힣])/g;
+  var SIG_STATE_SUFFIX_RE = /([가-힣])(필렛|순살|손질|벗김|포뜨기|머리제거|내장제거)(?=$|[^가-힣])/g;
+  function sigStateParse(text){
+    var t = String(text || ''), out = [], seen = {}, m;
+    SIG_STATE_PREFIX_RE.lastIndex = 0;
+    while((m = SIG_STATE_PREFIX_RE.exec(t))){
+      var w = m[2] === '활어' ? '활' : m[2];
+      if(!seen[w]){ seen[w] = 1; out.push(w); }
+    }
+    SIG_STATE_SUFFIX_RE.lastIndex = 0;
+    while((m = SIG_STATE_SUFFIX_RE.exec(t))){
+      var w2 = m[2];
+      if(!seen[w2]){ seen[w2] = 1; out.push(w2); }
+    }
+    if(SIG_STATE_RE){
+      SIG_STATE_RE.lastIndex = 0;
+      while((m = SIG_STATE_RE.exec(t))){
+        var w3 = m[2] === '활어' ? '활' : m[2];
+        if(!seen[w3]){ seen[w3] = 1; out.push(w3); }
+      }
+    }
+    out.sort();
+    return out;
+  }
+
+  /* ── 원산지·산지 지역 ── */
+  var SIG_KR_WORDS = ['국내산','국산','올국산','국내'];
+  var SIG_IMPORT_GENERIC = ['수입산','수입','외국산'];
+  var SIG_COUNTRIES = [
+    ['인도네시아','인도네시아산'],['말레이시아','말레이시아산'],['아랍에미리트','아랍에미리트산'],['뉴질랜드','뉴질랜드산'],
+    ['아르헨티나','아르헨티나산'],['우루과이','우루과이산'],['우크라이나','우크라이나산'],['오스트레일리아','오스트레일리아산'],
+    ['필리핀','필리핀산'],['베트남','베트남산'],['노르웨이','노르웨이산'],['덴마크','덴마크산'],['네덜란드','네덜란드산'],
+    ['이탈리아','이탈리아산'],['포르투갈','포르투갈산'],['스페인','스페인산'],['브라질','브라질산'],['캐나다','캐나다산'],
+    ['프랑스','프랑스산'],['터키','터키산'],['튀르키예','튀르키예산'],['모로코','모로코산'],['에콰도르','에콰도르산'],
+    ['캄보디아','캄보디아산'],['스리랑카','스리랑카산'],['방글라데시','방글라데시산'],['파키스탄','파키스탄산'],['헝가리','헝가리산'],
+    ['오스트리아','오스트리아산'],['벨기에','벨기에산'],['핀란드','핀란드산'],['스웨덴','스웨덴산'],['루마니아','루마니아산'],
+    ['멕시코','멕시코산'],['미얀마','미얀마산'],['남아공','남아공산'],['이스라엘','이스라엘산'],['칠레','칠레산'],['태국','태국산'],
+    ['호주','호주산'],['중국','중국산'],['미국','미국산'],['페루','페루산'],['일본','일본산'],['대만','대만산'],['인도','인도산'],
+    ['영국','영국산'],['독일','독일산'],['사우디','사우디산'],['이란','이란산'],['러시아','러시아산'],['그리스','그리스산'],
+    ['아일랜드','아일랜드산'],['폴란드','폴란드산'],['원양','원양산']
+  ];
+  var SIG_COUNTRY_ALIAS = {};
+  (function(){
+    SIG_COUNTRIES.forEach(function(c){
+      SIG_COUNTRY_ALIAS[c[0]] = c[0];
+      SIG_COUNTRY_ALIAS[c[1]] = c[0];
+    });
+  })();
+  var SIG_COUNTRY_RE = sigTokenRe(Object.keys(SIG_COUNTRY_ALIAS));
+  var SIG_KR_RE = sigTokenRe(SIG_KR_WORDS);
+  var SIG_IMP_RE = sigTokenRe(SIG_IMPORT_GENERIC);
+  var SIG_REGION_WORDS = ['제주','서귀포','구좌','성산','표선','대정','한림','애월','조천','김녕','세화','하도','종달','우도','추자도','마라도','가파도',
+    '강원','해남','여주','완도','통영','여수','남해','매천','안동','청도','나주','당진','군산','포항','고창','풍천','상주','서산','영동','횡성','창녕',
+    '경남','경북','전남','전북','충북','충남','경기','영암','무안','부안','벌교','강진','고흥','보성','순천','담양','장성','화순','곡성','구례','함평','신안','압해도',
+    '대저','논산','밀양','예천','청송','영양','봉화','울진','영덕','경주','김천','의성','군위','구미','칠곡','성주','고령','달성','경산','양산','김해','진주','사천','산청','함양','거창','합천','의령','함안','거제','창원','하동',
+    '평창','강릉','속초','양양','인천','홍천','철원','화천','양구','춘천','원주','영월','태백','삼척','울릉','독도','흑산도','연평도','구룡포','진도','영광','강경','남원','김제','정읍','익산','부여','천안','아산','홍성','예산','태안','청양','금산','옥천','괴산','음성','진천','증평','보은','단양','제천','충주','부산','울산','광주','서울','동해'];
+  var SIG_REGION_ALT = SIG_REGION_WORDS.slice().sort(function(a, b){ return b.length - a.length; }).map(sigEscRe).join('|');
+  var SIG_REGION_RE = new RegExp('(^|[^가-힣])(' + SIG_REGION_ALT + ')(?:특별자치도|도|시|군)?(?:산)?', 'g');
+  function sigOriginParse(text){
+    var t = String(text || ''), m, i;
+    var countries = [], cseen = {};
+    if(SIG_COUNTRY_RE){
+      SIG_COUNTRY_RE.lastIndex = 0;
+      while((m = SIG_COUNTRY_RE.exec(t))){
+        var c = SIG_COUNTRY_ALIAS[String(m[2]).toLowerCase()];
+        if(c && !cseen[c]){ cseen[c] = 1; countries.push(c); }
+      }
+    }
+    var kr = false;
+    if(SIG_KR_RE){ SIG_KR_RE.lastIndex = 0; kr = SIG_KR_RE.test(t); SIG_KR_RE.lastIndex = 0; }
+    var imp = false;
+    if(SIG_IMP_RE){ SIG_IMP_RE.lastIndex = 0; imp = SIG_IMP_RE.test(t); SIG_IMP_RE.lastIndex = 0; }
+    var regions = [], rseen = {}, work = t;
+    for(i = 0; i < 3; i++){
+      SIG_REGION_RE.lastIndex = 0;
+      var hit = false, pieces = [], last = 0;
+      while((m = SIG_REGION_RE.exec(work))){
+        hit = true;
+        if(!rseen[m[2]]){ rseen[m[2]] = 1; regions.push(m[2]); }
+        pieces.push(work.slice(last, m.index) + m[1] + ' ');
+        last = m.index + m[0].length;
+      }
+      if(!hit) break;
+      pieces.push(work.slice(last));
+      work = pieces.join('');
+    }
+    if(regions.length) kr = true;
+    if(countries.length > 1) countries = countries.filter(function(c){ return c !== '원양'; });
+    var origin = '';
+    if(countries.length === 1 && !kr) origin = countries[0];
+    else if(countries.length === 1 && kr && countries[0] !== '원양') origin = '';
+    else if(!countries.length && kr) origin = '국내';
+    else if(!countries.length && imp) origin = '수입';
+    else if(countries.length === 1) origin = countries[0];
+    regions.sort();
+    return {origin:origin, region:regions.join(','), regions:regions, work:work};
+  }
+
+  /* ── 포장단위 ── */
+  var SIG_PACK_MAP = {
+    '박스':'박스','팩':'팩','봉':'봉','세트':'세트','선물세트':'세트','통':'통','병':'병','캔':'캔','망':'망','말통':'말통'
+  };
+  var SIG_PACK_RE = sigTokenRe(Object.keys(SIG_PACK_MAP));
+  function sigPackParse(text){
+    var t = String(text || '').replace(/박스\s*무게\s*포함|박스\s*포함|박포|무게\s*포함/g, ' ');
+    var out = [], seen = {}, m;
+    if(!SIG_PACK_RE) return out;
+    SIG_PACK_RE.lastIndex = 0;
+    while((m = SIG_PACK_RE.exec(t))){
+      var c = SIG_PACK_MAP[String(m[2]).toLowerCase()];
+      if(c && !seen[c]){ seen[c] = 1; out.push(c); }
+    }
+    out.sort();
+    return out;
+  }
+
+  /* ── 핵심어에서 지우는 수식어·단위 ── */
+  var SIG_NOISE_WORDS = [
+    '산지직송','무료배송','새벽배송','당일배송','최저가','초특가','특가','핫딜','세일','인기','베스트','추천','고급','듬뿍','푸짐',
+    '맛있는','맛집','유명','정통','전통','옛날','수제','국민','대용량','소용량','선물','답례품','명절','추석','설날','올설','행사',
+    '특별','한정','신상','당도보장','당도','보장','무게','포함','포장','낱개','개당','kg당','인증',
+    '난각번호','난각','년산','선택','골라담기','모듬','모둠','혼합','혼합과','출고','도착',
+    '사이즈','크기','이상','이하','내외','기준','최소','최대','정도','개입','입수','단품','벌크','업소','가정','가정식','집밥','단골','재구매',
+    '리뉴얼','전라도식','남도식','시골식','옛날식','왕실식','고당도','특선','제철','싱싱','신선','신선한','최고','으뜸','특등품','선별','엄선',
+    '당일출고','당일','익일','무료','배송','쿨배송','신선배송','산지','직송','직거래','공판장','경매','박스무게포함','박스포함','박포','무게포함','연안'
+  ];
+  var SIG_NOISE_RE = sigTokenRe(SIG_NOISE_WORDS);
+  var SIG_COUNTER_WORDS = ['팩','개','과','미','마리','구','봉','병','포','입','쪽','알','줄','판','뿌리','조각','컵','통','인분','회분',
+    '단','모','손','키로','접','스틱','줄기','봉지','봉투','박스','세트','선물세트','망','말통','캔','번과','송이','매'];
+  var SIG_COUNTER_RE = sigTokenRe(SIG_COUNTER_WORDS);
+
+  /* 수량·규격 숫자 표기 (코어에서 지우고 필요한 것은 태그로 남긴다) */
+  var SIG_SPEC_NUM_RE = /\d+(?:\.\d+)?\s*(?:mm|cm|%|kcal|cal|번과|개월|시간|분|초)(?![가-힣a-z])/gi;
+  var SIG_NUM_UNIT_RE = /\d+(?:\.\d+)?\s*(?:구|마리|미|입|과|포기|단|쪽|뿌리|판|알|접|개|팩|봉|병|포|통|박스|세트|캔|망|말통|조각|컵|인분|회분|모|손|줄|줄기|봉지|봉투|송이|매)(?![가-힣])/g;
+  var SIG_MULT_RE = /[x×*]\s*\d+\s*(?:팩|봉|포|박스|캔|병|통|세트|개|입|구|미|마리)?/g;
+  var SIG_CNT_RANGE_TXT_RE = /\d+\s*[~∼\-\u2013]\s*\d+\s*(?:구|마리|미|입|과|포기|단|쪽|뿌리|판|알|접|개|봉|병|송이|매|박스|세트|팩)(?![가-힣])/g;
+
+  /* ── 괄호·대괄호 안의 규격·맛·품종 태그 + 개당 중량·길이(mm/cm)·인치·년근·호수 ── */
+  function sigTagParse(parenText, fullText, qtyKey){
+    var out = [], seen = {}, m;
+    function add(k){ if(k && !seen[k]){ seen[k] = 1; out.push(k); } }
+    var full = sigNfkc(fullText), t = sigNfkc(parenText);
+    var wf = sigWeightParse(full);
+    if(wf && wf.all){
+      wf.all.forEach(function(k){
+        if(k === qtyKey) return;
+        add('w' + k.replace(/^r:/, ''));
+      });
+    }
+    [t, full].forEach(function(src){
+      var re = /(\d+(?:\.\d+)?)\s*(mm|cm)(?![가-힣a-z])/gi;
+      while((m = re.exec(src))){
+        var mm = m[2].toLowerCase() === 'cm' ? Math.round(parseFloat(m[1]) * 10) : Math.round(parseFloat(m[1]));
+        if(mm > 0) add(mm + 'mm');
+      }
+      re = /(\d+(?:\.\d+)?)\s*(?:인치|inch)/gi;
+      while((m = re.exec(src))) add(parseFloat(m[1]) + '인치');
+      re = /(\d+(?:\s*[-~∼]\s*\d+)?)\s*년근/g;
+      while((m = re.exec(src))) add(m[1].replace(/\s+/g, '') + '년근');
+      re = /(\d+)\s*호(?![가-힣])/g;
+      while((m = re.exec(src))) add(m[1] + '호');
+      re = /(\d+)\s*[x×*]\s*(\d+)(?![0-9.])/g;      /* 3x4·3x5 트레이 규격 */
+      while((m = re.exec(src))) add(m[1] + 'x' + m[2]);
+    });
+    t = t.replace(/박스\s*무게\s*포함|박스\s*포함|박포|무게\s*포함/g, ' ');
+    t = t.replace(/\d+(?:\.\d+)?\s*(?:mm|cm|인치|inch)(?![가-힣a-z])/gi, ' ');
+    t = t.replace(/\d+(?:\s*[-~∼]\s*\d+)?\s*년근/g, ' ');
+    t = t.replace(/\d+\s*호(?![가-힣])/g, ' ');
+    t = t.replace(/\d+\s*[x×*]\s*\d+(?![0-9.])/g, ' ');
+    t = t.replace(SIG_RANGE_RE, ' ');
+    t = t.replace(SIG_W_RE, ' ');
+    t = t.replace(SIG_CNT_RANGE_TXT_RE, ' ');
+    t = t.replace(SIG_NUM_UNIT_RE, ' ');
+    t = sigRemoveTokens(t, SIG_NOISE_RE);
+    t = sigRemoveTokens(t, SIG_GRADE_RE);
+    t = sigRemoveTokens(t, SIG_KR_RE);
+    t = sigRemoveTokens(t, SIG_COUNTRY_RE);
+    t = sigRemoveTokens(t, SIG_IMP_RE);
+    t = sigRemoveTokens(t, SIG_REGION_RE);
+    t = sigRemoveTokens(t, SIG_PACK_RE);
+    t = sigRemoveTokens(t, SIG_STATE_RE);
+    t = t.replace(SIG_STATE_PREFIX_RE, '$1 ');
+    t = t.replace(SIG_STATE_SUFFIX_RE, '$1 ');
+    t = sigRemoveTokens(t, SIG_COUNTER_RE);
+    t = t.replace(/햇/g, ' ');
+    t = t.replace(/[·•,/&~\-–—_|:;"'’‘“”…→※*×()<>〈〉!?·]+/g, ' ');
+    t = t.replace(/\s+/g, ' ').trim().toLowerCase();
+    if(t){
+      t.split(' ').forEach(function(tok){ if(tok) add(tok); });
+    }
+    out.sort();
+    return out;
+  }
+
+  function sigSynonyms(s){
+    var t = String(s || '');
+    t = t.replace(/타이백/g, '타이벡');
+    t = t.replace(/고추가루/g, '고춧가루');
+    t = t.replace(/쇠고기/g, '소고기');
+    t = t.replace(/돈육/g, '돼지고기');
+    t = t.replace(/우육/g, '소고기');
+    t = t.replace(/계란/g, '달걀');
+    t = t.replace(/삼겹살/g, '삼겹');
+    t = t.replace(/쥬스/g, '주스');
+    t = t.replace(/(^|[^감금])귤/g, '$1감귤');
+    return t;
+  }
+
+  function prodSig(x){
+    x = x || {};
+    var name = sigNfkc(x.name), size = sigNfkc(x.size), origText = sigNfkc(x.origin), tempText = sigNfkc(x.temp);
+    var nName = sigStripParen(name), nSize = sigStripParen(size);
+    var pName = sigParenOnly(name), pSize = sigParenOnly(size);
+
+    /* 1) 중량 (괄호 밖 이름 → 괄호 밖 규격 → 괄호 안 이름 → 괄호 안 규격) */
+    var wn = sigWeightParse(nName), ws = sigWeightParse(nSize);
+    var wKey = '', ambig = false;
+    if(wn){ if(wn.key) wKey = wn.key; else if(wn.ambig) ambig = true; }
+    if(!wKey && !ambig && ws){ if(ws.key) wKey = ws.key; else if(ws.ambig) ambig = true; }
+    if(!wKey && !ambig){
+      var wpn = sigWeightParse(name), wps = sigWeightParse(size);
+      if(wpn){ if(wpn.key) wKey = wpn.key; else if(wpn.ambig) ambig = true; }
+      if(!wKey && !ambig && wps){ if(wps.key) wKey = wps.key; else if(wps.ambig) ambig = true; }
+    }
+
+    /* 2) 개수 — 곱으로 접힌 부분과 괄호 안까지 함께 본다 */
+    var cntText = sigMaskSpans(nName, wn && wn.spans) + ' ' + sigMaskSpans(nSize, ws && ws.spans) + ' ' + pName + ' ' + pSize;
+    var cntAll = sigCountParse(cntText);
+    var qty = '', piece = '';
+    if(wKey){ qty = wKey; piece = cntAll.key || ''; }
+    else if(cntAll.key){ qty = cntAll.key; piece = ''; }
+    if(ambig){ qty = ''; }
+
+    /* 3) 등급 */
+    var gr = sigGradeParse(name + ' ' + size);
+
+    /* 4) 보관·가공 상태 (이름·규격 + 보관온도 칸) */
+    var stList = sigStateParse(name + ' ' + size);
+    var stSeen = {};
+    stList.forEach(function(w){ stSeen[w] = 1; });
+    if(/냉동/.test(tempText)) stSeen['냉동'] = 1;
+    if(/냉장/.test(tempText)) stSeen['냉장'] = 1;
+    if(/활어/.test(tempText)) stSeen['활'] = 1;
+    var stateList = Object.keys(stSeen).sort();
+
+    /* 5) 원산지·지역 (이름·규격 + 원산지 칸) */
+    var or = sigOriginParse(name + ' ' + size + ' ' + origText);
+
+    /* 6) 포장단위 (곱으로 접힌 부분 지운 이름·규격 → 없으면 괄호 안) */
+    var packText = sigMaskSpans(nName, wn && wn.spans) + ' | ' + sigMaskSpans(nSize, ws && ws.spans);
+    var packList = sigPackParse(packText);
+    if(!packList.length){
+      var wp2 = sigWeightParse(name), ws2 = sigWeightParse(size);
+      var packText2 = sigMaskSpans(name, wp2 && wp2.spans) + ' | ' + sigMaskSpans(size, ws2 && ws2.spans);
+      packList = sigPackParse(packText2);
+    }
+
+    /* 7) 태그 (괄호 안 규격·맛·품종, 개당 중량, mm/cm·인치·년근·호수) */
+    var tagList = sigTagParse(pName + ' ' + pSize, name + ' ' + size, wKey);
+
+    /* 8) 핵심어 (괄호 밖 품목명) */
+    var core = sigMaskSpans(nName, wn && wn.spans);
+    core = core.replace(/박스\s*무게\s*포함|박스\s*포함|박포|무게\s*포함/g, ' ');
+    core = core.replace(/한\s*판/g, ' ').replace(/반\s*판/g, ' ');
+    core = core.replace(SIG_RANGE_RE, ' ');
+    core = core.replace(SIG_W_RE, ' ');
+    core = core.replace(/\d+\s*[x×*]\s*\d+(?![0-9.])/g, ' ');
+    core = core.replace(SIG_MULT_RE, ' ');
+    core = core.replace(SIG_CNT_RANGE_TXT_RE, ' ');
+    core = core.replace(SIG_SPEC_NUM_RE, ' ');
+    core = core.replace(/\d+(?:\.\d+)?\s*(?:인치|inch)/gi, ' ');
+    core = core.replace(/\d+(?:\s*[-~∼]\s*\d+)?\s*년근/g, ' ');
+    core = core.replace(/\d+\s*호(?![가-힣])/g, ' ');
+    core = core.replace(SIG_NUM_UNIT_RE, ' ');
+    core = sigRemoveTokens(core, SIG_NOISE_RE);
+    core = sigRemoveTokens(core, SIG_GRADE_RE);
+    core = sigRemoveTokens(core, SIG_KR_RE);
+    core = sigRemoveTokens(core, SIG_COUNTRY_RE);
+    core = sigRemoveTokens(core, SIG_IMP_RE);
+    core = sigRemoveTokens(core, SIG_REGION_RE);
+    core = sigRemoveTokens(core, SIG_PACK_RE);
+    core = sigRemoveTokens(core, SIG_STATE_RE);
+    core = core.replace(SIG_STATE_PREFIX_RE, '$1 ');
+    core = core.replace(SIG_STATE_SUFFIX_RE, '$1 ');
+    core = sigRemoveTokens(core, SIG_COUNTER_RE);
+    core = core.replace(/햇/g, ' ');
+    core = core.replace(/[·•,/&+~\-–—_|:;"'’‘“”…→※*×()<>〈〉!?·]+/g, ' ');
+    core = core.replace(/\s+/g, '');
+    core = sigSynonyms(core);
+
+    var sig = {
+      core: core,
+      qty: qty,
+      piece: piece,
+      grade: gr.list.join(','),
+      pack: packList.join(','),
+      state: stateList.join(','),
+      origin: or.origin,
+      region: or.region,
+      tags: tagList.join(','),
+      ambig: !!ambig,
+      ok: !!core && !ambig,
+      key: ''
+    };
+    sig.key = [sig.core, sig.qty, sig.piece, sig.grade, sig.pack, sig.state, sig.origin, sig.region, sig.tags].join('\u0001');
+    return sig;
+  }
+
+  function sigReasons(a, b){
+    var r = [];
+    if(!a || !b) return ['판독 불가'];
+    if(!a.ok || !b.ok) r.push('규격 판독 불확실');
+    if(!a.core || !b.core){ if(a.core !== b.core) r.push('품목명 판독 불가'); }
+    else if(a.core !== b.core) r.push('품목명 다름');
+    if(a.qty !== b.qty) r.push('중량·규격 다름');
+    if(a.piece !== b.piece) r.push('개수·크기 다름');
+    if(a.grade !== b.grade) r.push('등급 다름');
+    if(a.pack !== b.pack) r.push('포장단위 다름');
+    if(a.tags !== b.tags) r.push('규격·품종 표기 다름');
+    if(a.state !== b.state) r.push('보관·가공 상태 다름');
+    if(!a.origin || !b.origin) r.push('원산지 미확인');
+    else if(a.origin !== b.origin) r.push('원산지 다름');
+    else if(a.region !== b.region) r.push('산지(지역) 다름');
+    return r;
+  }
+  function sigMatch(a, b){
+    if(!a || !b || !a.ok || !b.ok) return false;
+    if(!a.origin || !b.origin) return false;
+    return sigReasons(a, b).length === 0;
+  }
+
+  /* 품목별 서명 캐시 — 미리보기를 다시 눌러도 같은 품목은 다시 계산하지 않는다 */
+  function sigOfItem(it){
+    var sp = (it && it.specs) || {};
+    var src = (it && it.name || '') + '\u0002' + (sp.size || '') + '\u0002' + (sp.origin || '') + '\u0002' + (sp.temp || '');
+    if(it && it._sig && it._sigSrc === src) return it._sig;
+    var s = prodSig({name:it && it.name, size:sp.size, origin:sp.origin, temp:sp.temp, cat:it && it.cat, unit:it && it.unit});
+    if(it){ it._sig = s; it._sigSrc = src; }
+    return s;
+  }
+  /* 기존 품목(대표 품목만) 서명 색인 — exact(전체 서명 일치) + near(핵심어·중량 같음, 보류 사유 안내용) */
+  function buildSigIndex(items){
+    var idx = {exact:Object.create(null), near:Object.create(null)};
+    (items || []).forEach(function(it){
+      if(!it || !it.id) return;
+      var cid;
+      try{ cid = resolveItemId(it.id); }catch(e){ cid = it.id; }
+      if(cid !== it.id) return;                         /* 병합된 구 품목(merged_into)은 대표만 색인 */
+      var sig = sigOfItem(it);
+      var qn = 0;
+      try{ qn = (quotesFor(cid) || []).length; }catch(e){}
+      var ex = idx.exact[sig.key];
+      if(!ex || qn > ex.qn) idx.exact[sig.key] = {itemId:cid, itemNew:false, qn:qn, sig:sig, name:it.name};
+      var nk = sig.core + '\u0001' + sig.qty;
+      if(sig.core && sig.qty){
+        if(idx.near[nk]) idx.near[nk].push({itemId:cid, sig:sig, name:it.name, qn:qn});
+        else idx.near[nk] = [{itemId:cid, sig:sig, name:it.name, qn:qn}];
+      }
+    });
+    return idx;
+  }
+  function sigIndexAdd(idx, it, sig){
+    if(!idx || !it) return;
+    sig = sig || prodSig({name:it.name, size:(it.specs || {}).size, origin:(it.specs || {}).origin, temp:(it.specs || {}).temp});
+    idx.exact[sig.key] = {itemId:it.id, itemNew:true, qn:0, sig:sig, name:it.name};
+    if(sig.core && sig.qty){
+      var nk = sig.core + '\u0001' + sig.qty;
+      var row = {itemId:it.id, sig:sig, name:it.name, qn:0};
+      if(idx.near[nk]) idx.near[nk].push(row); else idx.near[nk] = [row];
+    }
+  }
+  function sigLookup(idx, sig){
+    if(!idx || !sig) return {hit:null, blocked:null};
+    if(sig.ok){
+      var ex = idx.exact[sig.key];
+      if(ex && (ex.itemNew || sig.origin)) return {hit:ex, blocked:null};
+    }
+    /* 자동 연결 보류 → 같은 핵심어·중량의 기존 품목 중 사유가 가장 적은 후보를 미리보기 메모로 보여 준다 */
+    var best = null;
+    if(sig.core && sig.qty){
+      var list = idx.near[sig.core + '\u0001' + sig.qty] || [];
+      list.forEach(function(c){
+        var rs = sigReasons(sig, c.sig);
+        if(!rs.length) rs = ['원산지 미확인'];
+        if(!best || rs.length < best.reasons.length || (rs.length === best.reasons.length && c.qn > best.qn)){
+          best = {name:c.name, reasons:rs, qn:c.qn};
+        }
+      });
+    }
+    return {hit:null, blocked:best};
+  }
+  function canonCatByName(name, cat){
+    /* 토마토(과채류)는 공급사마다 과일/채소가 갈려 저장 시 통일 — 채소로 저장 */
+    if(/토마토/.test(String(name || ''))) return '채소';
+    return cat;
+  }
+
   function parseWon(s){
     var t = String(s == null ? '' : s).replace(/[,\s원₩]/g, '');
     if(!t) return 0;
@@ -9650,7 +10238,7 @@
     return m ? parseInt(m[0], 10) : NaN;
   }
 
-  function planOneRow(cells, head, lineNo, nameMap, newItems, seq){
+  function planOneRow(cells, head, lineNo, sigIdx, newItems, seq){
     var p = {line:lineNo, ok:true, reasons:[], notes:[], name:'', supplier:'공급사 BK', brand:'',
              itemId:'', itemNew:false, unit:0, moq:1, tiers:[], cUnit:0, detail:'확인 필요',
              boxQty:0, palletBoxes:0, consignMaxPerBox:0, quote:null};
@@ -9711,15 +10299,22 @@
     p.detail = parseDetail(cellOf(cells, head, 'detail'));
 
     if(name){
-      var nk = normKey(name);
-      var hit = nameMap[nk];
-      if(hit){ p.itemId = hit.itemId; p.itemNew = !!hit.itemNew; }
+      /* 2026-12-28 3단계: 표기만 다른 같은 품목은 서명(sig) 일치로 기존 품목에 연결.
+         서명이 어긋나거나 원산지가 미확인이면 자동 연결하지 않고 새 품목으로 둔다(수동 확인). */
+      var rowSig = prodSig({name:name, size:size, origin:origin, temp:temp.temp, cat:cat.cat});
+      var lk = sigLookup(sigIdx, rowSig);
+      if(lk.hit){
+        p.itemId = lk.hit.itemId; p.itemNew = !!lk.hit.itemNew;
+        if(!lk.hit.itemNew) p.notes.push('기존 품목에 견적 추가 → "' + lk.hit.name + '"');
+        else p.notes.push('이번 업로드의 같은 품목과 묶음 → "' + lk.hit.name + '"');
+      }
       else{
-        var it = {id:'u' + Date.now().toString(36) + 'n' + seq, name:name, cat:cat.cat, unit:'개',
+        var it = {id:'u' + Date.now().toString(36) + 'n' + seq, name:name, cat:canonCatByName(name, cat.cat), unit:'개',
                   specs:{origin:origin, cut:'', size:size, temp:temp.temp, shelf:shelf.shelfText || ''}};
         newItems.push(it);
-        nameMap[nk] = {itemId:it.id, itemNew:true};
+        sigIndexAdd(sigIdx, it, rowSig);
         p.itemId = it.id; p.itemNew = true;
+        if(lk.blocked) p.notes.push('자동 연결 보류 → 새 품목 등록 · 기존 "' + lk.blocked.name + '"와 ' + lk.blocked.reasons.join('·'));
       }
       if(supplier && state.quotes.some(function(q){ return q.itemId === p.itemId && q.supplier === supplier; })){
         p.notes.push('같은 공급사·품목 견적이 이미 있음 · 새 견적으로 추가');
@@ -9757,10 +10352,9 @@
     });
     if(!body.length) return {error:'머리글 줄만 있고 품목 행이 없습니다.'};
     if(body.length > 300) return {error:'한 번에 300행까지 등록할 수 있습니다. 파일을 나눠 주세요.'};
-    var nameMap = {}, newItems = [], plans = [];
-    state.items.forEach(function(it){ nameMap[normKey(it.name)] = {itemId:it.id, itemNew:false}; });
+    var sigIdx = buildSigIndex(state.items), newItems = [], plans = [];
     body.forEach(function(cells, i){
-      plans.push(planOneRow(cells, head, i + (head ? 2 : 1), nameMap, newItems, i + 1));
+      plans.push(planOneRow(cells, head, i + (head ? 2 : 1), sigIdx, newItems, i + 1));
     });
     return {plans:plans, newItems:newItems, head:head};
   }
