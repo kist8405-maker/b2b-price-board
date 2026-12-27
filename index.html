@@ -3430,12 +3430,14 @@
     return DB.client.auth.signInWithPassword({email:email, password:password});
   }
   var KAKAO_REDIRECT = 'https://ssalsurok.com/';
-  /* 🚧 2026-12-27: Supabase Auth의 Kakao provider는 scope 에 account_email·profile_image·profile_nickname 을
+  /* ✅ 2026-12-27 복구: Supabase Auth의 Kakao provider는 scope 에 account_email·profile_image·profile_nickname 을
      항상 요청한다(GoTrue 하드코딩 — 클라이언트 scopes 옵션은 기본값에 추가만 됨). 그런데 카카오 앱(1707154)이
      개인 개발자 앱이라 '카카오계정(이메일)' 동의항목이 '권한 없음' → 카카오가 invalid_scope(KOE205)로 거절해
-     로그인이 끝나지 않는다(방문자는 로그인 후 사이트로 튕겨 돌아옴). 카카오 디벨로퍼스에서 [개인 개발자 비즈 앱 전환] +
-     [카카오 로그인 > 동의항목 > 카카오계정(이메일)] 설정을 마치면, 이 값만 true 로 바꿔 배포하면 된다(코드·Supabase 수정 불필요). */
-  var KAKAO_OAUTH_ENABLED = false;
+     로그인이 끝나지 않도록, 잠시 버튼을 '준비 중' 안내로 바꿔 두었다(커밋 b70ee22).
+     같은 날 카카오 디벨로퍼스에서 [개인 개발자 비즈 앱 전환](전환 목적: 이메일 필수 동의) + 앱 아이콘 등록 +
+     [카카오 로그인 > 동의항목 > 카카오계정(이메일) 필수 동의, 프로필 사진 선택 동의] 설정을 마쳐 true 로 되돌렸다
+     (코드·Supabase 수정 불필요 — oauth/authorize 에서 정상 동의 화면 확인 후 배포). */
+  var KAKAO_OAUTH_ENABLED = true;
   function supaSignInKakao(){
     if(!DB.client) return Promise.reject(new Error('Supabase 연결 전입니다.'));
     return DB.client.auth.signInWithOAuth({provider:'kakao', options:{redirectTo: KAKAO_REDIRECT}});
