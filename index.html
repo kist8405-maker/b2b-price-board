@@ -3053,6 +3053,9 @@
       if(uid === lastAuthUid) return;
       DB.user = user;
       lastAuthUid = uid;
+      /* 계정 전환(관리자 → 다른 계정) 시 이전 관리자 실명 맵·DOM을 즉시 비운다 */
+      DB.profile = null; DB.adminSupplierMap = null;
+      scrubAdminSupplierDOM();
       loadProfile().then(function(){ return refreshFromDb(); });
       return;
     }
@@ -3069,6 +3072,7 @@
       lastAuthUid = null;
     }
     DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.adminSupplierMap = null; DB.orders = null; DB.applications = null; DB.buyers = null; DB.myOrders = null; DB.myFulfillments = null; DB.team = null; DB.auditLogs = null;
+    scrubAdminSupplierDOM();   /* 숨겨진 모달·시트에 남은 관리자 전용 실명·연락처 DOM까지 즉시 삭제 */
     orderDone.cart = null; orderDone.sheet = null;
     paintAuthBtn();
     if(hadUser && DB.ready){ refreshFromDb(); }
@@ -3094,7 +3098,7 @@
         /* 2026-12-28 관리자 전용 공급사 실명 맵 — dbIsAdmin()일 때만 suppliers(RLS: 관리자 조회)에서 런타임으로 읽는다.
            관리자가 아니면(구매처·공급사·담당자·비로그인) 맵을 통째로 비운다 → 화면은 익명 코드만. */
         if(dbIsAdmin()) return loadAdminSupplierMap();
-        DB.adminSupplierMap = null;
+        if(DB.adminSupplierMap){ DB.adminSupplierMap = null; scrubAdminSupplierDOM(); }
         return null;
       })
       .then(function(){ paintAuthBtn(); applyAccountRole(); tryAutoPendingBiz(); })
@@ -6083,6 +6087,25 @@
         (note ? '<div class="qc-adm-note">' + esc(note) + '</div>' : '') +
       '</div>' +
     '</details>';
+  }
+  /* 로그아웃·계정 전환 시 관리자 전용으로 그려 둔 실명·연락처 DOM을 즉시 지운다.
+     비교 모달·요청 시트·장바구니 본문은 닫혀 있을 때 refreshFromDb가 다시 그리지 않으므로 직접 비운다.
+     열려 있으면 지금 맵이 비어 있으므로 익명으로 다시 그린다. */
+  function scrubAdminSupplierDOM(){
+    try{
+      var cq = document.getElementById('cmpQuotes'), cw = document.getElementById('compareWrap');
+      if(cq){ if(cw && !cw.hidden && cmpCtx){ try{ paintCompare(); }catch(e){ cq.innerHTML = ''; } } else cq.innerHTML = ''; }
+      var sb = document.getElementById('sheetBody'), sw = document.getElementById('sheetWrap');
+      if(sb){ if(sw && !sw.hidden && sheetCtx){ try{ paintSheet(); }catch(e){ sb.innerHTML = ''; } } else sb.innerHTML = ''; }
+      var cb = document.getElementById('cartBody'), ctw = document.getElementById('cartWrap');
+      if(cb){ if(ctw && !ctw.hidden){ try{ paintCart(); }catch(e){ cb.innerHTML = ''; } } else cb.innerHTML = ''; }
+      var els = document.querySelectorAll('.ir-admsup,.cc-admsup');
+      for(var i = 0; i < els.length; i++){ if(els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
+      /* 관리자 화면(발주·승인 대기·견적 목록·직원·구매처)의 실명 DOM도 즉시 지움 — refresh가 비관리자 화면으로 다시 그린다 */
+      var admIds = ['adminList','adminOrders','adminPendingList','adminApplications','adminBuyers','teamList','auditList'];
+      for(var j = 0; j < admIds.length; j++){ var ae = document.getElementById(admIds[j]); if(ae) ae.innerHTML = ''; }
+      var rt = document.getElementById('revTitle'); if(rt) rt.textContent = '구매평 · 공급사 신뢰 지표';
+    }catch(e){}
   }
   function tempClass(t){
     if(t === '냉동') return 'frozen';
