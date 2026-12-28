@@ -335,6 +335,19 @@
   .q-sup[data-qsup]{cursor:pointer;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px}
   .q-sup[data-qsup]:active{opacity:.65}
   .q-anon{font-size:9.5px;color:var(--ink3);white-space:nowrap;margin-left:-1px}
+  /* 2026-12-28 관리자 전용 공급사 실명 표시 — dbIsAdmin()이고 suppliers 맵이 있을 때만 DOM에 렌더된다(정적 HTML·스냅샷 미포함) */
+  .q-sup.q-sup-adm{color:#1d4ed8}
+  .q-anon.q-adm{color:#1d4ed8;font-weight:700}
+  .qc-adm-sup{margin-top:7px;border:1px dashed #c7d9ff;border-radius:8px;background:#f5f8ff;font-size:10.5px;color:var(--ink2)}
+  .qc-adm-sup > summary{cursor:pointer;padding:4px 8px;font-weight:700;color:#1d4ed8}
+  .qc-adm-sup-body{padding:0 8px 7px;line-height:1.5}
+  .qc-adm-note{margin-top:3px;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto}
+  .ir-admsup,.cc-admsup{font-size:9.5px;font-weight:700;color:#1d4ed8;background:#eef4ff;border:1px solid #c7d9ff;border-radius:5px;padding:1px 5px;line-height:1.45;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (prefers-color-scheme:dark){
+    .q-sup.q-sup-adm,.q-anon.q-adm,.qc-adm-sup > summary{color:#93c5fd}
+    .qc-adm-sup{background:#0f1d3a;border-color:#1e3a8a}
+    .ir-admsup,.cc-admsup{color:#bfdbfe;background:#0f1d3a;border-color:#1e3a8a}
+  }
   .badge{
     font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:4px;
     background:var(--emerald);color:#03130d;letter-spacing:.01em;white-space:nowrap;
@@ -2971,7 +2984,7 @@
   var SUPA_CFG = {url:"https://cskmfnjcafphbhgyqmaq.supabase.co", anon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNza21mbmpjYWZwaGJoZ3lxbWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzA5MjQsImV4cCI6MjExMzEwNjkyNH0.E2zeLHMLf2xJnyEhjXt5Jobkg-mPiH1G2YUTDCySIh8"};
   var DB = {
     client:null, ready:false, user:null, profile:null, supplierId:null, supplierAnon:'',
-    items:null, quotes:null, adminQuotes:null, reviews:{}, orders:null, applications:null, buyers:null, myOrders:null, myFulfillments:null, team:null, auditLogs:null, initError:'', channel:null, snap:false
+    items:null, quotes:null, adminQuotes:null, adminSupplierMap:null, reviews:{}, orders:null, applications:null, buyers:null, myOrders:null, myFulfillments:null, team:null, auditLogs:null, initError:'', channel:null, snap:false
   };
   var ORDER_ST = {received:'접수', confirmed:'확인', shipped:'출고완료', cancelled:'취소'};
   /* 2026-12-27 P1-1: 구매자(authenticated)가 order_supplier_fulfillments 에서 읽을 수 있는 공개 컬럼(DB 컬럼 권한과 동일).
@@ -3055,7 +3068,7 @@
       clearBuyerFormInputs();
       lastAuthUid = null;
     }
-    DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.orders = null; DB.applications = null; DB.buyers = null; DB.myOrders = null; DB.myFulfillments = null; DB.team = null; DB.auditLogs = null;
+    DB.profile = null; DB.supplierId = null; DB.supplierAnon = ''; DB.adminQuotes = null; DB.adminSupplierMap = null; DB.orders = null; DB.applications = null; DB.buyers = null; DB.myOrders = null; DB.myFulfillments = null; DB.team = null; DB.auditLogs = null;
     orderDone.cart = null; orderDone.sheet = null;
     paintAuthBtn();
     if(hadUser && DB.ready){ refreshFromDb(); }
@@ -3075,6 +3088,13 @@
             .then(function(r2){ if(r2 && r2.data){ DB.supplierId = r2.data.id; DB.supplierAnon = r2.data.anon_code || ''; } });
         }
         DB.supplierId = null; DB.supplierAnon = '';
+        return null;
+      })
+      .then(function(){
+        /* 2026-12-28 관리자 전용 공급사 실명 맵 — dbIsAdmin()일 때만 suppliers(RLS: 관리자 조회)에서 런타임으로 읽는다.
+           관리자가 아니면(구매처·공급사·담당자·비로그인) 맵을 통째로 비운다 → 화면은 익명 코드만. */
+        if(dbIsAdmin()) return loadAdminSupplierMap();
+        DB.adminSupplierMap = null;
         return null;
       })
       .then(function(){ paintAuthBtn(); applyAccountRole(); tryAutoPendingBiz(); })
@@ -4661,13 +4681,13 @@
     (o.items || []).forEach(function(it){
       var sid = String(it.supplierId || '');
       if(!sid) return;
-      if(!groups[sid]){ groups[sid] = {label: it.supplierLabel || '', real: '', f: fulfillmentOf(o.id, sid)}; keys.push(sid); }
-      var real = (it.quoteId && qmap[it.quoteId] && qmap[it.quoteId].supplier) ? qmap[it.quoteId].supplier : '';
+      if(!groups[sid]){ groups[sid] = {label: it.supplierLabel || '', real: adminSupNameById(sid) || '', f: fulfillmentOf(o.id, sid)}; keys.push(sid); }
+      var real = (it.quoteId && qmap[it.quoteId] && qmap[it.quoteId].supplier) ? qmap[it.quoteId].supplier : adminSupNameById(sid);
       if(real) groups[sid].real = real;
     });
     fulfillmentsForOrder(o.id).forEach(function(f){
       var sid = String(f.supplier_id || '');
-      if(sid && !groups[sid]){ groups[sid] = {label: f.supplier_label || '', real: '', f: f}; keys.push(sid); }
+      if(sid && !groups[sid]){ groups[sid] = {label: f.supplier_label || '', real: adminSupNameById(sid) || '', f: f}; keys.push(sid); }
     });
     if(!keys.length) return '';
     return '<div class="ord-ful-wrap">' + keys.map(function(sid){
@@ -5991,6 +6011,79 @@
   function isAnonName(q){
     return /^공급사\s*[A-Z]+$/.test(q && q.supplier ? q.supplier : '');
   }
+  /* ═════════════ 2026-12-28 관리자 전용 공급사 실명 맵 ═════════════
+     - suppliers 테이블은 RLS(관리자·담당자 조회)로 막혀 있어, 이 화면은 dbIsAdmin()일 때만 런타임으로 읽는다.
+     - 공개 스냅샷(catalog.json)·정적 HTML·localStorage·DB 주문 기록 어디에도 실명을 저장하지 않는다.
+     - 로그아웃 시 onAuthChanged에서 즉시 비운다(다른 계정·비로그인 화면에 남지 않게).
+     - 표시 전용: 관리자에게만 '공급사 DG · 실명', 그 외에는 기존 익명 코드 그대로. */
+  function loadAdminSupplierMap(){
+    if(!DB.client || !dbIsAdmin()){ DB.adminSupplierMap = null; return Promise.resolve(); }
+    var cols = 'id, anon_code, company_name, contact_name, contact_phone, contact_email, contact_note';
+    return DB.client.from('suppliers').select(cols).then(function(res){
+      if(!dbIsAdmin()){ DB.adminSupplierMap = null; return; }   /* 응답 오는 사이 로그아웃·권한 변경 → 버림 */
+      if(res && !res.error && res.data){ buildAdminSupplierMap(res.data); return; }
+      /* contact_* 컬럼 조회가 막혀 있으면 이름만이라도 다시 시도 */
+      return DB.client.from('suppliers').select('id, anon_code, company_name').then(function(r2){
+        if(!dbIsAdmin()){ DB.adminSupplierMap = null; return; }
+        if(r2 && !r2.error && r2.data) buildAdminSupplierMap(r2.data);
+      });
+    }).catch(function(){ /* 실패 시 조용히 익명 표시 유지 */ });
+  }
+  function buildAdminSupplierMap(rows){
+    var byCode = Object.create(null), byId = Object.create(null);
+    (rows || []).forEach(function(r){
+      if(!r) return;
+      var rec = {id:r.id || '', anon_code:r.anon_code || '', company_name:r.company_name || '',
+        contact_name:r.contact_name || '', contact_phone:r.contact_phone || '', contact_email:r.contact_email || '', contact_note:r.contact_note || ''};
+      if(rec.id) byId[String(rec.id)] = rec;
+      if(rec.anon_code) byCode[String(rec.anon_code).trim()] = rec;
+    });
+    DB.adminSupplierMap = {byCode: byCode, byId: byId};
+  }
+  function adminSupRec(q){
+    if(!dbIsAdmin() || !DB.adminSupplierMap) return null;
+    var m = DB.adminSupplierMap;
+    if(q && q.supplier_id && m.byId[String(q.supplier_id)]) return m.byId[String(q.supplier_id)];
+    var keys = [];
+    if(q && q.supplierAnon) keys.push(q.supplierAnon);
+    if(q && q.supplier) keys.push(q.supplier);
+    for(var i = 0; i < keys.length; i++){
+      var k = String(keys[i] || '').trim();
+      if(k && m.byCode[k]) return m.byCode[k];
+    }
+    return null;
+  }
+  function adminSupName(q){ var r = adminSupRec(q); return r ? (r.company_name || '') : ''; }
+  function adminSupNameById(id){
+    if(!dbIsAdmin() || !DB.adminSupplierMap || !id) return '';
+    var r = DB.adminSupplierMap.byId[String(id)];
+    return r ? (r.company_name || '') : '';
+  }
+  /* 표시 전용 라벨: 관리자에게만 '공급사 DG · 실명' — 그 외·미매칭은 익명 라벨 그대로 */
+  function supDispLabel(q, anonLabel){
+    var lb = anonLabel || labelFor(q, 0);
+    if(!dbIsAdmin()) return lb;
+    var nm = adminSupName(q);
+    return nm ? (lb + ' · ' + nm) : lb;
+  }
+  /* 관리자 전용 접이식 공급사 정보(담당·연락처·이메일·메모) — 관리자에게만 렌더된다 */
+  function adminSupDetailHTML(rec){
+    if(!rec || !dbIsAdmin()) return '';
+    var bits = [];
+    if(rec.contact_name) bits.push('담당 ' + esc(rec.contact_name));
+    if(rec.contact_phone) bits.push(esc(rec.contact_phone));
+    if(rec.contact_email) bits.push(esc(rec.contact_email));
+    var note = String(rec.contact_note || '').trim();
+    if(!bits.length && !note) return '';
+    return '<details class="qc-adm-sup">' +
+      '<summary>🛡️ 관리자 · 공급사 정보</summary>' +
+      '<div class="qc-adm-sup-body">' +
+        '<b>' + esc(rec.company_name || '') + '</b>' + (rec.anon_code ? ' <span class="muted">' + esc(rec.anon_code) + '</span>' : '') +
+        (bits.length ? '<div>' + bits.join(' · ') + '</div>' : '') +
+        (note ? '<div class="qc-adm-note">' + esc(note) + '</div>' : '') +
+      '</div>' +
+    '</details>';
+  }
   function tempClass(t){
     if(t === '냉동') return 'frozen';
     if(t === '냉장') return 'cold';
@@ -6396,7 +6489,8 @@
     }
     var html = '';
     cartGroups(lines).forEach(function(g){
-      html += '<div class="cg"><div class="cg-h"><b>' + esc(g.label) + '</b><span>' + g.lines.length + '건 · ' + won(g.total) + '</span></div>';
+      var gDisp = g.lines[0] ? supDispLabel(g.lines[0].q, g.label) : g.label;
+      html += '<div class="cg"><div class="cg-h"><b>' + esc(gDisp) + '</b><span>' + g.lines.length + '건 · ' + won(g.total) + '</span></div>';
       html += '<div class="cg-pay">공급사 결제조건 · ' + esc(payTermsText(payUnionOf(g.lines))) + '</div>';
       g.lines.forEach(function(l){
         var sp = specOf(l.item);
@@ -6923,10 +7017,13 @@
     var diffHtml = dInfo
       ? '<span class="ir-diff" title="타 공급사 대비 ' + BY(dInfo.diff) + '원 저렴 · 최고 ' + won(dInfo.max) + ' 대비 ' + dInfo.pct + '% 낮음 (' + (state.shipInc ? '배송료 포함 기준' : '공급가 기준') + ')">-' + won(dInfo.diff) + ' 저렴 <i class="bbase">(' + (state.shipInc ? '배송료 포함 기준' : '공급가 기준') + ')</i></span>'
       : '';
+    /* 2026-12-28 관리자 전용 — 목록의 최저가 견적 공급사 실명 (관리자에게만 렌더 · 비관리자는 빈 문자열) */
+    var admBest = (dbIsAdmin() && pi.quote) ? adminSupRec(pi.quote) : null;
+    var admBestHtml = admBest ? '<span class="ir-admsup" title="관리자 화면 · 최저가 공급사 실명' + (admBest.anon_code ? ' (' + esc(admBest.anon_code) + ')' : '') + '">🛡️ ' + esc(admBest.company_name || '') + '</span>' : '';
     var priceHtml = (pi.value === null)
       ? '<div class="ir-price"><em>최저가</em><span class="ir-priceline"><b class="ir-none">—</b></span></div>'
       : '<div class="ir-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em>' +
-        '<span class="ir-priceline"><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span>' + diffHtml + '</div>';
+        '<span class="ir-priceline"><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span>' + diffHtml + admBestHtml + '</div>';
 
     /* 대표 견적의 배송 요약 — OFF: '+ 택배비 N원' / '무료배송' / '택배비 별도'
        ON: '+ 택배비 N원 포함' / '무료배송 · 포함' / '택배비 별도 (미포함)' */
@@ -7015,6 +7112,9 @@
     var priceHtml = (pi.value === null)
       ? '<span class="cc-price"><em>최저가</em><b class="cc-none">—</b></span>'
       : '<span class="cc-price" title="' + priceTitle + '"><em>' + esc(pi.label) + '</em><b>' + BY(pi.value) + '원</b>' + (visMakers > 1 ? '<i>~</i>' : '') + '<small>/' + esc(unit) + '</small></span>';
+    /* 2026-12-28 관리자 전용 — 카드형 목록의 최저가 견적 공급사 실명 */
+    var admBest = (dbIsAdmin() && pi.quote) ? adminSupRec(pi.quote) : null;
+    var admBestHtml = admBest ? '<span class="cc-admsup" title="관리자 화면 · 최저가 공급사 실명' + (admBest.anon_code ? ' (' + esc(admBest.anon_code) + ')' : '') + '">🛡️ ' + esc(admBest.company_name || '') + '</span>' : '';
 
     /* 대표 견적의 택배비 안내 — OFF: '+ 택배비 N원' / 무료배송 / 택배비 별도
        ON: '+ 택배비 N원 포함' / '무료배송 · 포함' / '택배비 별도 (미포함)' */
@@ -7058,6 +7158,7 @@
       '<div class="cc-foot">' +
         priceHtml +
         diffHtml +
+        admBestHtml +
         '<span class="cc-sup">' + esc(supTxt) +
           (qs.length ? ' · <span class="lead d' + lead + '">' + leadText(lead) + '</span>' : '') +
         '</span>' +
@@ -7667,10 +7768,19 @@
       detail += '<div class="qc-row">개수별 택배비 구간 · ' + esc(tierRangesHuman(q)) + '</div>';
     }
 
+    /* 2026-12-28 관리자 전용 실명 표시 — dbIsAdmin()이고 suppliers 맵에 이름이 있을 때만 '공급사 DG · 실명 표시'.
+       비관리자·비로그인은 기존 그대로 익명 코드만 ('공급사 DG' + 업체명 비공개). */
+    var admRec = adminSupRec(q);
+    var supTxt = supDispLabel(q, labelFor(q, qi));
+    var supHead = admRec
+      ? '<span class="q-sup q-sup-adm" data-qsup="1" role="button" tabindex="0" title="관리자 화면 · 공급사 실명으로 표시 중">' + esc(supTxt) + '</span>' +
+        '<span class="q-anon q-adm">(관리자 · 실명)</span>'
+      : '<span class="q-sup" data-qsup="1" role="button" tabindex="0" title="공급사 코드는 익명으로 표시돼요 · 탭하면 안내">' + esc(supTxt) + '</span>' +
+        '<span class="q-anon">(업체명 비공개)</span>';
+
     return '<div class="qcmp' + (isLow ? ' low' : '') + (expK === 'clear' ? ' clearance' : '') + (isDealLike(q) ? ' is-deal' : '') + '" data-quote="' + q.id + '">' +
       '<div class="qc-head">' +
-        '<span class="q-sup" data-qsup="1" role="button" tabindex="0" title="공급사 코드는 익명으로 표시돼요 · 탭하면 안내">' + labelFor(q, qi) + '</span>' +
-        '<span class="q-anon">(업체명 비공개)</span>' +
+        supHead +
         (q.brand ? '<span class="q-brand" title="브랜드·제조사">' + esc(q.brand) + '</span>' : '') +
         badges +
       '</div>' +
@@ -7681,6 +7791,7 @@
       trustLine(q) +
       payLine(q) +
       expLine(q) +
+      adminSupDetailHTML(admRec) +
       '<div class="qc-actions">' +
         (isPriceAsk(q)
           ? '<button type="button" class="order" data-order="' + q.id + '" data-item="' + item.id + '" title="시세 변동 품목 — 이 공급사로 거래 연결(당일 공급가 문의)을 요청합니다">연결 요청 · 공급가 문의</button>'
@@ -7868,6 +7979,7 @@
       var rows = qs.map(function(q, i){
         var e = expOf(q);
         var lab = q.supplierAnon || labelFor(q, i);
+        var supName = (q.supplier && !isAnonName(q)) ? q.supplier : (adminSupName(q) || labelFor(q, i));
         var tags = (isAnonName(q) ? '' : '<span class="chip">' + esc(lab) + '</span>') + srcBadge(q);
         tags += (q.real === true) ? '<span class="chip">공개 중</span>' : '<span class="chip warn">숨김 · 샘플</span>';
         if(isDealOf(q)) tags += dealBadge(q) + (q.dealNote ? '<span class="chip deal">' + esc(q.dealNote) + '</span>' : '');
@@ -7887,7 +7999,7 @@
           : '위탁 조건 없음';
         return '<div class="arow">' +
           '<div class="arow-main">' +
-            '<div class="arow-name">' + esc(q.supplier) + ' ' + tags + '</div>' +
+            '<div class="arow-name">' + esc(supName) + ' ' + tags + '</div>' +
             '<div class="arow-detail">' +
               buyTxt + '<br>' + conTxt + '<br>' +
               tierRanges(q) + '<br>' +
@@ -7956,7 +8068,7 @@
           '<div class="apv-name">' + esc(nm) + ' <span class="chip">' + esc(cat) + '</span>' +
             (q.brand ? ' <span class="q-brand">브랜드 · ' + esc(q.brand) + '</span>' : '') +
             (rejected ? ' <span class="chip warn">반려됨</span>' : '') + '</div>' +
-          '<div class="apv-detail">공급사(실명) ' + esc(q.supplier || '-') + (q.supplierAnon ? ' (' + esc(q.supplierAnon) + ')' : '') + '<br>' +
+          '<div class="apv-detail">공급사(실명) ' + esc((q.supplier && !isAnonName(q)) ? q.supplier : (adminSupName(q) || q.supplier || '-')) + (q.supplierAnon ? ' (' + esc(q.supplierAnon) + ')' : '') + '<br>' +
             buyTxt + ' · ' + conTxt + '<br>' +
             '결제 ' + esc(paySummary(payOf(q))) + (q.note ? ' · ' + esc(q.note) : '') + '</div>' +
         '</div>' +
@@ -8336,7 +8448,8 @@
     var lines = '';
     var e = expOf(q);
     lines += '<div class="sline"><span>품목</span><span>' + esc(dispName(item)) + '</span></div>';
-    lines += '<div class="sline"><span>공급사</span><span>' + labelFor(q, idx) + ' (업체명 비공개)</span></div>';
+    var admSheetRec = adminSupRec(q);
+    lines += '<div class="sline"><span>공급사</span><span>' + esc(supDispLabel(q, labelFor(q, idx))) + (admSheetRec ? ' <span class="muted">(관리자 · 실명)</span>' : ' (업체명 비공개)') + '</span></div>';
     lines += '<div class="sline"><span>소비기한</span><span>' + esc(e.date || expName(e.key)) +
       (e.days !== null ? ' · D-' + e.days : '') + '</span></div>';
     lines += '<div class="sline"><span>단가 구분</span><span>' + (isPriceAsk(q) ? '시세 협의' : esc(srcName(srcOf(q)))) + '</span></div>';
@@ -8442,6 +8555,9 @@
     var q = state.quotes.filter(function(x){ return x.id === revCtx.quoteId; })[0];
     var t = trustOf(revCtx.supplier);
     var lead = q ? leadOf(q) : {days:3};
+    /* 2026-12-28 관리자 전용 — 구매평 시트 제목에도 공급사 실명을 함께 표시(관리자에게만) */
+    var revTitleEl = document.getElementById('revTitle');
+    if(revTitleEl) revTitleEl.textContent = '구매평 · 공급사 신뢰 지표' + (q && adminSupName(q) ? ' (' + supDispLabel(q, labelFor(q, 0)) + ')' : '');
     var sum;
     if(!t.n){
       sum = '<div class="rv-sum"><b>★ —</b> 후기 <b style="font-size:11px">0건</b><br>' +
@@ -11448,7 +11564,9 @@
         return;
       }
       if(t.closest('[data-qsup]')){
-        toast('입점 공급사 정보는 개인 거래 보호를 위해 익명 코드로 표시돼요. 발주·연결 요청 시 담당자가 바로 안내해요.');
+        toast(dbIsAdmin()
+          ? '관리자 모드 · 공급사 실명을 표시하고 있어요. 카드 아래 🛡️ 관리자 · 공급사 정보에서 담당·연락처·메모를 볼 수 있어요.'
+          : '입점 공급사 정보는 개인 거래 보호를 위해 익명 코드로 표시돼요. 발주·연결 요청 시 담당자가 바로 안내해요.');
       }
     });
     document.addEventListener('keydown', function(e){
