@@ -19,7 +19,8 @@
      · 초기 HTML 숫자(공급사 32곳 · 2,549개 품목 · 2,847개 실단가 견적 …)
      · <section id="seoStatic"> 정적 요약 표(JS 가 켜지면 즉시 숨겨 기존 UI 는 그대로)
      · JSON-LD (WebSite + Organization + ItemList)
-  5. sitemap.xml 을 / · /catalog/ · 카테고리 10개 · /join/ · /privacy/ 로 갱신한다.
+  5. sitemap.xml 을 / · /catalog/ · 카테고리 10개 · /join/ · /privacy/ 로 갱신하고,
+     rss.xml (RSS 2.0) 을 / · /catalog/ · 카테고리 10개 · /join/ 로 갱신한다.
   6. 만든 결과물 전체를 익명성·비밀정보 금지어로 자가 검사한다. (0건이 아니면 실패)
 
 실행
@@ -29,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import email.utils
 import html
 import json
 import math
@@ -38,6 +40,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 
 SITE = "https://ssalsurok.com"
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -45,6 +48,16 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 # 홈 meta description / og:description — 네이버 서치어드바이저 '페이지 설명' 80자 이내 권장(55~72자)에 맞춘 값
 HOME_DESC = '가격의 마침표, 쌀수록. B2B 식자재·공구·위탁 셀러를 위한 단가 비교 플랫폼 — 공급가와 수량별 택배비 한눈에 비교.'
 META_DESC_MAX = 80
+
+# RSS 2.0 (/rss.xml) — 네이버 서치어드바이저·검색 노출용
+RSS_URL = SITE + '/rss.xml'
+RSS_TITLE = '쌀수록 | B2B 식자재 단가 비교'
+RSS_DESC = HOME_DESC
+RSS_LANGUAGE = 'ko'
+JOIN_LASTMOD = '2026-12-22'
+PRIVACY_LASTMOD = '2026-12-23'
+JOIN_TITLE = '무료 입점 신청 | 쌀수록. B2B 식자재 단가 비교'
+JOIN_DESC = '제조사·공급사 무료 입점 — 단가표 접수, 입점비·중개수수료 0원, 상호 비공개(익명 코드), 거래처 직입금.'
 
 CAT_ORDER = ['쌀·곡물', '육류', '수산물', '채소', '과일', '소스·장류', '가공·간편식', '김치·반찬', '유제품', '음료']
 CAT_SLUG = {
@@ -74,6 +87,8 @@ FORBIDDEN_LITERALS = ['김선종', '010-9048-2585', '9048-2585', 'kist8405', '�
                       '브릿지웍스', '담을래', '신선공간', '케이에스']
 EMAIL_RE = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
 PHONE_RE = re.compile(r'(?<!\d)0\d{1,2}[-.\s]\d{3,4}[-.\s]\d{4}(?!\d)')
+# 공개 문의 메일 — 사이트에 이미 공개된 주소만 JSON-LD Organization.email 로 허용
+PUBLIC_EMAILS = {'ssalsurok@gmail.com'}
 
 # ── 고속 부팅용 정적 스냅샷 (/data/catalog.json) ──
 # 구매자 화면(index.html)이 처음 그릴 때 Supabase 왕복(3.8MB·1.4~2.7초)을 기다리지 않도록,
@@ -787,15 +802,16 @@ def home_jsonld(cat):
     st = cat['stats']
     graph = [
         {
-            '@type': 'WebSite', '@id': SITE + '/#website', 'name': '쌀수록', 'alternateName': 'SSALSUROK',
+            '@type': 'WebSite', '@id': SITE + '/#website', 'name': '쌀수록', 'alternateName': ['쌀수록.', 'ssalsurok'],
             'url': SITE + '/', 'inLanguage': 'ko-KR',
-            'description': 'B2B 식자재 단가 비교 — 품목별 공급가와 수량별 택배비, 소비기한, 결제조건을 비교하고 거래를 연결하세요.',
+            'description': HOME_DESC,
             'publisher': {'@id': SITE + '/#organization'},
         },
         {
-            '@type': 'Organization', '@id': SITE + '/#organization', 'name': '쌀수록', 'alternateName': 'SSALSUROK',
+            '@type': 'Organization', '@id': SITE + '/#organization', 'name': '쌀수록', 'alternateName': ['쌀수록.', 'ssalsurok'],
             'url': SITE + '/',
-            'logo': {'@type': 'ImageObject', 'url': SITE + '/icon-512.png', 'width': 512, 'height': 512},
+            'logo': SITE + '/og-image.png',
+            'email': 'ssalsurok@gmail.com',
             'description': '가격의 마침표, 쌀수록 — B2B 식자재 단가 비교 플랫폼',
         },
     ]
@@ -897,11 +913,23 @@ def category_jsonld(cat, c):
 
 
 # ───────────────────────────── 페이지 생성 ─────────────────────────────
+def catalog_index_desc(st):
+    return '쌀수록 B2B 식자재 단가 카탈로그 — %s개 품목의 최저 공급가와 배송 조건, 비교 공급사 수를 한눈에.' % by(st['items'])
+
+
+def category_desc(c):
+    desc = '%s 식자재 %s개 품목 최저 공급가와 배송 조건 비교 — 공급사 익명 코드 포함, 쌀수록 B2B 단가표.' % (
+        c['cat'], by(c['items']))
+    while len(desc) < 55:
+        desc += ' 실단가 견적 기준.'
+    return desc
+
+
 def build_catalog_index(cat):
     st = cat['stats']
     date = st['date']
     title = 'B2B 식자재 단가 카탈로그 — 품목별 최저 공급가 비교 | 쌀수록'
-    desc = '쌀수록 B2B 식자재 단가 카탈로그 — %s개 품목의 최저 공급가와 배송 조건, 비교 공급사 수를 한눈에.' % by(st['items'])
+    desc = catalog_index_desc(st)
     canonical = SITE + '/catalog/'
 
     cards = []
@@ -959,10 +987,7 @@ def build_category_page(cat, c):
     slug = c['slug']
     url = '%s/catalog/%s.html' % (SITE, slug)
     title = '%s 식자재 단가표 — 최저 공급가 비교 | 쌀수록' % c['cat']
-    desc = '%s 식자재 %s개 품목 최저 공급가와 배송 조건 비교 — 공급사 익명 코드 포함, 쌀수록 B2B 단가표.' % (
-        c['cat'], by(c['items']))
-    while len(desc) < 55:
-        desc += ' 실단가 견적 기준.'
+    desc = category_desc(c)
     intro = CAT_INTRO.get(c['cat'], '%s 식자재의 B2B 공급가를 품목·규격별로 정리했습니다.' % c['cat'])
     others = [x for x in cat['categories'] if x['slug'] != slug]
 
@@ -1026,8 +1051,8 @@ def build_sitemap(cat):
             ('<loc>' + SITE + '/catalog/</loc>', date, 'daily', '0.9')]
     for c in cat['categories']:
         urls.append(('<loc>%s/catalog/%s.html</loc>' % (SITE, c['slug']), date, 'weekly', '0.8'))
-    urls.append(('<loc>' + SITE + '/join/</loc>', '2026-12-22', 'monthly', '0.8'))
-    urls.append(('<loc>' + SITE + '/privacy/</loc>', '2026-12-23', 'yearly', '0.3'))
+    urls.append(('<loc>' + SITE + '/join/</loc>', JOIN_LASTMOD, 'monthly', '0.8'))
+    urls.append(('<loc>' + SITE + '/privacy/</loc>', PRIVACY_LASTMOD, 'yearly', '0.3'))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, lastmod, freq, prio in urls:
@@ -1038,6 +1063,50 @@ def build_sitemap(cat):
         out.append('    <priority>%s</priority>' % prio)
         out.append('  </url>')
     out.append('</urlset>')
+    return '\n'.join(out) + '\n'
+
+
+def rfc822(date_str, hour=9):
+    """YYYY-MM-DD → RFC 822 pubDate (KST 오전 9시 기준)."""
+    d = datetime.date.fromisoformat(date_str)
+    dt = datetime.datetime(d.year, d.month, d.day, hour, 0, 0, tzinfo=KST)
+    return email.utils.format_datetime(dt)
+
+
+def build_rss(cat):
+    """RSS 2.0 (/rss.xml) — sitemap 주요 페이지(메인 · /catalog/ · 카테고리 10개 · /join/)."""
+    st = cat['stats']
+    date = st['date']
+    build_dt = rfc822(date)
+    items = [
+        (SITE + '/', '쌀수록 | B2B 식자재 단가 비교', date, HOME_DESC),
+        (SITE + '/catalog/', 'B2B 식자재 단가 카탈로그 — 품목별 최저 공급가 비교 | 쌀수록', date, catalog_index_desc(st)),
+    ]
+    for c in cat['categories']:
+        items.append(('%s/catalog/%s.html' % (SITE, c['slug']),
+                      '%s 식자재 단가표 — 최저 공급가 비교 | 쌀수록' % c['cat'], date, category_desc(c)))
+    items.append((SITE + '/join/', JOIN_TITLE, JOIN_LASTMOD, JOIN_DESC))
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+           '  <channel>',
+           '    <title>%s</title>' % esc(RSS_TITLE),
+           '    <link>%s/</link>' % SITE,
+           '    <atom:link href="%s" rel="self" type="application/rss+xml"/>' % esc(RSS_URL),
+           '    <description>%s</description>' % esc(RSS_DESC),
+           '    <language>%s</language>' % esc(RSS_LANGUAGE),
+           '    <lastBuildDate>%s</lastBuildDate>' % build_dt,
+           '    <pubDate>%s</pubDate>' % build_dt,
+           ]
+    for link, title, d, desc in items:
+        out.append('    <item>')
+        out.append('      <title>%s</title>' % esc(title))
+        out.append('      <link>%s</link>' % esc(link))
+        out.append('      <guid isPermaLink="true">%s</guid>' % esc(link))
+        out.append('      <pubDate>%s</pubDate>' % rfc822(d))
+        out.append('      <description>%s</description>' % esc(desc))
+        out.append('    </item>')
+    out.append('  </channel>')
+    out.append('</rss>')
     return '\n'.join(out) + '\n'
 
 
@@ -1064,6 +1133,14 @@ def patch_index_html(text, cat):
                        lambda m: '<meta property="og:description" content="%s">' % esc(HOME_DESC), text, count=1)
     if n1 != 1 or n2 != 1:
         raise RuntimeError('홈 meta description / og:description 자리를 찾지 못했습니다. (%d, %d)' % (n1, n2))
+
+    # 0-b) RSS 자동 발견 링크 — 없을 때만 canonical 바로 뒤에 넣는다 (멱등)
+    rss_link = '<link rel="alternate" type="application/rss+xml" title="%s" href="%s">' % (esc(RSS_TITLE), esc(RSS_URL))
+    if rss_link not in text:
+        canon = '<link rel="canonical" href="%s/">' % SITE
+        if canon not in text:
+            raise RuntimeError('홈 canonical 링크를 찾지 못했습니다.')
+        text = text.replace(canon, canon + '\n' + rss_link, 1)
 
     # 1) CSS
     css_block = M_CSS_S + '\n' + HOME_CSS.strip() + '\n' + M_CSS_E
@@ -1147,7 +1224,8 @@ def scan_forbidden(text):
         if f in text:
             hits.append('%s x%d' % (f, text.count(f)))
     for m in EMAIL_RE.finditer(text):
-        hits.append('email:' + m.group(0))
+        if m.group(0) not in PUBLIC_EMAILS:
+            hits.append('email:' + m.group(0))
     for m in PHONE_RE.finditer(text):
         hits.append('phone:' + m.group(0))
     return hits
@@ -1189,6 +1267,7 @@ def main():
     for c in cat['categories']:
         pages['catalog/%s.html' % c['slug']] = build_category_page(cat, c)
     sitemap = build_sitemap(cat)
+    rss = build_rss(cat)
 
     # 고속 부팅용 슬림 스냅샷 (/data/catalog.json) — index.html 이 첫 화면을 바로 그릴 때 쓴다
     snap = build_snapshot(products, quotes, reviews, cat, now_kst)
@@ -1215,11 +1294,18 @@ def main():
         errors.append('catalog.json 건수 불일치: items %d/%d · quotes %d/%d' % (
             snap['stats']['items'], st['items'], snap['stats']['quotes'], st['quotes']))
 
-    # 자가 검사 1 — 생성 파일 전체(카탈로그·sitemap·스냅샷 JSON)
-    for name, content in list(pages.items()) + [('sitemap.xml', sitemap), (SNAP_URL_PATH, snap_text)]:
+    # 자가 검사 1 — 생성 파일 전체(카탈로그·sitemap·rss·스냅샷 JSON)
+    for name, content in list(pages.items()) + [('sitemap.xml', sitemap), ('rss.xml', rss), (SNAP_URL_PATH, snap_text)]:
         hits = scan_forbidden(content)
         if hits:
             errors.append('%s → %s' % (name, ', '.join(sorted(set(hits)))))
+    # 자가 검사 1-b — rss.xml XML 문법
+    try:
+        root = ET.fromstring(rss)
+        if root.find('channel') is None or len(root.findall('channel/item')) != 2 + len(cat['categories']) + 1:
+            errors.append('rss.xml → channel/item 구조 이상')
+    except ET.ParseError as e:
+        errors.append('rss.xml → XML 문법 오류: %s' % e)
     # 자가 검사 2 — index.html 에 새로 넣은 조각(정적 섹션 + JSON-LD + CSS)
     for label, pat in [('home:seoStatic', M_BLOCK_S + '.*?' + M_BLOCK_E),
                        ('home:jsonld', M_JSONLD_S + '.*?' + M_JSONLD_E),
@@ -1252,6 +1338,10 @@ def main():
         print('    %-32s %6.1f KB' % (name, len(content.encode('utf-8')) / 1024))
     with open(os.path.join(repo_root, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write(sitemap)
+    with open(os.path.join(repo_root, 'rss.xml'), 'w', encoding='utf-8') as f:
+        f.write(rss)
+    print('    rss.xml                          %6.1f KB (item %d개)' % (
+        len(rss.encode('utf-8')) / 1024, rss.count('<item>')))
     data_dir = os.path.join(repo_root, 'data')
     os.makedirs(data_dir, exist_ok=True)
     with open(os.path.join(repo_root, SNAP_URL_PATH), 'w', encoding='utf-8') as f:
