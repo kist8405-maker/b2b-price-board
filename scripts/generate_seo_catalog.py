@@ -104,10 +104,81 @@ SNAP_QUOTE_KEYS = [
     'jeju', 'jeju_unknown', 'c_unit', 'c_ship', 'c_fee', 'exp', 'exp_date', 'lead_days',
     'detail_page', 'pay', 'note', 'brand', 'box_qty', 'pallet_boxes', 'consign_max_per_box',
     'sample', 'real', 'purchase_count', 'purchase_qty', 'is_deal', 'deal_type', 'deal_until', 'deal_note',
+    'promo', 'orig_unit', 'promo_end',
 ]
 # index.html 의 dbQuoteFromRow 기본값과 같은 0/빈값 → 생략해도 결과가 같은 키들
 SNAP_OMIT_IF_FALSY = {'jeju', 'c_fee', 'purchase_count', 'purchase_qty', 'brand', 'note',
-                      'jeju_unknown', 'sample', 'is_deal', 'deal_type', 'deal_until', 'deal_note'}
+                      'jeju_unknown', 'sample', 'is_deal', 'deal_type', 'deal_until', 'deal_note',
+                      'promo', 'orig_unit', 'promo_end'}
+
+
+# ── 🏷️ 행사·특가 판정 (2026-12-29, 사용자 "행사·특가 / 임박 따로 빼줘") ──
+#   공개 견적(quotes_public) note 원문에 **공급사가 직접 적은 행사가·할인·특가 문구**가 있을 때만 promo=True.
+#   추정·무관 문구(예: '특가·행사 옵션으로 추정 — 확인 필요', '폐쇄몰·공동구매 행사', '할인 없음',
+#   '행사·대량 발주 시 사전 연락')는 넣지 않는다. index.html 의 promoFromNote() 와 같은 규칙이어야 한다.
+#     · '공급가 9,500원 → 행사가 8,500원 적용'            → orig_unit=9,500
+#     · '행사가 · 정상가 11,500원' (행사공문가)             → orig_unit=11,500
+#     · '할인행사가 10,000원 → 7,000원'                    → orig_unit=10,000
+#     · '12월 행사상품 적용가(일반 행 공급가 6,200원'      → orig_unit=6,200 · promo_end=그 달 말일
+#     · '행사 상품(일반~A급 행사상품)' · '시트에서는 *행사* 표기' · '파격특가 … 기준 등록'
+#       · '원문 옵션: ★초특가★…' · '원문 표기: 행사가' · "원문 '초특가 …'" · '옵션 특가중'
+#       · '행사가 4,000원' (정상가 비교 없이 행사가만 표기)
+PROMO_ARROW_RE = re.compile(r'공급가\s*([\d,]+)원\s*→\s*행사가\s*[\d,]+원')
+PROMO_NORMAL_RE = re.compile(r'행사가\s*·\s*정상가\s*([\d,]+)원')
+PROMO_HALIN_RE = re.compile(r'할인\s*행사(?:가)?\s*([\d,]+)원\s*→\s*[\d,]+원')
+PROMO_MONTH_RE = re.compile(r'(\d{1,2})월\s*행사상품\s*적용가\(\s*일반\s*행\s*공급가\s*([\d,]+)원')
+PROMO_TEXT_RES = [
+    re.compile(r'행사\s*상품\(\s*일반~A급\s*행사상품\s*\)'),
+    re.compile(r'시트에서는\s*\*행사\*\s*표기'),
+    re.compile(r'파격특가\s*[\d,]+원\s*기준\s*등록'),
+    re.compile(r'원문\s*옵션:\s*★?초특가★?'),
+    re.compile(r'원문\s*표기:\s*행사가'),
+    re.compile(r"원문\s*'[^']*(?:초특가|특가)[^']*'"),
+    re.compile(r'옵션\s*특가중'),
+]
+PROMO_PRICE_RE = re.compile(r'행사가\s*[\d,]+원')
+# 행사가 적용 종료일 — note 에 '행사가 X원 적용(2027-01-29 발주건까지 …)' 처럼 시작일이 찍힌 경우(공급사 CK 26견적)
+PROMO_END_RE = re.compile(r'(\d{4}-\d{2}-\d{2})\s*발주건까지')
+
+
+def won_to_int(s):
+    return int(str(s).replace(',', ''))
+
+
+def month_end_iso(year, month):
+    nm = datetime.date(year + (1 if month == 12 else 0), (month % 12) + 1, 1)
+    return (nm - datetime.timedelta(days=1)).isoformat()
+
+
+def promo_info(q, today):
+    """견적 note 원문에서 행사·특가 근거를 읽어 (promo, orig_unit, promo_end) 를 돌려준다."""
+    n = str(q.get('note') or '')
+    if not n:
+        return (False, 0, '')
+    me = PROMO_END_RE.search(n)
+    pend = me.group(1) if me else ''
+    m = PROMO_ARROW_RE.search(n)
+    if m:
+        return (True, won_to_int(m.group(1)), pend)
+    m = PROMO_NORMAL_RE.search(n)
+    if m:
+        return (True, won_to_int(m.group(1)), pend)
+    m = PROMO_HALIN_RE.search(n)
+    if m:
+        return (True, won_to_int(m.group(1)), pend)
+    m = PROMO_MONTH_RE.search(n)
+    if m:
+        mo = int(m.group(1))
+        orig = won_to_int(m.group(2))
+        if 1 <= mo <= 12:
+            yr = today.year - (1 if mo > today.month else 0)
+            return (True, orig, pend or month_end_iso(yr, mo))
+        return (True, orig, pend)
+    if any(r.search(n) for r in PROMO_TEXT_RES):
+        return (True, 0, pend)
+    if PROMO_PRICE_RE.search(n):
+        return (True, 0, pend)
+    return (False, 0, '')
 
 # Microsoft Clarity (프로젝트 zy1cn9ewwo) — 모든 공개 페이지 <head> 안에 1회 삽입 (사용자 제공 원본 그대로)
 CLARITY_MARK = 'zy1cn9ewwo'
@@ -377,7 +448,7 @@ def slim_note(q):
     return ' · '.join(parts)
 
 
-def snap_quote(q):
+def snap_quote(q, today=None):
     out = {}
     for k in SNAP_QUOTE_KEYS:
         if k == 'note':
@@ -385,6 +456,8 @@ def snap_quote(q):
             if s:
                 out[k] = s
             continue
+        if k in ('promo', 'orig_unit', 'promo_end'):
+            continue   # 아래에서 note 원문 기준으로 계산해 넣는다
         v = q.get(k)
         if v is None:
             continue
@@ -392,6 +465,15 @@ def snap_quote(q):
             continue
         out[k] = v
     out['real'] = True   # quotes_public 공개 견적은 모두 실단가(real=true)
+    # 🏷️ 행사·특가 (2026-12-29) — 최소 필드: promo(근거 있음) · orig_unit(정상 공급가) · promo_end(행사 종료일)
+    if today is not None:
+        pr, orig, pend = promo_info(q, today)
+        if pr:
+            out['promo'] = True
+            if orig:
+                out['orig_unit'] = orig
+            if pend:
+                out['promo_end'] = pend
     return out
 
 
@@ -426,7 +508,8 @@ def build_snapshot(products, quotes, reviews, cat, now_kst):
             aliases[old] = cur
     pub = [q for q in quotes if q.get('real') is True and q.get('active') is not False]
     pub_ids = set(item_ids)
-    qlist = [snap_quote(q) for q in pub if q.get('item_id') in pub_ids]
+    snap_today = now_kst.date()
+    qlist = [snap_quote(q, snap_today) for q in pub if q.get('item_id') in pub_ids]
     rev = [{'id': r.get('id'), 'quote_id': r.get('quote_id'), 'supplier_label': r.get('supplier_label') or '',
             'score': r.get('score'), 'lead_days': r.get('lead_days'), 'cs_ok': r.get('cs_ok'),
             'text': r.get('text') or '', 'buyer_label': r.get('buyer_label') or '',
@@ -533,6 +616,11 @@ def build_catalog(products, quotes, today):
     deal_qs = [q for q in pub_quotes if q.get('is_deal') is True or exp_key(q, today) == 'clear']
     deal_n = len(deal_qs)
     deal_items = len(set(q.get('item_id') for q in deal_qs if q.get('item_id') in by_item))
+    # 🏷️ 행사·특가 (note 근거) · ⏰ 임박·단기 (exp == 'short') — 전용 칩 2개의 품목 수
+    promo_qs = [q for q in pub_quotes if promo_info(q, today)[0] and q.get('item_id') in by_item]
+    promo_items = len(set(q.get('item_id') for q in promo_qs))
+    short_qs = [q for q in pub_quotes if q.get('exp') == 'short' and q.get('item_id') in by_item]
+    short_items = len(set(q.get('item_id') for q in short_qs))
     dp_n = sum(1 for q in pub_quotes if dp_provide(q))
     cheap_n = sum(1 for r in rows if r['price'] is not None and r['price'] <= 1000)
     cat_counts = {}
@@ -555,6 +643,9 @@ def build_catalog(products, quotes, today):
             'hero_free': hero_free,
             'deal': deal_n,
             'deal_items': deal_items,
+            'promo': len(promo_qs),
+            'promo_items': promo_items,
+            'short_items': short_items,
             'cheap': cheap_n,
             'dp': dp_n,
             'cat_counts': cat_counts,
@@ -1190,12 +1281,17 @@ def patch_index_html(text, cat):
     if n != 1:
         raise RuntimeError('stDate 를 찾지 못했습니다.')
 
-    # 카테고리 칩·임박·특가·1,000원 이하 칩 초기 숫자 (JS paintCatChips·paintDealStrip·paintCheapChip 과 같은 값)
-    has_deal = ' has' if st['deal_items'] else ''
-    pat = re.compile(r'(<button type="button" class="tchip dealchip)( has)?(" data-cat="__deal"[^>]*>)[^<]*<b class="catn">[^<]*</b>(</button>)')
-    text, n = pat.subn(lambda m: m.group(1) + has_deal + m.group(3) + '🔥 임박·특가 <b class="catn">%d</b>' % st['deal_items'] + m.group(4), text, count=1)
+    # 카테고리 칩·행사·특가·임박·단기·1,000원 이하 칩 초기 숫자 (JS paintCatChips·paintDealStrip·paintCheapChip 과 같은 값)
+    has_promo = ' has' if st['promo_items'] else ''
+    pat = re.compile(r'(<button type="button" class="tchip promochip)( has)?(" data-cat="__promo"[^>]*>)[^<]*<b class="catn">[^<]*</b>(</button>)')
+    text, n = pat.subn(lambda m: m.group(1) + has_promo + m.group(3) + '🔥 행사·특가 <b class="catn">%s</b>' % by(st['promo_items']) + m.group(4), text, count=1)
     if n != 1:
-        raise RuntimeError('임박·특가 카테고리 칩을 찾지 못했습니다.')
+        raise RuntimeError('행사·특가 카테고리 칩을 찾지 못했습니다.')
+    has_short = ' has' if st['short_items'] else ''
+    pat = re.compile(r'(<button type="button" class="tchip shortchip)( has)?(" data-cat="__short"[^>]*>)[^<]*<b class="catn">[^<]*</b>(</button>)')
+    text, n = pat.subn(lambda m: m.group(1) + has_short + m.group(3) + '⏰ 임박·단기 <b class="catn">%s</b>' % by(st['short_items']) + m.group(4), text, count=1)
+    if n != 1:
+        raise RuntimeError('임박·단기 카테고리 칩을 찾지 못했습니다.')
     pat = re.compile(r'(<button type="button" class="tchip" data-cat="전체" aria-pressed="true">)전체(?: <b class="catn">[^<]*</b>)?(</button>)')
     text, n = pat.subn(lambda m: m.group(1) + '전체 <b class="catn">%s</b>' % by(st['items']) + m.group(2), text, count=1)
     if n != 1:
@@ -1255,9 +1351,9 @@ def main():
 
     cat = build_catalog(products, quotes, today)
     st = cat['stats']
-    print('[2/5] 집계: 공급사 %d곳 · %s품목 · %s견적 · 비교가능 %s · 최저 %s원 · 무료배송 %s · 임박 %s · 상세페이지 %s' % (
+    print('[2/5] 집계: 공급사 %d곳 · %s품목 · %s견적 · 비교가능 %s · 최저 %s원 · 무료배송 %s · 임박 %s · 행사특가 품목 %s · 임박단기 품목 %s · 상세페이지 %s' % (
         st['suppliers'], by(st['items']), by(st['quotes']), by(st['comparable']), by(st['hero_min']),
-        by(st['hero_free']), by(st['deal']), by(st['dp'])))
+        by(st['hero_free']), by(st['deal']), by(st['promo_items']), by(st['short_items']), by(st['dp'])))
 
     # ── 파일 쓰기 전에 메모리에서 먼저 만들고 검사한다 ──
     with open(os.path.join(repo_root, 'index.html'), encoding='utf-8') as f:
