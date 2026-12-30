@@ -6892,20 +6892,24 @@
   var SITE_SHARE_TITLE = '쌀수록. | B2B 식자재 단가 비교';
   function siteShareStats(){
     if(state.items && state.items.length && state.quotes && state.quotes.length){
-      var seen = {}, byIt = {}, supN = 0, compN = 0;
+      var seen = {}, byIt = {}, supN = 0, itemsN = 0, quotesN = 0, compN = 0;
       state.quotes.forEach(function(q){
         var k = makerKeyOf(q);
         if(k && !seen[k]){ seen[k] = 1; supN++; }
         (byIt[q.itemId] = byIt[q.itemId] || []).push(q);
       });
+      /* 품목 수는 생성기(stats.items)와 같이 '공급가가 있는 견적이 1개 이상인 공개 품목'만 센다 */
       state.items.forEach(function(it){
         var qs = byIt[it.id];
-        if(!qs || qs.length < 2) return;
+        if(!qs) return;
         var n = 0;
-        for(var i = 0; i < qs.length && n < 2; i++){ if(listPriceOf(qs[i]) !== null) n++; }
+        for(var i = 0; i < qs.length; i++){ if(listPriceOf(qs[i]) !== null) n++; }
+        if(n < 1) return;
+        itemsN++;
+        quotesN += qs.length;
         if(n >= 2) compN++;
       });
-      return {sup: BY(supN), items: BY(state.items.length), quotes: BY(state.quotes.length), comp: BY(compN)};
+      return {sup: BY(supN), items: BY(itemsN), quotes: BY(quotesN), comp: BY(compN)};
     }
     /* 데이터 로딩 전이면 생성기가 매번 갱신하는 정적 숫자를 읽는다 */
     function tx(id){ var e = document.getElementById(id); return e ? String(e.textContent || '').trim() : ''; }
