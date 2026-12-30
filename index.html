@@ -13,12 +13,13 @@
 <meta property="og:site_name" content="쌀수록">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="쌀수록. | B2B 식자재 단가 비교">
-<meta property="og:description" content="가격의 마침표, 쌀수록. B2B 식자재·공구·위탁 셀러를 위한 단가 비교 플랫폼 — 공급가와 수량별 택배비 한눈에 비교.">
+<meta property="og:description" content="공급사 64곳 · 10,628개 품목 · 12,842개 실단가 견적(비교 1,704개) — B2B 식자재 공급가·택배비 한눈에 무료 비교.">
 <meta property="og:url" content="https://ssalsurok.com/">
 <meta property="og:image" content="https://ssalsurok.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:description" content="공급사 64곳 · 10,628개 품목 · 12,842개 실단가 견적(비교 1,704개) — B2B 식자재 공급가·택배비 한눈에 무료 비교.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1595,6 +1596,10 @@
   .rolebadge .rb-sw{color:#6B7280;border-left-color:#E7E5E0}
   .rolebadge[data-role="supplier"]{background:#E6F5F3;border-color:#0D9488;color:#0B6B63}
   .rolebadge[data-role="supplier"] .rb-sw{color:#0B6B63}
+  .hd-share{display:inline-flex;align-items:center;gap:4px;min-height:33px;padding:5px 12px;border:1px solid #E7E5E0;border-radius:999px;background:#FFFFFF;color:#142131;font-family:var(--sans);font-size:11.5px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+  .hd-share:hover{border-color:#0D9488;color:#0B6B63;background:#F3FBF9}
+  .hd-share:active{transform:scale(.97)}
+  .hd-share:focus-visible{outline:2px solid #0D9488;outline-offset:2px}
   /* 상단 3칸 박스 → 밑줄형 미니멀 탭 (마영 스타일) */
   .modes{display:flex;justify-content:center;gap:30px;margin-top:11px;padding:0;border-top:1px solid #F0EEE9;grid-template-columns:none}
   .modes > button, .modes > a{display:inline-block;width:auto;min-width:0;padding:10px 2px 11px;border:0;border-radius:0;background:transparent;color:#6B7280;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1.2;text-align:center;position:relative}
@@ -1618,11 +1623,13 @@
     #roleBadge .rb-sw{display:none}
     #acctBtn{order:2;min-height:31px;padding:4px 10px;font-size:10.5px}
     #adminBtn{order:3;width:31px;height:31px;border-radius:9px}
+    #shareSite{position:absolute;right:121px;bottom:7px;min-height:29px;padding:4px 10px;font-size:10.5px;z-index:2}
     .modes{justify-content:flex-start;gap:22px;margin-top:9px;padding-right:110px;min-height:41px}
     .modes > button, .modes > a{padding:10px 2px 10px}
     .modes > button b{font-size:12.5px}
   }
   @media (max-width:400px){ .lpill{display:none} }
+  @media (max-width:340px){ #shareSite{right:116px;padding:4px 8px} #shareSite .sh-tx{display:none} }
 
   /* ── 본문 · 페이지 타이틀 ── */
   main{max-width:1100px;padding:20px 18px calc(40px + env(safe-area-inset-bottom))}
@@ -2118,6 +2125,7 @@
             <rect x="2" y="11.1" width="7" height="1.7" rx=".85" fill="currentColor" opacity=".45"/>
           </svg>
         </button>
+        <button type="button" class="hd-share" id="shareSite" title="이 사이트 공유 · 카톡·문자로 보내기" aria-label="쌀수록 사이트 공유">📤 <span class="sh-tx">공유</span></button>
       </div>
     </div>
     <nav class="modes" id="modes" data-role="buyer">
@@ -6879,6 +6887,56 @@
     fallback();
     return url;
   }
+  /* ── 4-1-b) 사이트 공유 (메인 상단 [📤 공유]) — 폰·지원 브라우저는 네이티브 공유 시트(카톡·문자), PC 등 미지원은 링크 복사 ── */
+  var SITE_SHARE_URL = 'https://ssalsurok.com/';
+  var SITE_SHARE_TITLE = '쌀수록. | B2B 식자재 단가 비교';
+  function siteShareStats(){
+    if(state.items && state.items.length && state.quotes && state.quotes.length){
+      var seen = {}, byIt = {}, supN = 0, compN = 0;
+      state.quotes.forEach(function(q){
+        var k = makerKeyOf(q);
+        if(k && !seen[k]){ seen[k] = 1; supN++; }
+        (byIt[q.itemId] = byIt[q.itemId] || []).push(q);
+      });
+      state.items.forEach(function(it){
+        var qs = byIt[it.id];
+        if(!qs || qs.length < 2) return;
+        var n = 0;
+        for(var i = 0; i < qs.length && n < 2; i++){ if(listPriceOf(qs[i]) !== null) n++; }
+        if(n >= 2) compN++;
+      });
+      return {sup: BY(supN), items: BY(state.items.length), quotes: BY(state.quotes.length), comp: BY(compN)};
+    }
+    /* 데이터 로딩 전이면 생성기가 매번 갱신하는 정적 숫자를 읽는다 */
+    function tx(id){ var e = document.getElementById(id); return e ? String(e.textContent || '').trim() : ''; }
+    var ss = document.querySelector('.ss-stats');
+    var m = ss ? String(ss.textContent || '').match(/비교 가능\s*([\d,]+)/) : null;
+    return {sup: tx('heroSup'), items: tx('sumCount'), quotes: tx('stQuotes'), comp: m ? m[1] : ''};
+  }
+  function siteShare(){
+    var n = siteShareStats();
+    var text = '공급사 ' + n.sup + '곳 · ' + n.items + '품목 · ' + n.quotes + '견적 · 비교 ' + n.comp + '개 — B2B 식자재 무료 단가 비교';
+    function copy(){
+      function ok(){ toast('링크가 복사됐어요!'); }
+      function fallback(){ if(execCopy(SITE_SHARE_URL)) ok(); else toast('주소창의 링크를 복사해 주세요'); }
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          var pr = navigator.clipboard.writeText(SITE_SHARE_URL);
+          if(pr && pr.then){ pr.then(ok, fallback); return; }
+          ok(); return;
+        }
+      }catch(e){}
+      fallback();
+    }
+    if(navigator.share){
+      try{
+        var sh = navigator.share({title: SITE_SHARE_TITLE, text: text, url: SITE_SHARE_URL});
+        if(sh && sh.then){ sh.then(function(){}, function(err){ if(err && err.name === 'AbortError') return; copy(); }); return; }
+        return;
+      }catch(e){}
+    }
+    copy();
+  }
   /* 주소창에 품목 id(?item=) 붙이기/빼기 — 다른 파라미터(?admin=1 등)는 그대로 둔다 */
   function setUrlItem(id){
     try{
@@ -11208,6 +11266,8 @@
   function bind(){
     var brandHomeEl = document.getElementById('brandHome');
     if(brandHomeEl) brandHomeEl.addEventListener('click', onBrandHomeClick);
+    var siteShareBtn = document.getElementById('shareSite');
+    if(siteShareBtn) siteShareBtn.addEventListener('click', siteShare);
     document.getElementById('modes').addEventListener('click', function(e){
       /* 2번 임박·특가 바로가기: 구매처 화면의 상단 🔥 임박·특가 배너(준비 중이면 안내)로 스크롤 */
       if(e.target.closest('#tabDeal')){ goDealFromModes(); return; }

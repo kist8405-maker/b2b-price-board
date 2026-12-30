@@ -49,6 +49,11 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 HOME_DESC = '가격의 마침표, 쌀수록. B2B 식자재·공구·위탁 셀러를 위한 단가 비교 플랫폼 — 공급가와 수량별 택배비 한눈에 비교.'
 META_DESC_MAX = 80
 
+# 홈 OG / Twitter 미리보기 설명 — 매 실행마다 최신 집계(stats)로 갱신한다 (80자 이내 유지)
+def home_og_desc(st):
+    return ('공급사 %d곳 · %s개 품목 · %s개 실단가 견적(비교 %s개) — B2B 식자재 공급가·택배비 한눈에 무료 비교.'
+            % (st['suppliers'], by(st['items']), by(st['quotes']), by(st['comparable'])))
+
 # RSS 2.0 (/rss.xml) — 네이버 서치어드바이저·검색 노출용
 RSS_URL = SITE + '/rss.xml'
 RSS_TITLE = '쌀수록 | B2B 식자재 단가 비교'
@@ -1220,10 +1225,24 @@ def patch_index_html(text, cat):
         raise RuntimeError('HOME_DESC 가 %d자로 80자를 넘습니다.' % len(HOME_DESC))
     text, n1 = re.subn(r'<meta name="description" content="[^"]*">',
                        lambda m: '<meta name="description" content="%s">' % esc(HOME_DESC), text, count=1)
+    og_desc = home_og_desc(st)
+    if len(og_desc) > META_DESC_MAX:
+        raise RuntimeError('OG 설명이 %d자로 80자를 넘습니다.' % len(og_desc))
     text, n2 = re.subn(r'<meta property="og:description" content="[^"]*">',
-                       lambda m: '<meta property="og:description" content="%s">' % esc(HOME_DESC), text, count=1)
+                       lambda m: '<meta property="og:description" content="%s">' % esc(og_desc), text, count=1)
     if n1 != 1 or n2 != 1:
         raise RuntimeError('홈 meta description / og:description 자리를 찾지 못했습니다. (%d, %d)' % (n1, n2))
+    # 0-a) twitter:description — OG 설명과 같은 최신 숫자로 갱신 (없으면 twitter:card 뒤에 넣는다)
+    tw_tag = '<meta name="twitter:description" content="%s">' % esc(og_desc)
+    if '<meta name="twitter:description"' in text:
+        text, n3 = re.subn(r'<meta name="twitter:description" content="[^"]*">', lambda m: tw_tag, text, count=1)
+        if n3 != 1:
+            raise RuntimeError('twitter:description 자리를 찾지 못했습니다.')
+    else:
+        tw_card = '<meta name="twitter:card" content="summary_large_image">'
+        if tw_card not in text:
+            raise RuntimeError('twitter:card 자리를 찾지 못했습니다.')
+        text = text.replace(tw_card, tw_card + '\n' + tw_tag, 1)
 
     # 0-b) RSS 자동 발견 링크 — 없을 때만 canonical 바로 뒤에 넣는다 (멱등)
     rss_link = '<link rel="alternate" type="application/rss+xml" title="%s" href="%s">' % (esc(RSS_TITLE), esc(RSS_URL))
