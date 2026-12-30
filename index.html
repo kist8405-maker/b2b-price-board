@@ -336,7 +336,9 @@
   /* 2026-12-26 Clarity 데드클릭 개선: 공급사 코드 라벨을 탭하면 익명 코드 안내 토스트 */
   .q-sup[data-qsup]{cursor:pointer;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px}
   .q-sup[data-qsup]:active{opacity:.65}
-  .q-anon{font-size:9.5px;color:var(--ink3);white-space:nowrap;margin-left:-1px}
+  /* 2026-12-30 Clarity 데드클릭 개선: 비교 카드 헤더(.qc-head) 전체가 공급사 안내 탭 영역(업체명 비공개·배지·실단가 포함) */
+  .qc-head[data-qsup]{cursor:pointer}
+  .q-anon{font-size:9.5px;color:var(--ink3);white-space:nowrap;margin-left:-1px;cursor:pointer}
   /* 2026-12-28 관리자 전용 공급사 실명 표시 — dbIsAdmin()이고 suppliers 맵이 있을 때만 DOM에 렌더된다(정적 HTML·스냅샷 미포함) */
   .q-sup.q-sup-adm{color:#1d4ed8}
   .q-anon.q-adm{color:#1d4ed8;font-weight:700}
@@ -1016,7 +1018,7 @@
     .pmtabs button{padding:6px 9px}
     .pmtabs button span{display:none}
     .tchips{margin-bottom:4px}
-    .pmnote{margin:-1px 2px 5px;font-size:9px}
+    .pmnote{margin:-1px 2px 5px;font-size:9px;min-height:44px}
     .toolrow{margin-bottom:4px;align-items:flex-start}
     /* 정렬 칩이 5개로 늘어 좁은 화면에서는 가로 스크롤 대신 두 줄로 자연스럽게 줄바꿈해 모든 정렬이 한눈에 보이게 */
     .toolrow #sortBar{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
@@ -1668,6 +1670,8 @@
   .ctrl-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
   .sum-badge{display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;font-size:11.5px;font-weight:600;color:var(--ink3);white-space:nowrap}
   .sum-badge b{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--ink)}
+  /* 2026-12-30 CLS 개선: 개수 숫자 폭을 고정해 텍스트 교체 시 좌우 흔들림 제거 */
+  .sum-badge b,.catn,.statline b{font-variant-numeric:tabular-nums}
   .tchip.shipchip{height:34px;padding:0 12px;gap:5px;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;font-size:11.5px;font-weight:700;color:var(--ink2)}
   .tchip.shipchip input{width:14px;height:14px}
   .tchip.shipchip.on{background:var(--emerald-bg);border-color:var(--emerald);color:var(--emerald-ink);font-weight:800}
@@ -2009,7 +2013,10 @@
   .pk-chip[aria-pressed="true"]{background:#142131;border-color:#142131;color:#fff}
 
   /* 3) 최근 본 상품 바 (localStorage · 최대 8개) */
-  .recentbar{display:flex;align-items:center;gap:8px;margin:8px 0 0;min-width:0}
+  /* 2026-12-30 CLS 개선: 첫 페인트부터 자리를 예약한다 — <head> 인라인 스크립트가 최근 본 상품이 있으면 <html>에
+     has-recent 클래스를 넣고(첫 페인트 전), paintRecentBar()가 그릴 항목이 없으면 클래스를 뗀다 */
+  .recentbar{display:none;align-items:center;gap:8px;margin:8px 0 0;min-width:0}
+  html.has-recent .recentbar{display:flex;min-height:36px}
   .rb-label{flex:none;font-size:11px;font-weight:800;color:var(--ink3);white-space:nowrap;letter-spacing:-.01em}
   .rb-track{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto;padding:1px 1px 3px;-webkit-overflow-scrolling:touch}
   .rb-track::-webkit-scrollbar{display:none}
@@ -2096,6 +2103,8 @@
 <link rel="preload" href="/data/catalog.json" as="fetch" crossorigin="anonymous">
 <link rel="preconnect" href="https://cskmfnjcafphbhgyqmaq.supabase.co" crossorigin>
 <script async id="supa-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- 2026-12-30 CLS 개선: 최근 본 상품 바 자리를 첫 페인트 전에 예약 (재방문 시 36px 밀림 제거 · paintRecentBar()가 비면 해제) -->
+<script>(function(){try{var r=JSON.parse(localStorage.getItem('ssalsurok_recent_v1')||'[]');if(Array.isArray(r)&&r.length)document.documentElement.classList.add('has-recent');}catch(e){}})();</script>
 </head>
 <body>
 
@@ -2294,7 +2303,7 @@
       </div>
     </div>
 
-    <div class="recentbar" id="recentBar" aria-label="최근 본 상품" hidden></div>
+    <div class="recentbar" id="recentBar" aria-label="최근 본 상품"></div>
 
     <div class="statline">
       <span><b id="stItems">10,611</b>개 품목</span>
@@ -3312,6 +3321,44 @@
     return DB_REFRESH.promise;
   }
 
+  /* 데이터 서명 — 목록 렌더에 쓰는 items·quotes·reviews 가 이전 렌더와 '같은지'만 비교한다(순서 무관 집계 · 32bit FNV).
+     2026-12-30: 스냅샷으로 이미 그려 둔 화면에 실시간 DB(또는 재방송 갱신) 결과가 같은 데이터로 도착하면
+     목록을 다시 그리지 않으려고 추가 (불필요한 재렌더·레이아웃 이동 제거). 다르면 기존처럼 그대로 재렌더. */
+  function catalogSig(items, quotes, reviews){
+    try{
+      var fnv = function(s){
+        var h = 2166136261 >>> 0;
+        s = String(s == null ? '' : s);
+        for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+        return h >>> 0;
+      };
+      var sumI = 0, xorI = 0, sumQ = 0, xorQ = 0, i, j, nI = 0;
+      items = items || []; quotes = quotes || [];
+      /* 구매처 목록에 보이는 품목(공개 견적이 1개 이상 있는 품목)만 센다 — DB products 에는 견적 없는 승인 대기 품목도 있어 스냅샷과 개수가 다르다 */
+      var hasQ = Object.create(null);
+      for(j = 0; j < quotes.length; j++){ hasQ[quotes[j].itemId] = 1; }
+      for(i = 0; i < items.length; i++){
+        var it = items[i];
+        if(!hasQ[it.id]) continue;
+        nI++;
+        var hi = fnv(it.id + '\u0001' + (it.cat || '') + '\u0001' + (it.name || '') + '\u0001' + (it.unit || '') + '\u0001' + JSON.stringify(it.specs || {}));
+        sumI = (sumI + hi) >>> 0; xorI = (xorI ^ hi) >>> 0;
+      }
+      for(j = 0; j < quotes.length; j++){
+        /* note 는 서명에서 제외한다 — catalog.json 의 note 는 '무료배송 · 제주·도서산간 배송 불가' 같은 핵심 표기만 남긴 요약본이고
+           실시간 DB 는 원문 전체라 항상 다르다. note 로 만들어지는 값(행사·특가 promo·promoOrig·promoEnd)은 아래 객체에 이미 들어 있다. */
+        var q = quotes[j], n0 = q.note;
+        if(n0) q.note = '';
+        var hq = fnv(JSON.stringify(q));
+        if(n0) q.note = n0;
+        sumQ = (sumQ + hq) >>> 0; xorQ = (xorQ ^ hq) >>> 0;
+      }
+      var revKeys = (reviews && typeof reviews === 'object') ? Object.keys(reviews).sort() : [];
+      var hr = fnv(revKeys.map(function(k){ return k + '=' + JSON.stringify(reviews[k]); }).join('\u0002'));
+      return nI + '.' + quotes.length + '.' + revKeys.length + '.' + sumI.toString(16) + '.' + xorI.toString(16) + '.' + sumQ.toString(16) + '.' + xorQ.toString(16) + '.' + hr.toString(16);
+    }catch(e){ return ''; }
+  }
+
   function loadDbSnapshot(scope){
     var isMgr = (scope === 'manager' || scope === 'admin');
     var isAdm = (scope === 'admin');
@@ -3367,6 +3414,9 @@
         if(!BOOT.data){ try{ paintBuyerList(); }catch(e){} }
         return false;
       }
+      /* 2026-12-30: 방금 그려 둔 스냅샷(또는 지난 갱신) 데이터와 실시간 DB 결과가 같은지 비교할 준비 (비교 대상은 덮어쓰기 전 배열) */
+      var prevItems = DB.items, prevQuotes = DB.quotes, prevReviews = DB.reviews;
+      var canSkipRerender = !!(BOOT.data && prevQuotes && prevQuotes.length && !isMgr && !DB.user);
       DB.items = (pRes.data || []).map(function(it){ return {id:it.id, cat:it.cat || '', name:it.name, unit:it.unit || '개', specs:it.specs || {}}; });
       ITEM_ALIASES = Object.create(null);
       (pRes.data || []).forEach(function(it){
@@ -3376,6 +3426,16 @@
       /* 공개 API(quotes_public)는 active · approved · real=true 만 반환한다. 이중 안전장치로 한 번 더 거른다. */
       DB.quotes = (qRes.data || []).filter(function(r){ return r.real === true && r.active !== false; }).map(dbQuoteFromRow);
       DB.reviews = buildReviewMap((rRes && rRes.data) || []);
+      /* 같은 데이터면 목록·셀렉트를 다시 그리지 않는다 (다르면 sameShown=false → 기존과 동일하게 재렌더) */
+      var sameShown = false;
+      if(canSkipRerender){
+        try{
+          var prevSig = catalogSig(prevItems, prevQuotes, prevReviews);
+          var newSig = catalogSig(DB.items, DB.quotes, DB.reviews);
+          sameShown = !!prevSig && prevSig === newSig;
+          try{ window.__ssalSig = {same:sameShown, prev:prevSig, cur:newSig}; }catch(e0){}
+        }catch(e){}
+      }
       if(isMgr){
         DB.adminQuotes = ((rs[3] && rs[3].data) || []).map(function(r){
           var o = dbQuoteFromRow(r);
@@ -3398,8 +3458,13 @@
       DB_REFRESH.doneAt = Date.now();
       trustCache = {};
       loadState();
-      fillItemSelect();
-      renderBuyer();
+      if(sameShown){
+        /* 이미 같은 데이터로 그려 둔 목록 — renderBuyer()/fillItemSelect() 생략 */
+        try{ window.__ssalSkipRender = (window.__ssalSkipRender || 0) + 1; }catch(e){}
+      }else{
+        fillItemSelect();
+        renderBuyer();
+      }
       tryOpenDeepItem();   /* 공유 링크(?item=품목id)로 들어온 경우 — 데이터 로딩이 끝나면 해당 품목 비교 창을 연다 */
       renderAdmin();
       paintAdminOrders();
@@ -3500,20 +3565,44 @@
     }).catch(function(){});
   }
 
+  /* ⚡ 2026-12-30 CLS 개선: IndexedDB 캐시는 '최근에 만들어진 스냅샷'일 때만 먼저 그린다.
+     2시간이 지났거나 오늘(KST) 날짜가 아니면 옛 목록을 먼저 그리지 않고, 최신 catalog.json 이 도착했을 때 1회만 렌더한다
+     (옛/새 목록 이중 렌더로 생기던 1920×950 기준 CLS 0.04~0.125 제거 · 스냅샷 요청이 실패하면 그때만 옛 캐시로 폴백). */
+  function idbCatalogFresh(c){
+    try{
+      var v = c && c.v ? Date.parse(c.v) : NaN;
+      if(!isFinite(v)) return false;
+      var age = Date.now() - v;
+      if(age > 2 * 3600 * 1000) return false;
+      var snapDay = String(c.v).slice(0, 10);                      /* v 는 KST ISO (예: 2026-12-30T17:46:54+09:00) */
+      var todayKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      if(snapDay !== todayKst) return false;
+      return true;
+    }catch(e){ return false; }
+  }
   function bootFastData(){
-    /* ① 이 기기의 IndexedDB 캐시 — 재방문 즉시 렌더 */
-    var pCache = idbGetCatalog().then(function(c){ return c ? applyCatalog(c, 'idb') : false; }, function(){ return false; });
+    /* ① 이 기기의 IndexedDB 캐시 — 최근 스냅샷일 때만 재방문 즉시 렌더 */
+    var staleCache = null;
+    var pCache = idbGetCatalog().then(function(c){
+      if(!c) return false;
+      if(!idbCatalogFresh(c)){ staleCache = c; try{ window.__ssalIdbGet = 'stale'; }catch(e){} return false; }
+      return applyCatalog(c, 'idb');
+    }, function(){ return false; });
     /* ② 캐시 확인(수 ms) 뒤 같은 도메인 정적 스냅샷 요청 — 첫 방문에도 엣지 캐시로 빠르게
        (<head> preload 로 이미 받기 시작했으므로 지연 없음) */
     return pCache.then(function(hit){
-      if(typeof fetch !== 'function'){ BOOT.snapFail = 1; return hit; }
+      if(typeof fetch !== 'function'){ BOOT.snapFail = 1; return (!hit && staleCache) ? applyCatalog(staleCache, 'idb') : hit; }
       return fetch(CATALOG_URL, {credentials:'same-origin'}).then(function(r){
         if(!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function(data){
         idbPutCatalog(data);
         return applyCatalog(data, 'snap') || hit;
-      }).catch(function(){ BOOT.snapFail = 1; return hit; });
+      }).catch(function(){
+        BOOT.snapFail = 1;
+        if(!hit && staleCache) return applyCatalog(staleCache, 'idb');   /* 오프라인 등 네트워크 실패 시에만 옛 캐시 폴백 */
+        return hit;
+      });
     });
   }
 
@@ -6850,8 +6939,10 @@
   function paintRecentBar(){
     var host = document.getElementById('recentBar');
     if(!host) return;
+    /* ⚡ 데이터가 들어오기 전에는 <head> 스크립트가 예약한 자리(has-recent)를 그대로 둔다 */
+    if(bootPending() && !(BOOT.snapFail && BOOT.liveFail)) return;
     var ids = getRecent().filter(function(id){ return !!itemById(id); });
-    if(!ids.length){ host.hidden = true; host.innerHTML = ''; return; }
+    if(!ids.length){ host.innerHTML = ''; document.documentElement.classList.remove('has-recent'); return; }
     var chips = ids.map(function(id){
       var it = itemById(id);
       var pi = priceInfoOf(it);
@@ -6866,7 +6957,7 @@
     }).join('');
     host.innerHTML = '<span class="rb-label">🕘 최근 본 상품</span><div class="rb-track">' + chips + '</div>' +
       '<button type="button" class="rb-clear" data-rc-clear="1" aria-label="최근 본 상품 모두 지우기">지우기</button>';
-    host.hidden = false;
+    document.documentElement.classList.add('has-recent');
   }
 
   /* ── 4-1) 품목 공유 — 고유 품목 id 링크(/?item=id)를 복사하면 받는 사람이 열었을 때 바로 그 품목 비교 창이 뜬다 ── */
@@ -6932,8 +7023,13 @@
       }catch(e){}
       fallback();
     }
-    if(navigator.share){
+    /* 2026-12-30 Clarity 데드클릭 개선: OS 공유 시트는 DOM을 바꾸지 않아 PC(Windows Chrome/Edge)에서 데드 클릭으로 잡혔다.
+       → 거친 포인터(폰·태블릿 터치)에서만 navigator.share, PC(정밀 포인터)는 링크 복사 + 토스트 */
+    var coarse = false;
+    try{ coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }catch(e){}
+    if(coarse && navigator.share){
       try{
+        toast('공유 창을 열고 있어요');
         var sh = navigator.share({title: SITE_SHARE_TITLE, text: text, url: SITE_SHARE_URL});
         if(sh && sh.then){ sh.then(function(){}, function(err){ if(err && err.name === 'AbortError') return; copy(); }); return; }
         return;
@@ -8026,7 +8122,7 @@
         '<span class="q-anon">(업체명 비공개)</span>';
 
     return '<div class="qcmp' + (isLow ? ' low' : '') + (expK === 'clear' ? ' clearance' : '') + (isDealLike(q) ? ' is-deal' : '') + '" data-quote="' + q.id + '">' +
-      '<div class="qc-head">' +
+      '<div class="qc-head" data-qsup="1">' +
         supHead +
         (q.brand ? '<span class="q-brand" title="브랜드·제조사">' + esc(q.brand) + '</span>' : '') +
         badges +
@@ -11190,7 +11286,32 @@
   }
 
   /* ───────── 헤더 쌀수록 로고 클릭 → 첫 화면(단가 비교 · 기본 상태)으로 초기화 ───────── */
+  /* 2026-12-30 Clarity 데드클릭 개선: 이미 첫 화면 기본 상태인지 판단 — 열린 시트·검색어·필터·정렬·주소 파라미터·스크롤이 모두 없으면 '첫 화면이에요' 토스트로 반응을 보여 준다 */
+  function isHomeClean(){
+    var wraps = ['compareWrap','marginWrap','cartWrap','sheetWrap','reviewWrap','authWrap','mergeWrap','dealWrap','roleWrap'];
+    for(var i = 0; i < wraps.length; i++){
+      var w = document.getElementById(wraps[i]);
+      if(w && !w.hidden) return false;
+    }
+    if(state.view !== 'buyer') return false;
+    if(String(state.search || '').trim()) return false;
+    if(state.cat !== '전체' || state.exp !== '전체' || state.temp !== '전체' || state.pay !== '전체' || state.trust !== 'all' || state.dp !== 'all') return false;
+    if(state.fav || state.cheap || state.shipFree || state.shipInc) return false;
+    if(state.sort !== 'price' || state.sortTouched) return false;
+    if(state.pm !== 'buy') return false;
+    if((state.visibleLimit || VIEW_PAGE_SIZE) !== VIEW_PAGE_SIZE) return false;
+    var qEl = document.getElementById('q');
+    if(qEl && String(qEl.value || '').trim()) return false;
+    var mf = document.getElementById('moreFilters');
+    if(mf && !mf.hidden) return false;
+    var sug = document.getElementById('qSug');
+    if(sug && !sug.hidden) return false;
+    try{ if(location.search || location.hash) return false; }catch(e){}
+    if((window.pageYOffset || window.scrollY || document.documentElement.scrollTop || 0) > 0) return false;
+    return true;
+  }
   function resetToHome(){
+    var wasClean = isHomeClean();
     /* 열린 시트·모달은 모두 닫는다 */
     try{ closeCompare(); }catch(e){}
     try{ closeMargin(); }catch(e){}
@@ -11259,6 +11380,7 @@
     }catch(e){}
 
     try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0, 0); }
+    toast(wasClean ? '첫 화면이에요' : '처음 화면으로 돌아왔어요');
   }
   function onBrandHomeClick(e){
     /* 새 탭·새 창 열기(수정키·휠 클릭)는 브라우저 기본 동작에 맡긴다 */
