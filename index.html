@@ -1772,8 +1772,9 @@
   .irow:hover{border-color:#CFCBC2;box-shadow:0 5px 16px rgba(20,33,49,.06)}
   .irow:active{transform:none;border-color:var(--emerald)}
   .irow:focus-visible{outline:2px solid var(--emerald);outline-offset:1px}
-  .ir-thumb{width:44px;height:44px;border-radius:11px;background:#F4F2EC;display:grid;place-items:center;font-size:20px;line-height:1;flex:none;user-select:none}
-  @media (prefers-color-scheme:dark){ .ir-thumb{background:var(--surface2)} }
+  .ir-thumb{width:44px;height:44px;border-radius:11px;background:#F4F2EC;display:grid;place-items:center;font-size:20px;line-height:1;flex:none;user-select:none;overflow:hidden}
+  .ir-thumb img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+  @media (prefers-color-scheme:dark){ .ir-thumb{background:var(--surface2)} .ir-thumb img{opacity:.96} }
   .ir-main{min-width:0}
   .ir-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   .ir-name{font-size:14.5px;font-weight:700;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
@@ -1984,7 +1985,8 @@
   .qs-row{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:10px;cursor:pointer}
   .qs-row:hover{background:var(--surface2)}
   .qs-row.on{background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--emerald)}
-  .qs-emo{flex:none;width:28px;height:28px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;font-size:15px;line-height:1}
+  .qs-emo{flex:none;width:28px;height:28px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;font-size:15px;line-height:1;overflow:hidden}
+  .qs-emo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
   .qs-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
   .qs-name{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .qs-sub{font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6874,7 +6876,7 @@
     var cmp = makers > 0 ? '<span class="qs-cmp' + (makers > 1 ? ' multi' : '') + '" title="비교 가능한 공급사 수">' + makers + '곳 비교</span>' : '';
     var price = pi.value === null ? '' : '<span class="qs-price" title="' + esc(pi.label) + '"><b>' + BY(pi.value) + '</b><small>원/' + esc(unit) + '</small></span>';
     return '<div class="qs-row" id="qs-row-' + i + '" role="option" aria-selected="false" data-sug="' + esc(it.id) + '">' +
-      '<span class="qs-emo" aria-hidden="true">' + catEmoji(it.cat) + '</span>' +
+      '<span class="qs-emo" aria-hidden="true">' + thumbImgHTML(it, 28) + '</span>' +
       '<span class="qs-main"><span class="qs-name">' + esc(dispName(it)) + '</span><span class="qs-sub">' + esc(it.cat || '기타') + (pi.label ? ' · ' + esc(pi.label) : '') + '</span></span>' +
       cmp + price +
     '</div>';
@@ -7300,6 +7302,352 @@
   /* 보기 방식별 품목 렌더 (2026-12-22 마영 스타일 개편) — 기본은 리스트형 행, '카드' 전환 시 기존 컴팩트 카드 그리드 */
   var CAT_EMOJI = {'수산물':'🐟','채소':'🥬','육류':'🥩','가공·간편식':'🍱','김치·반찬':'🥘','과일':'🍎','소스·장류':'🧂','쌀·곡물':'🌾','유제품':'🥛','음료':'🥤'};
   function catEmoji(c){ return CAT_EMOJI[c] || '📦'; }
+  /* ── 품목 대표 썸네일 규칙 (2026-12-31 · thumb_rules.py 이식, 240 슬러그 + 10 기본 컷) ── */
+  var THUMB_BASE = 'assets/thumbs/';
+  var THUMB_DEFAULT = {'과일':'cat-fruit', '채소':'cat-vegetable', '수산물':'cat-seafood', '육류':'cat-meat', '가공·간편식':'cat-processed', '김치·반찬':'cat-kimchi', '소스·장류':'cat-sauce', '쌀·곡물':'cat-grain', '음료':'cat-drink', '유제품':'cat-dairy'};
+  var THUMB_RULES = {
+    '과일': [
+      ['cherry-tomato', /대추방울|방울\s?토마토|스테비아|흑대추|루비벨|찰토마토/],
+      ['tomato', /토마토/],
+      ['gotgam', /곶감|반건시|건시|감말랭이|호두말이/],
+      ['mandarin', /감귤|한라봉|천혜향|레드향|천아향|세토카|청견|카라향|황금향|하귤|노지|조생|타이벡|금귤|낑깡|홍매향|홍미향|동백향|불로초|루비에스|귤림원|귤(?=\s|\d|$)/],
+      ['persimmon', /단감|대봉감|대봉|홍시|반시|부유|태추|차랑|감(?!숙|홍|귤|말랭|자|이|꽃|잎)/],
+      ['apple', /사과|부사|시나노\s?골드|홍로|아오리|감홍|후지|윈터프린스|엔비|산하홍/],
+      ['kiwi', /키위|참다래|다래|해금/],
+      ['strawberry', /딸기|설향|킹스베리|금실|죽향|홍희/],
+      ['blueberry', /블루베리/],
+      ['avocado', /아보카도/],
+      ['lemon', /레몬/],
+      ['lime', /라임/],
+      ['orange', /오렌지/],
+      ['grapefruit', /자몽/],
+      ['cherry', /체리/],
+      ['grape', /포도|샤인머스켓|거봉|캠벨|델라웨어|샤인/],
+      ['pineapple', /파인애플/],
+      ['banana', /바나나/],
+      ['mango', /망고/],
+      ['melon', /멜론|메론|머스크/],
+      ['watermelon', /수박/],
+      ['pear', /배(?!추|즙|양|기|달|도|송|나물|가|로|분)/],
+      ['peach', /복숭아|황도|백도|천도/],
+      ['pomegranate', /석류/],
+      ['jujube', /대추/],
+      ['chestnut', /밤|약단밤|공주밤|옥광밤|대보밤|생율밤|피밤|알밤|깐밤/],
+      ['walnut', /호두/],
+      ['peanut', /땅콩/],
+      ['ginkgo', /은행/],
+      ['kohlrabi', /콜라비/],
+      ['spinach', /보물초|섬초|시금치/],
+      ['dragonfruit', /용과/],
+      ['yuzu', /유자/],
+      ['quince', /모과/],
+      ['berry', /오디|복분자|라즈베리|블랙베리|크랜베리|아사이베리|산딸기|블랙커런트|구스베리|아로니아/],
+      ['dried-fruit', /건포도|건자두|건망고|건살구|건무화과/],
+    ],
+    '채소': [
+      ['cherry-tomato', /대추방울|방울\s?토마토|스테비아|흑대추|루비벨|찰토마토/],
+      ['tomato', /토마토/],
+      ['corn', /옥수수|미백|대학찰|홍찰/],
+      ['sweetpotato-hobak', /호박고구마|꿀고구마|호풍미|밤고구마|꿀밤고구마|베니하루카|당근고구마/],
+      ['sweetpotato', /고구마|자색고구마/],
+      ['potato', /감자|수미|두백|설봉|새봉|홍감자/],
+      ['carrot', /당근|구좌당근/],
+      ['onion', /양파/],
+      ['garlic', /마늘|한접|알마늘|통마늘|깐마늘|다진마늘/],
+      ['ginger', /생강/],
+      ['radish', /월동무|수박무|고랭지무|알타리무|다발무|알타리|무우|(?:^|[\s(\[])무(?=[\s\d(·\/]|$)/],
+      ['jeolim-baechu', /절임배추/],
+      ['cabbage', /알배기|쌈배추|배추/],
+      ['cabbage-round', /양배추|적채|적양배추|양상추/],
+      ['pear', /배(?!추|양|기|달|도|송|나물|가|로|분)/],
+      ['strawberry', /딸기|설향|금실|홍희|킹스베리/],
+      ['lemon', /레몬/],
+      ['mandarin', /감귤|한라봉|천혜향/],
+      ['yuzu', /유자/],
+      ['kohlrabi', /콜라비/],
+      ['beet', /비트/],
+      ['paprika', /파프리카/],
+      ['chili', /청양고추|꽈리고추|홍고추|풋고추|오이고추|할라피뇨|고추/],
+      ['cucumber', /오이/],
+      ['pumpkin', /애호박|단호박|늙은호박|쥬키니|호박/],
+      ['broccoli', /브로콜리|브로컬리/],
+      ['spinach', /보물초|섬초|시금치/],
+      ['bomdong', /봄동/],
+      ['chive', /부추/],
+      ['waterdropwort', /미나리/],
+      ['salad-greens', /샐러드채소|유러피언샐러드|유러피안샐러드|라디치오|샐러드/],
+      ['naengi', /냉이/],
+      ['misutgaru', /미숫가루/],
+      ['rice-cake', /떡/],
+      ['gat', /돌산갓|생갓|홍갓|청갓|절임갓|(?:^|[^쑥])갓(?=\s*\d)/],
+      ['shiitake', /표고/],
+      ['mushroom', /버섯|새송이|느타리|팽이|양송이|만가닥|송이|목이/],
+      ['green-onion', /대파|쪽파|실파|풋파/],
+      ['chili', /청양고추|꽈리고추|홍고추|풋고추|오이고추|할라피뇨|고추/],
+      ['perilla-leaf', /깻잎/],
+      ['burdock', /우엉/],
+      ['bellflower-root', /도라지/],
+      ['yam', /참마|산마|히카마|안동마|산약마|영여자|(?:^|[\s(\[])마(?=[\s\d(]|$)/],
+      ['honey', /꿀/],
+      ['chili-powder', /고춧가루/],
+      ['rice-cake', /떡/],
+      ['misutgaru', /미숫가루/],
+      ['porridge', /죽/],
+    ],
+    '수산물': [
+      ['gwamegi', /과메기/],
+      ['semi-dried-squid', /피데기|반건조\s?오징어/],
+      ['hanchi', /한치/],
+      ['cuttlefish', /갑오징어/],
+      ['webfoot-octopus', /주꾸미|쭈꾸미/],
+      ['crab', /대게|홍게|꽃게|돌게|털게|참게|박달게|왕게|킹크랩|랍스터|랍스타|바닷가재|암게|숫게|범게|황게|갯가재/],
+      ['squid', /오징어|호래기|이카소멘|숏다리|다리살|말랑다리|짧다리|미니다리|망족|장족|백족|꼴뚜기|징어|열기/],
+      ['octopus', /문어/],
+      ['small-octopus', /낙지/],
+      ['abalone', /전복/],
+      ['cockle', /꼬막/],
+      ['scallop', /가리비|관자|호타테/],
+      ['croaker', /조기|굴비|황석어/],
+      ['oyster', /석화|하프셸|하프쉘|굴/],
+      ['mussel', /홍합|담치/],
+      ['seasquirt', /멍게/],
+      ['seacucumber', /해삼/],
+      ['shrimp', /새우|대하|블랙타이거|흰다리|꽃새우|보리새우|킹새우|딱새우|중하|동백하/],
+      ['flounder', /광어/],
+      ['rockfish', /우럭/],
+      ['sanddab', /도다리|간재미/],
+      ['yellowtail', /방어/],
+      ['salmon', /연어/],
+      ['tuna', /참치|다랑어/],
+      ['pollack', /명태|동태|노가리|코다리|황태|북어/],
+      ['anglerfish', /아귀|아구/],
+      ['eel', /장어|하모/],
+      ['clam', /바지락|모시조개|백합|백상합|대합|키조개|맛조개|동죽|개조개|조개|모시/],
+      ['whelk', /골뱅이|소라|고동|배말/],
+      ['bangeo-fish', /병어|민어|부세/],
+      ['hairtail', /갈치/],
+      ['mackerel', /고등어|고갈비/],
+      ['spanish-mackerel', /삼치/],
+      ['jeoneo', /전어/],
+      ['imyeonsu', /임연수/],
+      ['gamtae', /감태/],
+      ['tot', /톳/],
+      ['laver', /곱창김|재래김|돌김|파래김|조미김|도시락김|김부각|김자반|구이김|곱창|도시락|자반|(?:^|[\s(\[])김(?=[\s\d(]|$)/],
+      ['seaweed', /미역|곰피|꼬시래기|해초|청각/],
+      ['kelp', /다시마/],
+      ['anchovy', /멸치/],
+      ['jwipo', /쥐포|진미채|오징어채|어포/],
+      ['dried-pollack', /황태채|북어채|명태채|먹태|명엽채/],
+      ['sea-urchin', /성게|우니/],
+      ['flatfish', /가자미|박대/],
+      ['skate', /홍어/],
+      ['conger', /붕장어|아나고|하모/],
+      ['sea-bream', /돔|도미/],
+      ['sea-bass', /농어|능성어|능성바리|붉바리|점성어/],
+      ['beef-tartare', /뭉티기|사시미|육회/],
+      ['mushroom', /목이버섯/],
+    ],
+    '육류': [
+      ['dakgalbi', /닭갈비/],
+      ['chicken', /닭/],
+      ['beef-tartare', /육회/],
+      ['pork-belly-sliced', /대패/],
+      ['pork-belly', /삼겹|오겹살|냉삼/],
+      ['pork-neck', /목살|목심/],
+      ['pork-back', /뒷고기/],
+      ['pork-shoulder', /앞다리|목전지|전지|제육|보쌈/],
+      ['pork-skirt', /갈매기살|가브리살|항정살|제비추리|껍데기|도깨비살|뽈살/],
+      ['pork-rib', /돼지갈비|등갈비|돈등갈비|폭립|쪽립|스페어립|오돌뼈|뼈찜/],
+      ['pork-neckbone', /등뼈|목뼈|잡뼈|감자탕/],
+      ['pork-feet', /족발|앞족|뒷족|슈바인학센|미니족/],
+      ['pork-offal', /막창|곱창|대창|천엽|소간|염통|오소리감투|도래창|오소리|소창|꼬랑지/],
+      ['beef-sirloin', /등심/],
+      ['beef-tenderloin', /안심/],
+      ['beef-striploin', /채끝/],
+      ['beef-chuck', /차돌박이|부채살|토시살|갈비살|안창살|치마살|업진살|살치살|우삼겹|차돌|업진|척아이롤|눈꽃살|치마|보섭/],
+      ['beef-stew', /양지|사태|국거리|설도|우둔|홍두깨|다짐육|장조림|찌개용|수육|스지|소머리|설깃/],
+      ['beef-rib', /갈비/],
+      ['beef-bone', /사골|도가니/],
+      ['bulgogi', /불고기|주물럭/],
+      ['steak', /스테이크|립아이|로스/],
+      ['pork-bbq', /왕구이|양념돼지구이|돼지구이/],
+      ['chicken', /닭|치킨|옛날통닭/],
+      ['egg', /계란|달걀|유정란|대란|중란|특란|왕란|구운란|맥반석|난각|유정란/],
+      ['duck', /오리/],
+      ['meat-set', /선물세트|모듬|모둠|세트|한판|한마리|마카세|투뿔|투쁠/],
+    ],
+    '가공·간편식': [
+      ['apple', /시나노골드/],
+      ['san-yangsam', /산양삼|년근/],
+      ['pollack', /코다리|반건조\s?명태/],
+      ['whelk', /고동|골뱅이/],
+      ['chestnut', /맛밤/],
+      ['tteokgalbi', /떡갈비/],
+      ['tteokbokki', /떡볶이|쫄볶이/],
+      ['tteokguk-tteok', /떡국떡/],
+      ['injeolmi', /인절미/],
+      ['rice-cake', /떡류|찹쌀떡|개떡|가래떡|쑥떡|떡/],
+      ['kalguksu', /칼국수|칼제비|수제비/],
+      ['naengmyeon', /소바|냉면|콩국수|쫄면/],
+      ['pizza', /피자/],
+      ['pizza-dough', /도우|또띠아|또띠아|토르티야|피타/],
+      ['dim-sum', /창펀|딤섬|교자|사모사|짜조|쇼마이|하가우|완탕|춘권/],
+      ['mandu', /만두/],
+      ['fried-food', /돈까스|고로케|튀김|멘보샤|오코노미야끼|타코야끼|까스|감바스|치즈스틱|치즈볼|롱치즈롤|어니언링|깐쇼|새우튀김|새우까스/],
+      ['jeon', /전(?=$|[^A-Za-z0-9_\uAC00-\uD7A3])/],
+      ['gukbap', /국밥/],
+      ['haejangguk', /해장국/],
+      ['tang', /도가니탕|추어탕|감자탕|갈비탕|곰탕|설렁탕|삼계탕|닭볶음탕|알탕|짬뽕탕|마라탕|나가사끼|샤브샤브|술찜|탕(?=$|[^A-Za-z0-9_\uAC00-\uD7A3])|탕\s|탕$|짜글이/],
+      ['jjigae', /전골|찌개|육개장/],
+      ['fishball', /피쉬볼/],
+      ['eomuk', /어묵|오뎅|가마보꼬/],
+      ['dakbal', /닭발/],
+      ['gopchang', /곱창|막창|대창/],
+      ['dakgalbi', /닭갈비/],
+      ['jjim', /찜|조림/],
+      ['steamed-bun', /꽃빵|찐빵|호빵/],
+      ['bread', /빵|바게트|포카차|중화번|핫도그|포카차|브레드/],
+      ['snack', /강정|과자|약과|화과자|전병|모찌|만쥬|쫀디기|초코|초콜릿|칩|완두콩/],
+      ['sorbet', /샤베트|빙수|아이스크림/],
+      ['porridge', /죽/],
+      ['misutgaru', /미숫가루/],
+      ['tangsuyuk', /탕수육|꿔바로우/],
+      ['fried-chicken', /치킨|통닭|버팔로|스파이시윙|너겟|불닭/],
+      ['sausage', /소시지|소세지|핫바|비엔나/],
+      ['nut-butter', /땅콩버터|넛버터|아몬드버터/],
+      ['nuts', /피스타치오|마카다미아|아몬드|호두|캐슈|땅콩|해바라기씨|호박씨|헤이즐넛/],
+      ['dried-fruit', /건포도|건바나나|바나나칩|크랜베리|말랭이|푸룬|반건조 살구|건살구/],
+      ['ginkgo', /은행/],
+      ['sweetpotato', /고구마/],
+      ['pumpkin', /단호박/],
+      ['mung-bean', /녹두/],
+      ['egg', /유정란|달걀/],
+      ['duck', /오리/],
+      ['chicken', /닭/],
+      ['bulgogi', /불고기/],
+      ['beef-tartare', /육회/],
+      ['pork-belly', /삼겹/],
+      ['pork-shoulder', /제육|전지/],
+      ['pork-rib', /오돌뼈/],
+      ['webfoot-octopus', /주꾸미|쭈꾸미/],
+      ['small-octopus', /낙지/],
+      ['squid', /오징어/],
+      ['shrimp', /새우/],
+      ['jwipo', /어포/],
+      ['dried-pollack', /먹태/],
+      ['hairtail', /갈치/],
+      ['flatfish', /가자미/],
+      ['mackerel', /고등어/],
+      ['salmon', /연어/],
+      ['croaker', /조기/],
+      ['doenjang', /청국장|된장/],
+      ['yam', /참마/],
+      ['yogurt', /요거트|요구르트/],
+      ['cheese', /치즈/],
+      ['lime', /핑거라임/],
+      ['potato', /감자/],
+      ['meat-set', /모듬|모둠|한마리|세트|홈파티|마카세/],
+    ],
+    '김치·반찬': [
+      ['apple', /시나노골드|혼합과|주스용/],
+      ['jeolim-baechu', /절임배추/],
+      ['baechu-kimchi', /포기김치|배추김치|맛김치|볶음김치|매운김치/],
+      ['geotjeori', /겉절이/],
+      ['chonggak-kimchi', /총각김치|알타리/],
+      ['yeolmu-kimchi', /열무/],
+      ['onion-kimchi', /양파김치/],
+      ['pa-kimchi', /(?:^|[^양])파김치|파지/],
+      ['gat-kimchi', /갓김치|돌산갓|갓물김치|생갓|절임갓/],
+      ['dongchimi', /동치미|나박|물김치/],
+      ['baek-kimchi', /백김치/],
+      ['kkakdugi', /깍두기|석박지|섞박지/],
+      ['mukeunji', /묵은지/],
+      ['bossam-kimchi', /보쌈/],
+      ['oi-sobagi', /오이소박이|오이부추김치|오이지/],
+      ['eolgari-kimchi', /얼갈이/],
+      ['jangajji', /장아찌|오복지|고들빼기|궁채|알마늘|절임류/],
+      ['saeu-jang', /새우장|만난새우|대하장/],
+      ['jogae-jang', /꼬막장|조개장|꼬막/],
+      ['gyeran-jang', /계란장/],
+      ['gejang', /게장|꽃게|돌게|황게|모듬장/],
+      ['jeotgal', /젓갈|젓(?=$|[^A-Za-z0-9_\uAC00-\uD7A3])|명란|창난|오징어젓|낙지젓|갈치속젓|미더덕쌈젓|가리비젓|청어알|어리굴젓/],
+      ['muchim', /무침/],
+      ['jwipo', /진미채/],
+      ['persimmon', /단감/],
+      ['grape', /샤인머스켓|포도/],
+      ['pork-feet', /미니족|쪽발|족발/],
+      ['shrimp', /대하/],
+      ['octopus', /문어/],
+      ['eel', /장어/],
+    ],
+    '소스·장류': [
+      ['sesame-oil', /참기름/],
+      ['perilla-oil', /들기름/],
+      ['seed-oil', /햄프씨드|씨드오일/],
+      ['kimchi-seasoning', /김치양념|김장양념/],
+      ['chili-powder', /고춧가루/],
+      ['salt', /솔트|소금/],
+      ['wasabi', /와사비/],
+      ['vinegar', /떙초|식초/],
+      ['nut-butter', /넛버터|땅콩버터|아몬드버터/],
+      ['sesame', /통깨|깨소금|검은깨/],
+      ['chogochujang', /초장/],
+      ['fish-sauce', /액젓/],
+      ['tteokbokki-sauce', /떡볶이/],
+      ['marasauce', /마라/],
+      ['cutlet-sauce', /돈까스/],
+      ['teriyaki-sauce', /데리야끼/],
+      ['chicken-sauce', /치킨|유린기/],
+      ['mayo', /마요/],
+      ['dressing', /드레싱/],
+      ['soup-base', /스프/],
+      ['eel-sauce', /장어/],
+      ['chili-sauce', /매운|매운중독|캡사이신|칠리/],
+      ['dipping-sauce', /디핑|오지치즈|갈릭|골뱅이/],
+      ['seasoning', /쯔란|제피|콩가루|만능소스|마늘소스|케이퍼|강정소스|비빔장|먹태깐부/],
+    ],
+    '쌀·곡물': [
+      ['seoritae', /서리태/],
+      ['black-bean', /쥐눈이콩/],
+      ['red-bean', /팥/],
+      ['mung-bean', /녹두/],
+      ['cowpea', /동부콩/],
+      ['tiger-bean', /호랑이콩/],
+      ['barley', /보리/],
+      ['black-rice', /흑찰미|흑미/],
+      ['colored-rice', /영양쌀|강황쌀|클로렐라쌀|토마코펜|홍국쌀|블루베리쌀/],
+      ['rice', /쌀|일반미|신동진|고시히카리|삼광미|라이스|미(?=$|[^A-Za-z0-9_\uAC00-\uD7A3])/],
+    ],
+    '음료': [
+      ['pear-juice', /배즙/],
+      ['apple-juice', /사과즙/],
+      ['strawberry-preserve', /딸기청/],
+      ['grape-base', /포도/],
+      ['onion-juice', /양파즙/],
+      ['sikhye', /식혜/],
+    ],
+    '유제품': [
+      ['cheese', /치즈/],
+    ],
+  };
+  function thumbSlugFor(item){
+    var rs = THUMB_RULES[item.cat] || [], nm = item.name || '';
+    for(var i = 0; i < rs.length; i++){ if(rs[i][1].test(nm)) return rs[i][0]; }
+    return THUMB_DEFAULT[item.cat] || 'cat-fruit';
+  }
+  function thumbErr(img){
+    var fb = img.getAttribute('data-fb');
+    if(fb && img.getAttribute('src') !== fb){ img.setAttribute('src', fb); return; }
+    var p = img.parentNode; if(p){ p.textContent = img.getAttribute('data-cat') || ''; }
+  }
+  function thumbImgHTML(item, w){
+    var s = thumbSlugFor(item), d = THUMB_DEFAULT[item.cat] || 'cat-fruit';
+    return '<img src="' + THUMB_BASE + s + '.webp" width="' + w + '" height="' + w + '" alt="" loading="lazy" decoding="async"' +
+      ' data-fb="' + THUMB_BASE + d + '.webp" data-cat="' + catEmoji(item.cat) + '" onerror="thumbErr(this)">';
+  }
+  function thumbHTML(item){
+    return '<span class="ir-thumb" aria-hidden="true">' + thumbImgHTML(item, 44) + '</span>';
+  }
   function itemHTML(item, index){
     return state.viewMode === 'card' ? itemCardHTML(item, index) : itemRowHTML(item, index);
   }
@@ -7372,7 +7720,7 @@
     var dealQ = qs.filter(isDealLike)[0];
     var badges = cardBadgesHTML(item, pi.quote);
     return '<article class="item ccard irow' + (dealQ ? ' is-deal' : '') + '" data-card="' + item.id + '" data-open="' + item.id + '" tabindex="0" role="button" aria-label="' + esc(dname) + ' · 공급사별 비교 열기">' +
-      '<span class="ir-thumb" aria-hidden="true">' + catEmoji(item.cat) + '</span>' +
+      thumbHTML(item) +
       '<div class="ir-main">' +
         '<div class="ir-top"><span class="ir-name">' + esc(dname) + '</span>' +
           (badges ? '<span class="ir-badges">' + badges + '</span>' : '') +
