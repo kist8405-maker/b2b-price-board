@@ -12160,21 +12160,69 @@
       if(sugIdx >= sugList.length) sugIdx = -1;
       sugPaintActive();
     }
+    /* 2027-01-01 모바일 탭 패치 — 터치 탭이 blur 타이머에 지워지기 전에 바로 픽한다.
+       · 터치: touchstart 좌표 기록 → touchend 에서 이동 10px 이하일 때만 픽(스크롤·드래그는 무시)
+       · PC: mousedown 기본동작을 막아 입력 포커스 유지 → click 으로 픽
+       · 터치 뒤 따라오는 합성 click 은 가드로 중복 실행 방지 */
+    var sugTouchStart = null, sugTouching = false, sugTouchTimer = 0, sugClickGuardUntil = 0, sugPickAt = 0;
+    function sugEndTouch(){
+      sugTouchStart = null;
+      if(sugTouchTimer){ clearTimeout(sugTouchTimer); sugTouchTimer = 0; }
+      sugTouching = false;
+    }
+    function sugRowOf(t){ return (t && t.closest) ? t.closest('[data-sug]') : null; }
     function sugPick(id){
+      if(id === null || id === undefined) return;
+      id = String(id);
       var it = itemById(id);
       if(!it) return;
+      var pid = String(it.id != null ? it.id : id);   /* 병합 별칭이면 실제 품목 id로 */
       var nm = String(it.name || dispName(it));
+      if(searchTimer){ clearTimeout(searchTimer); searchTimer = null; }   /* 대기 중인 디바운스 검색 취소 */
+      sugPickAt = Date.now();
+      sugClickGuardUntil = sugPickAt + 700;
+      sugEndTouch();
       closeSug();
+      try{ qEl.blur(); }catch(e){}   /* 모바일 키보드 닫기 → 모달 가독성 */
       qEl.value = nm;
       state.search = nm;
       state.visibleLimit = VIEW_PAGE_SIZE;
       runSearchRender();
-      openCompare(id);   /* 품목 상세 모달 바로 열기 */
+      openCompare(pid);   /* 품목 상세 모달 바로 열기 (뒤로가기 → 이 모달만 닫힘) */
     }
     if(sugBox){
-      sugBox.addEventListener('mousedown', function(e){ e.preventDefault(); });   /* 입력 포커스 유지(클릭 전에 닫히지 않게) */
+      sugBox.addEventListener('mousedown', function(e){ e.preventDefault(); });   /* 입력 포커스 유지(PC 클릭 전에 닫히지 않게) */
+      sugBox.addEventListener('touchstart', function(e){
+        if(!e.touches || e.touches.length !== 1) return;
+        var t = e.touches[0];
+        sugTouchStart = {x:t.clientX, y:t.clientY, moved:false};
+        sugTouching = true;
+        if(sugTouchTimer) clearTimeout(sugTouchTimer);
+        sugTouchTimer = setTimeout(sugEndTouch, 1500);   /* touchend·cancel 이 안 와도 갇히지 않게 */
+      }, {passive:true});
+      sugBox.addEventListener('touchmove', function(e){
+        if(!sugTouchStart || !e.touches || !e.touches.length) return;
+        var t = e.touches[0];
+        if(Math.abs(t.clientX - sugTouchStart.x) > 10 || Math.abs(t.clientY - sugTouchStart.y) > 10) sugTouchStart.moved = true;
+      }, {passive:true});
+      sugBox.addEventListener('touchend', function(e){
+        var st = sugTouchStart;
+        if(!st) return;
+        var t = (e.changedTouches && e.changedTouches[0]) || null;
+        var dx = t ? Math.abs(t.clientX - st.x) : 0, dy = t ? Math.abs(t.clientY - st.y) : 0;
+        var scrolled = st.moved || dx > 10 || dy > 10;
+        sugEndTouch();
+        sugClickGuardUntil = Date.now() + 700;   /* 터치 뒤 합성 click·중복 픽 방지 */
+        if(scrolled) return;   /* 스크롤·드래그로 손가락을 옮긴 경우는 픽하지 않는다 */
+        var r = sugRowOf(e.target);
+        if(!r) return;
+        e.preventDefault();   /* 터치 뒤 따라오는 합성 mouse·click 차단 */
+        sugPick(r.getAttribute('data-sug'));
+      }, {passive:false});
+      sugBox.addEventListener('touchcancel', function(){ sugEndTouch(); sugClickGuardUntil = Date.now() + 700; }, {passive:true});
       sugBox.addEventListener('click', function(e){
-        var r = e.target && e.target.closest ? e.target.closest('[data-sug]') : null;
+        if(Date.now() - sugPickAt < 700 || Date.now() < sugClickGuardUntil) return;   /* 터치 픽·스크롤 뒤 중복 click 무시 */
+        var r = sugRowOf(e.target);
         if(!r) return;
         sugPick(r.getAttribute('data-sug'));
       });
@@ -12191,12 +12239,14 @@
     });
     qEl.addEventListener('focus', function(){ if((qEl.value || '').trim()) sugRender(); });
     qEl.addEventListener('blur', function(){
-      setTimeout(function(){
+      function sugBlurCheck(){
         if(!sugBox || sugBox.hidden) return;
+        if(sugTouching){ setTimeout(sugBlurCheck, 120); return; }   /* 손가락이 추천 항목 위에 있는 동안은 닫지 않고 기다린다 */
         var ae = document.activeElement;
         if(ae && sugBoxHas(sugBox, ae)) return;
         closeSug();
-      }, 150);
+      }
+      setTimeout(sugBlurCheck, 350);
     });
     function sugBoxHas(box, el){ try{ return !!(box && el && box.contains && box.contains(el)); }catch(e){ return false; } }
     document.addEventListener('click', function(e){
