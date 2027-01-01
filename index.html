@@ -3963,6 +3963,7 @@
     if(!DB.user){ gateMember(); return; }
     paintMyOrders();
     document.getElementById('myOrdersWrap').hidden = false;
+    hsModalOpen({t:'myorders'});
     if(DB.client){
       DB.client.from('orders').select('*').eq('buyer_id', DB.user.id).order('created_at', {ascending:false}).limit(50)
         .then(function(r){ if(r && !r.error && DB.user){ DB.myOrders = r.data || []; paintMyOrders(); } }, function(){});
@@ -3973,7 +3974,7 @@
       fulQ.then(function(r){ if(r && !r.error && DB.user){ DB.myFulfillments = r.data || []; paintMyOrders(); } }, function(){});
     }
   }
-  function closeMyOrders(){ var w = document.getElementById('myOrdersWrap'); if(w) w.hidden = true; }
+  function closeMyOrders(){ var w = document.getElementById('myOrdersWrap'); if(w) w.hidden = true; hsModalClosed('myorders'); }
   function paintReorderNote(lines){
     var el = document.getElementById('cartReorderNote');
     if(!el) return;
@@ -4112,8 +4113,9 @@
     if(mode === 'login' || mode === 'signup') authMode = mode;
     paintAuthSheet();
     document.getElementById('authWrap').hidden = false;
+    hsModalOpen({t:'auth', mode:authMode});
   }
-  function closeAuth(){ document.getElementById('authWrap').hidden = true; }
+  function closeAuth(){ document.getElementById('authWrap').hidden = true; hsModalClosed('auth'); }
 
   /* ── 비회원 구매/거래 연결 차단 — 가격 열람·검색·비교·장바구니 담기는 자유, 거래 연결 요청·발주서 복사·메일 보내기만 회원 전용 ── */
   var MEMBER_GATE_MSG = '회원가입(무료 · 10초) 후 거래 연결 요청·발주서 복사를 이용할 수 있어요.';
@@ -4590,7 +4592,7 @@
         window.addEventListener('supa:sdk', repaintAuth, {once:true});
       }
     }catch(e){}
-    try{ history.replaceState(null, '', location.pathname); }catch(e){}
+    try{ history.replaceState(history.state, '', location.pathname); }catch(e){}
   }
 
   /* ── 발주 가드: 구매처(buyer)는 사업자 정보(업체명·사업자등록번호 10자리·사업자등록증) 등록 후 발주 가능 — 2026-12-26 ──
@@ -6790,8 +6792,9 @@
     var __com = document.getElementById('cartOrderMsg'); if(__com){ __com.className = 'msg'; __com.textContent = ''; }
     refreshCartMail();
     document.getElementById('cartWrap').hidden = false;
+    hsModalOpen({t:'cart'});
   }
-  function closeCart(){ document.getElementById('cartWrap').hidden = true; }
+  function closeCart(){ document.getElementById('cartWrap').hidden = true; hsModalClosed('cart'); }
 
   var toastTimer = null;
   function toast(msg){
@@ -7040,12 +7043,15 @@
     copy();
   }
   /* 주소창에 품목 id(?item=) 붙이기/빼기 — 다른 파라미터(?admin=1 등)는 그대로 둔다 */
+  function itemUrlWith(id){
+    var qs = (location.search || '').replace(/^\?/, '').split('&').filter(function(p){ return p && p.indexOf('item=') !== 0; });
+    if(id) qs.push('item=' + encodeURIComponent(String(id)));
+    return location.pathname + (qs.length ? '?' + qs.join('&') : '') + (location.hash || '');
+  }
   function setUrlItem(id){
     try{
-      var qs = (location.search || '').replace(/^\?/, '').split('&').filter(function(p){ return p && p.indexOf('item=') !== 0; });
-      if(id) qs.push('item=' + encodeURIComponent(String(id)));
-      var u = location.pathname + (qs.length ? '?' + qs.join('&') : '') + (location.hash || '');
-      if(history && history.replaceState) history.replaceState(null, '', u);
+      /* 2027-01-01 히스토리 state 를 지우지 않도록 history.state 를 그대로 넘긴다 */
+      if(history && history.replaceState) history.replaceState(history.state, '', itemUrlWith(id));
     }catch(e){}
   }
   /* 공유 링크로 들어왔을 때: 데이터(카탈로그·캐시 또는 실시간 DB) 로딩이 끝난 뒤 품목이 보이면 그 품목 비교 창을 연다
@@ -7077,7 +7083,8 @@
       pendingDeepItem = '';
       if(deepItemFallbackTimer){ clearTimeout(deepItemFallbackTimer); deepItemFallbackTimer = 0; }
       if(state.view !== 'buyer'){ try{ setView('buyer'); }catch(e){} }
-      return openCompare(id);
+      hsDeep = true;   /* ?item= 딥링크 — 뒤로가기로 사이트를 벗어나는 게 정상이므로 현재 칸을 바꾼다 */
+      try{ return openCompare(id); } finally { hsDeep = false; }
     }
     if(!BOOT.data && !DB.ready) return false;   /* 카탈로그·캐시·실시간 DB 모두 아직 → 기다린다 */
     if(DB.ready || isFinal){ deepItemMiss(); return false; }   /* 실시간 갱신까지 끝났는데도 없는 품목이면 안내 */
@@ -8175,6 +8182,7 @@
   /* 검색어 입력으로 결과가 바뀔 때는 이 부분만 다시 그린다 (2026-12-23)
      — 카테고리 칩·히어로·임박·특가 배너·1,000원 이하 칩은 검색어와 무관하므로 건드리지 않는다. */
   function paintBuyerList(){
+    hsNavSync();   /* 2027-01-01 카테고리·검색·필터·정렬 변화를 히스토리에 반영 (바뀐 게 없으면 아무 일도 안 함) */
     var __t0 = (window.performance && performance.now) ? performance.now() : 0;
     var list = document.getElementById('list');
     var items = filteredItems();
@@ -8287,9 +8295,10 @@
     cmpCtx = {itemId: itemId};
     pushRecent(itemId);        /* 최근 본 상품 (최대 8개 · 중복 제거 · 최신순) */
     paintRecentBar();
-    try{ setUrlItem(itemId); }catch(e){}   /* 주소창에도 ?item=품목id (주소창 복사·새로고침 대비) */
     paintCompare();
     document.getElementById('compareWrap').hidden = false;
+    /* 2027-01-01 뒤로가기 히스토리: 모달 한 칸 쌓기 + 주소창에도 ?item=품목id (주소창 복사·새로고침 대비) */
+    hsModalOpen({t:'compare', i:String(itemId)}, itemUrlWith(itemId));
     return true;
   }
   function closeCompare(){
@@ -8297,6 +8306,7 @@
     cmpCtx = null;
     pendingDeepItem = '';
     try{ setUrlItem(''); }catch(e){}
+    hsModalClosed('compare');
   }
 
   /* ───────── 🧮 위탁 마진 계산기 ─────────
@@ -8395,6 +8405,7 @@
     paintMarginChips();
     document.getElementById('marginWrap').hidden = false;
     calcMargin();
+    hsModalOpen({t:'margin', i:String(itemId || ''), q:String((mrgCtx && mrgCtx.quoteId) || '')});
   }
   function calcMargin(){
     var buy = marginNum('mBuy'), ship = marginNum('mShip'), extra = marginNum('mExtra'), sell = marginNum('mSell');
@@ -8447,6 +8458,7 @@
   function closeMargin(){
     var w = document.getElementById('marginWrap');
     if(w) w.hidden = true;
+    hsModalClosed('margin');
   }
 
   /* 정렬 데이터 보유 여부 — 주문·구매평이 0건이면 해당 정렬 버튼은 숨기고, 쌓이면 자동으로 다시 보인다 (2026-12-22) */
@@ -9265,6 +9277,7 @@
     paintMemberUI();
     var __som = document.getElementById('sheetOrderMsg'); if(__som){ __som.className = 'msg'; __som.textContent = ''; }
     document.getElementById('sheetWrap').hidden = false;
+    hsModalOpen({t:'sheet', i:String(itemId), q:String(quoteId)});
   }
 
   function paintSheet(){
@@ -9351,7 +9364,7 @@
   }
 
   /* 결제 방식 선택 UI는 없앴다 — 결제조건은 공급사 결제조건 나열만 보고 공급사와 직접 진행 */
-  function closeSheet(){ document.getElementById('sheetWrap').hidden = true; }
+  function closeSheet(){ document.getElementById('sheetWrap').hidden = true; hsModalClosed('sheet'); }
 
   /* ───────── 구매평 시트 (보기 · 남기기) ───────── */
   var revCtx = null, revScore = 0;
@@ -9367,10 +9380,12 @@
     paintReview();
     paintStars(0);
     document.getElementById('reviewWrap').hidden = false;
+    hsModalOpen({t:'review', q:String(quoteId)});
   }
   function closeReview(){
     document.getElementById('reviewWrap').hidden = true;
     revCtx = null;
+    hsModalClosed('review');
   }
   function setRevScore(n){
     n = parseInt(n, 10);
@@ -9730,10 +9745,12 @@
     mergeCtx = {qid:qid, pick:'', search:''};
     paintMerge();
     var w = document.getElementById('mergeWrap'); if(w) w.hidden = false;
+    hsModalOpen({t:'merge', q:String(qid)});
   }
   function closeMerge(){
     var w = document.getElementById('mergeWrap'); if(w) w.hidden = true;
     mergeCtx = null;
+    hsModalClosed('merge');
   }
   function mergeCandRows(){
     var q = mergeSourceQuote(); if(!q) return [];
@@ -9865,10 +9882,12 @@
     dealCtx = {qid:qid};
     paintDealModal();
     var w = document.getElementById('dealWrap'); if(w) w.hidden = false;
+    hsModalOpen({t:'deal', q:String(qid)});
   }
   function closeDealModal(){
     var w = document.getElementById('dealWrap'); if(w) w.hidden = true;
     dealCtx = null;
+    hsModalClosed('deal');
   }
   function paintDealModal(){
     var host = document.getElementById('dealBody');
@@ -11542,7 +11561,7 @@
   }
 
   function openRoleSheet(first){
-    closeRoleSheet();
+    hsQuiet = true; closeRoleSheet(); hsQuiet = false;   /* 닫고 바로 다시 여는 것 — 히스토리 기록 없음 */
     document.getElementById('roleWrap').hidden = false;
     document.getElementById('roleTitle').textContent = first ? '어떤 용도로 오셨나요?' : '역할 바꾸기';
     document.getElementById('roleClose').textContent = first ? '나중에 · 구매처로 보기' : '닫기';
@@ -11552,8 +11571,9 @@
       document.getElementById('roleNowBuyer').hidden = true;
       document.getElementById('roleNowSupplier').hidden = true;
     }
+    hsModalOpen({t:'role', first: first ? 1 : 0});
   }
-  function closeRoleSheet(){ document.getElementById('roleWrap').hidden = true; }
+  function closeRoleSheet(){ document.getElementById('roleWrap').hidden = true; hsModalClosed('role'); }
 
   function pickRole(role){
     role = normRole(role) || 'buyer';
@@ -11769,6 +11789,7 @@
     ab.setAttribute('aria-pressed', String(v === 'admin'));
     /* 전체 관리는 저장하지 않음 — 다시 열면 항상 구매처 화면부터 */
     if(v !== 'admin'){ try{ sessionStorage.setItem(PRE + 'view', v); }catch(e){} }
+    hsNavSync(0);   /* 2027-01-01 탭 전환을 히스토리에 남긴다 (뒤로가기 → 직전 탭) · 아래 scrollTo(0,0) 전에 현재 스크롤을 적어 둠 */
     window.scrollTo(0, 0);
     paintCartBar();
     if(v === 'admin'){ try{ paintAdminOrders(); paintAdminPending(); paintAdminApplications(); paintAdminTeam(); }catch(e){} }
@@ -11865,7 +11886,7 @@
 
     /* 주소에 붙은 쿼리·해시(?admin=1 · ?role= · #…) 정리 */
     try{
-      if(location.search || location.hash) history.replaceState(null, '', location.pathname);
+      if(location.search || location.hash) history.replaceState(history.state, '', location.pathname);
     }catch(e){}
 
     try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0, 0); }
@@ -12705,6 +12726,289 @@
     document.getElementById('bulkCommit').addEventListener('click', bulkCommitAll);
   }
 
+
+  /* ═══════════════════════════════════════════════════════════════════
+     뒤로가기 히스토리 (2027-01-01)
+     · 팝업·모달이 열리면 history.pushState 로 한 칸 쌓고, 브라우저 뒤로가기(popstate)를 누르면
+       다른 사이트로 나가지 않고 그 모달만 닫힌다.
+     · 탭(단가 비교 · 견적 등록 · 전체 관리) · 카테고리 · 검색 · 필터 · 정렬이 바뀌면 현재 목록 상태를
+       히스토리에 남겨, 뒤로가기로 직전 탭/카테고리/목록 + 스크롤 위치로 돌아온다.
+     · X · 배경 · ESC 로 직접 닫은 모달은 예약한 history.back() 으로 그 칸을 깔끔하게 치운다.
+       같은 틱에 다른 모달이 열리면 예약을 취소하고 그 칸을 재사용해 꼬이지 않게 한다.
+     · 첫 칸은 b:1 로 표시한다. 딥링크(?item=)로 바로 연 모달이나 첫 화면의 모달을 닫을 때는
+       되돌릴 칸이 없으므로 history.back() 을 부르지 않고 현재 칸만 갱신한다(사이트 밖으로 안 나감).
+     ═══════════════════════════════════════════════════════════════════ */
+  var HS_ON = !!(window.history && history.pushState && history.replaceState && window.addEventListener);
+  var hsBoot = true;        /* 부팅 중 — 히스토리는 건드리지 않고 hsStack 에만 기록 */
+  var hsSyncing = false;    /* popstate 로 화면을 맞추는 중 — close 가 history.back() 을 부르지 않는다 */
+  var hsQuiet = false;      /* close 기록을 잠시 무시 (역할 시트를 닫고 바로 다시 여는 경우) */
+  var hsDeep = false;       /* ?item= 딥링크로 여는 중 — 새 칸 대신 현재 칸을 바꾼다 */
+  var hsOwnBack = false;    /* 우리가 부른 history.back() 의 popstate */
+  var hsPopGuard = 0;
+  var hsBackTimer = 0;      /* 직접 닫은 뒤 예약한 history.back() 타이머 */
+  var hsLastWasQ = false, hsLastQAt = 0;
+  var hsStack = [];         /* 지금 열린 모달 스택 — history.state.m 과 같은 모양 */
+  var HS_NAV_KEYS = ['v','c','q','sort','sortT','exp','temp','pay','trust','dp','fav','cheap','shipFree','shipInc','pm'];
+
+  function hsScrollY(){ try{ return Math.max(0, Math.round(window.pageYOffset || document.documentElement.scrollTop || 0)); }catch(e){ return 0; } }
+
+  function hsBuild(y){
+    return {
+      __ss: 1, b: 0,
+      v: state.view, c: state.cat, q: String(state.search || '').slice(0, 80),
+      sort: state.sort, sortT: state.sortTouched ? 1 : 0,
+      exp: state.exp, temp: state.temp, pay: state.pay, trust: state.trust, dp: state.dp,
+      fav: state.fav ? 1 : 0, cheap: state.cheap ? 1 : 0, shipFree: state.shipFree ? 1 : 0, shipInc: state.shipInc ? 1 : 0,
+      pm: state.pm,
+      m: hsStack.map(function(x){ return Object.assign({}, x); }),
+      y: (y === undefined ? hsScrollY() : y)
+    };
+  }
+  function hsNavEq(a, b){
+    if(!a || !b) return false;
+    for(var i = 0; i < HS_NAV_KEYS.length; i++){
+      var k = HS_NAV_KEYS[i];
+      if(String(a[k] == null ? '' : a[k]) !== String(b[k] == null ? '' : b[k])) return false;
+    }
+    return true;
+  }
+  /* 지금 칸에 현재 스크롤 위치를 적어 둔다 (이 화면을 떠나기 직전에 부른다) */
+  function hsStamp(){
+    try{
+      var cur = history.state;
+      if(!cur || !cur.__ss) return;
+      cur.y = hsScrollY();
+      history.replaceState(cur, '', location.href);
+    }catch(e){}
+  }
+  /* 다른 스크립트(Supabase 등)가 history.state 를 지웠으면 현재 칸을 다시 우리 state 로 표시 */
+  function hsAdopt(){
+    try{
+      var cur = history.state;
+      if(cur && cur.__ss) return cur;
+      var st = hsBuild(hsScrollY()); st.b = 1;
+      history.replaceState(st, '', location.href);
+      return st;
+    }catch(e){ return null; }
+  }
+  /* 목록 상태(탭·카테고리·검색·필터·정렬)가 바뀌면 호출 — 바뀐 게 있을 때만 히스토리에 반영 */
+  function hsNavSync(yNew){
+    if(!HS_ON || hsBoot || hsSyncing || hsBackTimer) return;
+    var cur = hsAdopt();
+    if(!cur) return;
+    var now = hsBuild(yNew === undefined ? hsScrollY() : yNew);
+    if(hsNavEq(cur, now)) return;
+    var onlyQ = (cur.v === now.v && cur.c === now.c && cur.sort === now.sort && cur.sortT === now.sortT &&
+                 cur.exp === now.exp && cur.temp === now.temp && cur.pay === now.pay && cur.trust === now.trust &&
+                 cur.dp === now.dp && cur.fav === now.fav && cur.cheap === now.cheap && cur.shipFree === now.shipFree &&
+                 cur.shipInc === now.shipInc && cur.pm === now.pm);
+    var t = Date.now();
+    try{
+      if(onlyQ && !cur.b && hsLastWasQ && (t - hsLastQAt) < 1800){
+        history.replaceState(now, '', location.href);   /* 연속 타이핑은 한 칸으로 합친다 */
+      }else{
+        hsStamp();
+        history.pushState(now, '', location.href);
+      }
+    }catch(e){}
+    hsLastWasQ = onlyQ; hsLastQAt = t;
+  }
+  function hsModalOpen(desc, url){
+    hsStack.push(desc);
+    if(!HS_ON || hsBoot || hsSyncing) return;
+    try{
+      var st = hsBuild(hsScrollY());
+      if(hsDeep || hsBackTimer){
+        if(hsBackTimer){ clearTimeout(hsBackTimer); hsBackTimer = 0; }   /* 같은 틱에 닫고 → 열면 그 칸을 재사용 */
+        var c0 = hsAdopt();
+        if(c0 && c0.b) st.b = 1;
+        history.replaceState(st, '', url || location.href);
+      }else{
+        hsAdopt();
+        hsStamp();
+        history.pushState(st, '', url || location.href);
+      }
+    }catch(e){}
+  }
+  function hsScheduleBack(){
+    if(hsBackTimer) return;
+    hsBackTimer = setTimeout(function(){
+      hsBackTimer = 0;
+      var cur = history.state;
+      if(!HS_ON || !cur || !cur.__ss || cur.b) return;
+      hsOwnBack = true; hsPopGuard = 0;
+      try{ history.back(); }catch(e){ hsOwnBack = false; }
+    }, 0);
+  }
+  function hsModalClosed(t){
+    if(hsQuiet) return;
+    var idx = -1;
+    for(var i = hsStack.length - 1; i >= 0; i--){ if(hsStack[i] && hsStack[i].t === t){ idx = i; break; } }
+    if(idx >= 0) hsStack.splice(idx, 1);
+    if(!HS_ON || hsBoot || hsSyncing) return;
+    var cur = history.state;
+    if(!cur || !cur.__ss) return;
+    if(cur.b || hsDeep){
+      /* 첫 칸(딥링크 포함) — 되돌릴 칸이 없으니 지금 칸만 갱신한다 */
+      try{
+        var st = hsBuild(hsScrollY()); st.b = cur.b ? 1 : 0;
+        history.replaceState(st, '', location.href);
+      }catch(e){}
+      return;
+    }
+    /* 우리가 쌓은 칸이면 한 칸 되돌린다 */
+    hsScheduleBack();
+  }
+  function hsDescEq(a, b){ return !!(a && b && a.t === b.t && String(a.i || '') === String(b.i || '') && String(a.q || '') === String(b.q || '')); }
+  function hsStackEq(a, b){
+    a = a || []; b = b || [];
+    if(a.length !== b.length) return false;
+    for(var i = 0; i < a.length; i++){ if(!hsDescEq(a[i], b[i])) return false; }
+    return true;
+  }
+  function hsCloseByType(t){
+    try{
+      if(t === 'compare') closeCompare();
+      else if(t === 'margin') closeMargin();
+      else if(t === 'cart') closeCart();
+      else if(t === 'sheet') closeSheet();
+      else if(t === 'review') closeReview();
+      else if(t === 'auth') closeAuth();
+      else if(t === 'merge') closeMerge();
+      else if(t === 'deal') closeDealModal();
+      else if(t === 'role') closeRoleSheet();
+      else if(t === 'myorders') closeMyOrders();
+    }catch(e){}
+  }
+  function hsOpenByDesc(d){
+    if(!d) return;
+    try{
+      if(d.t === 'compare'){ if(itemById(d.i)) openCompare(d.i); }
+      else if(d.t === 'margin') openMargin({itemId:d.i || '', quoteId:d.q || ''});
+      else if(d.t === 'cart') openCart();
+      else if(d.t === 'sheet'){ if(itemById(d.i) && quoteById(d.q)) openSheet(d.i, d.q); }
+      else if(d.t === 'review'){ if(quoteById(d.q)) openReview(d.q); }
+      else if(d.t === 'auth') openAuth(d.mode || '');
+      else if(d.t === 'merge') openMerge(d.q);
+      else if(d.t === 'deal') openDealModal(d.q);
+      else if(d.t === 'role') openRoleSheet(!!d.first);
+      else if(d.t === 'myorders') openMyOrders();
+    }catch(e){}
+  }
+  function hsRestoreScroll(y){
+    y = Math.max(0, Math.round(Number(y) || 0));
+    try{ window.scrollTo(0, y); }catch(e){}
+    try{
+      if(window.requestAnimationFrame) window.requestAnimationFrame(function(){
+        try{ window.scrollTo(0, y); }catch(e){}
+      });
+    }catch(e){}
+  }
+  /* 뒤로/앞으로 간 히스토리 state 에 맞춰 모달 스택과 목록 상태·스크롤을 되돌린다 */
+  function hsApplyNav(st){
+    /* 탭 */
+    var v = st.v || 'buyer';
+    if(v !== state.view){ try{ setView(v); }catch(e){} }
+    /* 필터 · 정렬 · 검색 */
+    state.cat = st.c || '전체';
+    state.search = (st.q === undefined || st.q === null) ? '' : String(st.q);
+    state.sort = st.sort || 'price';
+    state.sortTouched = !!st.sortT;
+    state.exp = st.exp || '전체';
+    state.temp = st.temp || '전체';
+    state.pay = st.pay || '전체';
+    state.trust = st.trust || 'all';
+    state.dp = st.dp || 'all';
+    state.fav = !!st.fav; state.cheap = !!st.cheap; state.shipFree = !!st.shipFree; state.shipInc = !!st.shipInc;
+    state.pm = (st.pm === 'consign') ? 'consign' : 'buy';
+    state.visibleLimit = VIEW_PAGE_SIZE;
+    var qEl = document.getElementById('q');
+    if(qEl && String(qEl.value || '') !== state.search) qEl.value = state.search;
+    try{ paintSearchClear(); }catch(e){}
+    try{ closeSugBox(); }catch(e){}
+    document.querySelectorAll('#catFilter button').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === state.cat));
+    });
+    document.querySelectorAll('#quickFilter button').forEach(function(x){
+      var on = false;
+      if(x.hasAttribute('data-favf')) on = state.fav;
+      else if(x.hasAttribute('data-cheap')) on = state.cheap;
+      else if(x.hasAttribute('data-shipfree')) on = state.shipFree;
+      else if(x.hasAttribute('data-dp')) on = (state.dp === 'provide');
+      if(x.hasAttribute('data-favf') || x.hasAttribute('data-cheap') || x.hasAttribute('data-shipfree') || x.hasAttribute('data-dp')){
+        x.setAttribute('aria-pressed', String(!!on));
+      }
+    });
+    [['expFilter', 'data-exp', state.exp], ['tempFilter', 'data-temp', state.temp], ['payFilter', 'data-pf', state.pay], ['trustFilter', 'data-tf', state.trust]].forEach(function(spec){
+      document.querySelectorAll('#' + spec[0] + ' button').forEach(function(x){
+        x.setAttribute('aria-pressed', String(x.getAttribute(spec[1]) === spec[2]));
+      });
+    });
+    var shipEl = document.getElementById('shipInc');
+    if(shipEl) shipEl.checked = !!state.shipInc;
+    var shipWrap = document.getElementById('shipIncWrap');
+    if(shipWrap && shipWrap.classList) shipWrap.classList.toggle('on', !!state.shipInc);
+    try{ paintSortButtons(); }catch(e){}
+    try{ paintPmButtons(); }catch(e){}
+    try{ paintDealModeBtn(); }catch(e){}
+    try{ renderBuyer(); }catch(e){}
+    if(cmpCtx){ try{ paintCompare(); }catch(e){} }
+    hsRestoreScroll(st.y);
+  }
+  function hsApplyState(st){
+    hsSyncing = true;
+    try{
+      var target = (st.m || []).slice();
+      /* 1) target 에 없는 지금 모달을 꼭대기부터 닫는다 */
+      var guard = 0;
+      while(hsStack.length && guard++ < 20){
+        var top = hsStack[hsStack.length - 1];
+        if(target.some(function(x){ return hsDescEq(x, top); })) break;
+        hsCloseByType(top.t);
+        if(hsStack[hsStack.length - 1] === top) hsStack.pop();
+      }
+      /* 2) target 의 모달을 순서대로 연다 (앞으로 가기 복원 포함) */
+      for(var j = 0; j < target.length; j++){
+        var d = target[j];
+        if(!hsStack.some(function(x){ return hsDescEq(x, d); })) hsOpenByDesc(d);
+      }
+      hsStack = target.map(function(x){ return Object.assign({}, x); });
+      /* 3) 목록 상태·스크롤 복원 */
+      hsApplyNav(st);
+      /* 4) 히스토리 state 를 실제 화면과 일치시킨다 (b 는 보존) */
+      try{ var s2 = hsBuild(hsScrollY()); s2.b = st.b ? 1 : 0; history.replaceState(s2, '', location.href); }catch(err){}
+    } finally { hsSyncing = false; }
+  }
+  function hsOnPop(e){
+    if(!HS_ON) return;
+    var st = e.state;
+    if(hsOwnBack){
+      hsOwnBack = false;
+      if(!st || !st.__ss) return;                 /* 문서를 벗어남 */
+      if(!hsStackEq(st.m, hsStack) && !st.b && hsPopGuard < 12){
+        hsPopGuard++; hsOwnBack = true;
+        try{ history.back(); }catch(err){ hsOwnBack = false; }
+        return;
+      }
+      hsPopGuard = 0;
+      try{ var s2 = hsBuild(hsScrollY()); s2.b = st.b ? 1 : 0; history.replaceState(s2, '', location.href); }catch(err){}
+      return;
+    }
+    if(!st || !st.__ss) return;                   /* 다른 문서 · 해시 이동 — 건드리지 않는다 */
+    hsPopGuard = 0;
+    hsApplyState(st);
+  }
+  function hsInit(){
+    if(!HS_ON){ hsBoot = false; return; }
+    try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(e){}
+    try{ window.addEventListener('popstate', hsOnPop); }catch(e){}
+    hsBoot = false;
+    try{
+      var st0 = hsBuild(0); st0.b = 1;
+      history.replaceState(st0, '', location.href);
+    }catch(e){}
+  }
+
   /* ───────── 시작 ───────── */
   loadState();
   try{
@@ -12745,6 +13049,7 @@
   var urlItem0 = (urlParam('item') || '').trim();
   if(urlItem0){ pendingDeepItem = urlItem0; tryOpenDeepItem(); }
   document.getElementById('adminBtn').style.display = /[?&]admin=1(&|$)/.test(location.search) ? '' : 'none'; /* 배포용: ?admin=1일 때만 '전체 관리' 버튼 표시 */
+  hsInit();   /* 2027-01-01 뒤로가기 히스토리 시작 — 첫 칸(b:1) 기록 · popstate 연결 */
 })();
 </script>
 </body>
