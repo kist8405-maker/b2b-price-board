@@ -13,13 +13,13 @@
 <meta property="og:site_name" content="쌀수록">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="쌀수록. | B2B 식자재 단가 비교">
-<meta property="og:description" content="공급사 69곳 · 12,799개 품목 · 16,280개 실단가 견적(비교 2,578개) — B2B 식자재 공급가·택배비 한눈에 무료 비교.">
+<meta property="og:description" content="공급사 69곳 · 12,799개 품목 · 16,280개 실단가 견적(비교 2,560개) — B2B 식자재 공급가·택배비 한눈에 무료 비교.">
 <meta property="og:url" content="https://ssalsurok.com/">
 <meta property="og:image" content="https://ssalsurok.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:description" content="공급사 69곳 · 12,799개 품목 · 16,280개 실단가 견적(비교 2,578개) — B2B 식자재 공급가·택배비 한눈에 무료 비교.">
+<meta name="twitter:description" content="공급사 69곳 · 12,799개 품목 · 16,280개 실단가 견적(비교 2,560개) — B2B 식자재 공급가·택배비 한눈에 무료 비교.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2677,7 +2677,7 @@
 <!-- scripts/generate_seo_catalog.py 자동 생성 · 수동 편집 금지 -->
 <section id="seoStatic" class="seostatic" aria-label="쌀수록 B2B 식자재 단가 카탈로그 요약">
   <h2>쌀수록 B2B 식자재 단가 카탈로그</h2>
-  <p class="ss-stats">공급사 <b>69</b>곳 · <b>12,799</b>개 품목 · <b>16,280</b>개 실단가 견적 · 비교 가능 <b>2,578</b>개 품목</p>
+  <p class="ss-stats">공급사 <b>69</b>곳 · <b>12,799</b>개 품목 · <b>16,280</b>개 실단가 견적 · 비교 가능 <b>2,560</b>개 품목</p>
   <p class="ss-lead">식자재 도매·위탁 셀러를 위한 품목별 공급가(택배비 제외)와 배송 조건, 비교 공급사 수를 정리한 카탈로그입니다. 공급사 상호는 익명 코드로 표시됩니다. 기준일 2027-01-01.</p>
   <nav class="ss-cats" aria-label="카테고리별 식자재 단가표">
     <a class="ss-cat" href="/catalog/rice-grain.html">🌾 쌀·곡물 <b>51</b></a>
@@ -6357,10 +6357,13 @@
     return listPriceOf(q);
   }
 
-  /* ───────── 제주·도서산간 운임 표기 (2026-12-22 사용자 선택) ─────────
+  /* ───────── 제주·도서산간 운임 표기 (2026-12-22 사용자 선택 · 2027-01-01 P1-2 보정) ─────────
      미확인(jeju_unknown)은 화면에 문구를 내보내지 않는다 — DB 값은 그대로 두고,
      비교 창 하단의 '제주·도서산간 추가운임은 거래 시 협의' 한 줄로 대체한다.
-     확정된 값만 표시: 배송 불가('제주 불가') · 확인된 추가운임('제주 +N원') · 확인된 무료('제주 무료'). */
+     확정된 값만 표시: 배송 불가('제주 불가') · 확인된 추가운임('제주 +N원') · 원문이 제주 무료를 확인한 경우만 '제주 추가운임 무료'.
+     · jeju 값이 없다는 이유만으로(스냅샷은 jeju 0을 생략한다) '무료'로 단정하지 않는다 (P1-2).
+     · '무료'는 제주에만 해당한다 — 어떤 원문도 도서산간까지 무료라고 확인해 주지 않으므로
+       '제주·도서산간 추가운임 무료'라고 쓰지 않고 '제주 추가운임 무료'로만 표기한다. */
   function jejuInfo(q){
     if(!q) return {kind:'unknown', text:''};
     var n = String(q.note || '');
@@ -6368,7 +6371,8 @@
        '도서산간 불가 표기'(제주 추가운임 미확인)는 제주 불가로 확인된 것이 아니라 표시하지 않는다. */
     if(/제주\s*[·ㆍ,]?\s*도서산간\s*(?:배송\s*)?불가/.test(n)) return {kind:'blocked', text:'제주 불가'};
     if(!q.jejuUnknown && q.jeju > 0) return {kind:'amount', fee:q.jeju, text:'제주 +' + won(q.jeju)};
-    if(!q.jejuUnknown && !q.jeju) return {kind:'free', text:'제주 무료'};
+    /* jeju 0(또는 스냅샷 생략) — 원문 note 가 제주 무료를 명시한 경우만 무료 (제주 한정 표기) */
+    if(!q.jejuUnknown && !q.jeju && /제주\s*(?:추가\s*)?(?:운임\s*)?(?:무료배송|무료|0\s*원|없음)/.test(n)) return {kind:'free', text:'제주 무료'};
     return {kind:'unknown', text:''};
   }
 
@@ -6998,12 +7002,17 @@
       state.items.forEach(function(it){
         var qs = byIt[it.id];
         if(!qs) return;
-        var n = 0;
-        for(var i = 0; i < qs.length; i++){ if(listPriceOf(qs[i]) !== null) n++; }
+        var n = 0, supSeen = {}, supCnt = 0;
+        for(var i = 0; i < qs.length; i++){
+          if(listPriceOf(qs[i]) === null) continue;
+          n++;
+          var mk = makerKeyOf(qs[i]);
+          if(mk && !supSeen[mk]){ supSeen[mk] = 1; supCnt++; }
+        }
         if(n < 1) return;
         itemsN++;
         quotesN += qs.length;
-        if(n >= 2) compN++;
+        if(supCnt >= 2) compN++;   /* 비교 가능 = 서로 다른 공급사 2곳 이상 (2027-01-01 P1-3) */
       });
       return {sup: BY(supN), items: BY(itemsN), quotes: BY(quotesN), comp: BY(compN)};
     }
@@ -7150,15 +7159,18 @@
     if(inName) return 1;
     return 2;
   }
-  /* 비교 가능(2곳 이상) 품목 — 지금 필터에서 가격이 있는 견적이 2곳 이상 (배송료 포함 모드에선 택배비 확정 견적만)
+  /* 비교 가능(2곳 이상) 품목 — 지금 필터에서 가격이 있는 '서로 다른 공급사'가 2곳 이상 (배송료 포함 모드에선 택배비 확정 견적만)
+     같은 공급사 견적이 2건이어도 1곳으로 센다 (2027-01-01 P1-3 — 예전엔 견적 2건이면 비교 가능으로 셈)
      첫 화면 기본 정렬의 1순위 기준 (2026-12-22 사용자 선택) */
   function comparableOf(item){
     var qty = itemQty(item);
-    var n = 0;
+    var seen = {}, n = 0;
     visibleQuotes(item).forEach(function(q){
       if(valFor(q, qty) === null) return;
       if(state.shipInc && listShipOf(q, qty).kind === 'unknown') return;
-      n++;
+      var k = makerKeyOf(q);
+      if(!k || seen[k]) return;
+      seen[k] = 1; n++;
     });
     return n >= 2;
   }
@@ -8605,9 +8617,10 @@
     if(expK === 'unknown') unconf.push('소비기한');
     if(dpOf(q) === '확인 필요') unconf.push('상세페이지');
     if(unconf.length) detail += '<div class="qc-row qc-unconf"' + (dpOf(q) === '확인 필요' ? ' data-dpinfo="1" role="button" tabindex="0" title="탭하면 상세페이지 안내"' : '') + '>' + unconf.join(' · ') + ' 확인 필요 <span class="muted">(거래 연결 전 확인)</span></div>';
-    /* 제주·도서산간 — 확정된 금액·무료만 표시 (미확인은 숨김 · 비교 창 하단 '거래 시 협의' 안내로 대체) */
+    /* 제주·도서산간 — 확정된 금액·무료만 표시 (미확인은 숨김 · 비교 창 하단 '거래 시 협의' 안내로 대체).
+       '무료'는 제주만 확인된 값이라 '제주 추가운임 무료'로 표기한다 (2027-01-01 P1-2). */
     if(ji.kind === 'amount') detail += '<div class="qc-row qc-jeju">제주·도서산간 추가운임 <b>+' + won(ji.fee) + '</b></div>';
-    else if(ji.kind === 'free') detail += '<div class="qc-row qc-jeju">제주·도서산간 추가운임 <b>무료</b></div>';
+    else if(ji.kind === 'free') detail += '<div class="qc-row qc-jeju">제주 추가운임 <b>무료</b></div>';
     if(c.ok && (q.tiers || []).length && consignTiersOf(q).length){
       detail += '<div class="qc-row">개수별 택배비 구간 · ' + esc(tierRangesHuman(q)) + '</div>';
     }
@@ -9333,11 +9346,11 @@
     }
     if(mode === 'buy' && c.ok && ENABLE_BULK_BUY) lines += '<div class="snote">참고 · 1개 직배송(위탁) 도착가는 ' + won(c.per) + '</div>';
     if(mode === 'consign' && b.ok) lines += '<div class="snote">참고 · ' + qty + esc(unit) + ' 기준 개당 최종가는 ' + won(Math.round(b.per)) + '</div>';
-    /* 제주·도서산간 — 확정된 값만 표시, 미확인은 '거래 시 협의' 한 줄 */
+    /* 제주·도서산간 — 확정된 값만 표시, 미확인은 '거래 시 협의' 한 줄. '무료'는 제주 한정 표기 (P1-2) */
     var jiS = jejuInfo(q);
     if(jiS.kind === 'blocked') lines += '<div class="sline"><span>제주·도서산간</span><span>배송 불가</span></div>';
     else if(jiS.kind === 'amount') lines += '<div class="sline"><span>제주·도서산간 추가운임</span><span class="mono">+' + won(jiS.fee) + '</span></div>';
-    else if(jiS.kind === 'free') lines += '<div class="sline"><span>제주·도서산간 추가운임</span><span>무료</span></div>';
+    else if(jiS.kind === 'free') lines += '<div class="sline"><span>제주 추가운임</span><span>무료</span></div>';
     else lines += '<div class="snote">제주·도서산간 추가운임은 거래 시 협의</div>';
 
     /* 공급사 결제조건 — 선택 UI 없이 허용된 조건만 나열. 결제·세금계산서·배송은 공급사와 직접 진행 */
@@ -12049,8 +12062,10 @@
       toast(vm === 'card' ? '카드 보기로 전환했어요' : '리스트 보기로 전환했어요');
     });
 
-    /* 🛒 장바구니 바 · 시트 */
-    document.getElementById('cartOpen').addEventListener('click', openCart);
+    /* 🛒 장바구니 바 · 시트
+       2027-01-01 P1-1: #cartOpen 자체 클릭 리스너와 #cartBar 위임 리스너가 같은 클릭에 둘 다 걸려
+       openCart() 가 두 번 호출 → history.state.m 에 cart 가 2개 쌓여 뒤로가기 1회로 닫히지 않았다.
+       이제 #cartBar 위임 한 곳에서만 연다 (1클릭 → cart 1개 → 뒤로가기 1회에 닫힘). */
     document.getElementById('cartBar').addEventListener('click', function(e){
       if(e.target && e.target.closest && e.target.closest('button')) openCart();
     });
